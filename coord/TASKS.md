@@ -10,7 +10,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 ## Validation
 - [T03] JSON Schema validation for As-Is (P06) | Agent A (Codex) | review
 - [T04] Logical validation: unique ids, next_steps resolve, linear order (P07) | Agent A (Codex) | review
-- [T05] To-Be scenario validation (P11, P13) | A | todo
+- [T05] To-Be scenario validation (P11, P13) | Agent A (Codex) | doing
 
 ## KPI / To-Be
 - [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | A | todo
