@@ -55,9 +55,33 @@ function renderProcess(process, toBe) {
     times.append(stepTimes(labels.asIs, step));
     if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
     node.append(heading, role, signals, times);
+    const flags = activeProcess.diagnostics.signals_by_step;
+    const fields = Object.hasOwn(flags, step.step_id) ? flags[step.step_id] : [];
+    for (const field of fields) {
+      const observation = diagnosticValue(field, step[field]);
+      const threshold = diagnosticValue(field, activeProcess.diagnostics.thresholds[field]);
+      const flag = element("p", `${labels.diagnosticLabels[field]}: ${observation} ≥ ${threshold}`);
+      flag.className = "diagnostic-flag";
+      node.append(flag);
+    }
     return node;
   }));
   graph.hidden = false;
+}
+
+function diagnosticValue(field, value) {
+  return field === "error_rate" ? percent.format(value) : `${formatNumber(value)} ${labels.minutes}`;
+}
+
+function renderDiagnostics(diagnostics) {
+  const found = Object.keys(diagnostics.signals_by_step).length > 0;
+  byId("diagnostics-status").textContent = found ? labels.signalsFound : labels.noSignificantProblems;
+  byId("diagnostics-thresholds").replaceChildren(
+    ...Object.entries(diagnostics.thresholds).map(([field, value]) => element(
+      "li", `${labels.diagnosticLabels[field]} ≥ ${diagnosticValue(field, value)}`,
+    )),
+  );
+  byId("diagnostics").hidden = false;
 }
 
 function stepTimes(title, step) {
@@ -128,9 +152,10 @@ form.addEventListener("submit", async event => {
       status.textContent = labels.uploadFailed;
       return;
     }
+    activeProcess = data;
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
-    activeProcess = data;
+    renderDiagnostics(data.diagnostics);
     currentScenario = emptyScenario();
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";

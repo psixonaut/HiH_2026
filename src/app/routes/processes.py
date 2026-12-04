@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
+from src.report.diagnostics import Diagnostics, diagnose_process
 from src.to_be.comparison import Comparison, ProcessSnapshot
 from src.validate.issues import InvalidDocument, ValidationIssue
 
@@ -16,6 +17,7 @@ class UploadedProcess(BaseModel):
     session_id: str
     as_is: dict
     as_is_metrics: ProcessMetrics
+    diagnostics: Diagnostics
 
 
 class AppliedScenario(BaseModel):
@@ -40,7 +42,12 @@ async def upload_process(request: Request) -> UploadedProcess:
     metrics = calculate_metrics(as_is)
     session_id = uuid4().hex
     request.app.state.snapshots[session_id] = snapshot
-    return UploadedProcess(session_id=session_id, as_is=as_is, as_is_metrics=metrics)
+    return UploadedProcess(
+        session_id=session_id,
+        as_is=as_is,
+        as_is_metrics=metrics,
+        diagnostics=diagnose_process(as_is),
+    )
 
 
 def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
