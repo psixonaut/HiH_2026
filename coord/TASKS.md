@@ -11,7 +11,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | review
 - [T01] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
-- [T09] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B | todo
+- [T09] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B (Codex) | doing
 
 ## A: validation, KPI, To-Be, constraints
 - [T03] JSON Schema validation for As-Is (P06) | A | done
