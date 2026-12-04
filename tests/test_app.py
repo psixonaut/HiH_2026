@@ -94,3 +94,22 @@ def test_scenario_api_recalculates_both_sides_and_can_reset():
     assert reset["as_is"] == reset["to_be"] == process
     assert reset["as_is_metrics"] == reset["to_be_metrics"] == upload["as_is_metrics"]
     assert not reset["comparison_context"]["active"]
+
+
+def test_p09_optimized_process_has_no_threshold_signals():
+    process = load_example_processes()["P003"]
+    response = client.post("/api/processes", json=process)
+
+    assert response.status_code == 201
+    assert response.json()["diagnostics"]["signals_by_step"] == {}
+
+
+def test_diagnostics_disclose_thresholds_and_flag_equal_values():
+    process = load_example_processes()["P003"]
+    original = client.post("/api/processes", json=process).json()["diagnostics"]
+    step = process["steps"][0]
+    step["waiting_min"] = original["thresholds"]["waiting_min"]
+    step.pop("error_rate")
+
+    response = client.post("/api/processes", json=process)
+    assert response.json()["diagnostics"]["signals_by_step"] == {step["step_id"]: ["waiting_min"]}

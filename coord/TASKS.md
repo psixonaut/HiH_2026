@@ -35,7 +35,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | Agent A (Codex) | review
 - [T17] API: upload + validate process (errors in plain language) | Agent A (Codex) | review
 - [T18] UI: As-Is linear graph visualization from input data | Agent A (Codex) | review
-- [T19-core] UI: per-step signals and "no problems" state (P09) | Agent A (Codex) | doing
+- [T19-core] UI: per-step signals and "no problems" state (P09) | Agent A (Codex) | review
 - [T19] UI: per-step AI scores and rationale | A | todo
 - [T20] UI: To-Be builder, technology + justification, human_control display (P10, P14, P15) | Agent A (Codex) | review
 - [T28] UI: highlight verified evidence on input fields per step | A | todo

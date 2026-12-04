@@ -34,6 +34,9 @@ button:disabled { opacity: .65; cursor: wait; }
 .panel-heading { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
 #process-name { margin-top: .45rem; font-size: 1.35rem; font-weight: 650; overflow-wrap: anywhere; }
 .empty { padding: 2rem 1.5rem; color: var(--muted); }
+#diagnostics { padding: 1rem 1.5rem 0; color: var(--muted); }
+#diagnostics summary { cursor: pointer; margin-block: .45rem; }
+.process-step .diagnostic-flag { color: #854500; font-weight: 600; }
 .process-graph { margin: 0; padding: 1.35rem 1.5rem; list-style: none; display: grid; gap: 1.25rem; }
 .process-step { position: relative; border: 1px solid var(--border); border-left: .25rem solid var(--accent); border-radius: .5rem; padding: .85rem 1rem; overflow-wrap: anywhere; }
 .process-step[data-next-step]::after { content: ""; position: absolute; inset: 100% auto auto 1.4rem; height: calc(1.25rem + 2px); width: 2px; background: var(--accent); }
