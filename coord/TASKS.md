@@ -39,7 +39,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T20] UI: To-Be builder, technology + justification, human_control display (P10, P14, P15) | Agent A (Codex) | review
 - [T28] UI: highlight verified evidence on input fields per step | A | todo
 - [T21] UI: As-Is vs To-Be comparison + KPI panel | Agent A (Codex) | review
-- [T22] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | todo
+- [T22] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | Agent A (Codex) | doing
 - [T23] Rules-based fallback scorer + model-server health check (app works with models off) | A | todo
 - [T24] API tests (TestClient) + browser smoke-test checklist | B | todo
 - [T25] "About" page disclosing thresholds and algorithm | B | todo
