@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from src.app.main import app
-from src.case_data import load_example_processes
+from src.case_data import load_example_processes, load_example_scenario
 
 
 client = TestClient(app)
@@ -51,3 +51,22 @@ def test_upload_returns_plain_language_json_parse_error():
     [issue] = response.json()["issues"]
     assert issue["code"] == "invalid_json"
     assert "Строка 1" in issue["message"]
+
+
+def test_scenario_api_imports_case_sample_and_rejects_missing_human_control():
+    process = load_example_processes()["P001"]
+    upload = client.post("/api/processes", json=process).json()
+    url = f"/api/processes/{upload['session_id']}/scenario"
+    scenario = load_example_scenario()
+    response = client.post(url, json=scenario)
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["comparison"]["as_is"] == process
+    assert result["comparison"]["to_be_metrics"]["cycle_minutes"] == 248
+    assert result["scenario"] == scenario
+
+    next(item for item in scenario["step_overrides"] if "human_control" in item).pop("human_control")
+    response = client.post(url, json=scenario)
+    assert response.status_code == 422
+    assert response.json()["issues"][0]["code"] == "human_control_required"
