@@ -1,5 +1,6 @@
 """Enforce As-Is automation policies on proposed technologies."""
 
+from src.i18n import message
 from src.validate.issues import ValidationIssue
 
 
@@ -12,11 +13,11 @@ def technology_issues(policy: str, override: dict, path: tuple) -> list[Validati
     if policy == "manual_only":
         return [ValidationIssue(
             (*path, "technology"), "manual_only",
-            "Ручной этап допускает только технологии manual и none.",
+            message("manual_only"),
         )]
     if policy == "human_review" and not override.get("human_control", "").strip():
         return [ValidationIssue(
             (*path, "human_control"), "human_control_required",
-            "Укажите, кто и как проверяет результат до принятия решения.",
+            message("human_control_required"),
         )]
     return []

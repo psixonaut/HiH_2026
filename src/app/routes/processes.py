@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from src.i18n import message
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
 from src.report.diagnostics import Diagnostics, diagnose_process
 from src.to_be.comparison import Comparison, ProcessSnapshot
@@ -29,10 +30,10 @@ async def read_json(request: Request) -> object:
     try:
         return json.loads(await request.body())
     except json.JSONDecodeError as error:
-        message = f"Проверьте синтаксис JSON. Строка {error.lineno}, столбец {error.colno}."
+        description = message("invalid_json", line=error.lineno, column=error.colno)
     except (UnicodeError, ValueError, RecursionError):
-        message = "Не удалось прочитать файл JSON."
-    raise InvalidDocument([ValidationIssue((), "invalid_json", message)])
+        description = message("unreadable_json")
+    raise InvalidDocument([ValidationIssue((), "invalid_json", description)])
 
 
 @router.post("", status_code=201)
@@ -53,7 +54,7 @@ async def upload_process(request: Request) -> UploadedProcess:
 def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
     snapshot = request.app.state.snapshots.get(session_id)
     if snapshot is None:
-        raise HTTPException(status_code=404, detail="Загрузите исходный процесс ещё раз.")
+        raise HTTPException(status_code=404, detail=message("unknown_session"))
     return snapshot
 
 

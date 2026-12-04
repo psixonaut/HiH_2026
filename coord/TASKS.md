@@ -44,7 +44,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T23] Rules-based fallback scorer + model-server health check (app works with models off) | A | todo
 - [T24] API tests (TestClient) + browser smoke-test checklist | B | todo
 - [T25] "About" page disclosing thresholds and algorithm | B | todo
-- [T30-core] i18n: src/app/i18n/ru.json and shared Russian UI messages | A | todo
+- [T30-core] i18n: src/app/i18n/ru.json and shared Russian UI messages | Agent A (Codex) | review
 - [T30] Russian model rationale prompts and untranslated evidence quotes | A | todo
 - [T31] Enforce 0.3 floor for human_review + show raw vs floored score in UI | A | todo
 - [T32] Baseline table view in UI + changelog check (CI or review checklist) | B | todo
