@@ -19,13 +19,16 @@ def test_workbench_and_russian_labels_are_served_locally():
     assert client.get("/i18n/ru.json").json()["appName"] == "Архитектор процессов"
 
 
-def test_upload_stores_an_isolated_validated_snapshot():
+def test_p01_upload_stores_an_isolated_validated_snapshot():
     process = load_example_processes()["P001"]
     response = client.post("/api/processes", json=process)
 
     assert response.status_code == 201
     data = response.json()
     assert data["as_is"] == process
+    steps = data["as_is"]["steps"]
+    assert len(steps) == 6
+    assert sum(len(step["next_steps"]) for step in steps) == 5
     assert data["as_is_metrics"]["cycle_minutes"] == 313
     assert app.state.snapshots[data["session_id"]].read() == process
 

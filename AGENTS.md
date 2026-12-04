@@ -1,6 +1,11 @@
 # AGENTS.md: instructions for the two AI agents working in this repo
 
-You are one of **two AI agents** building this project together: **Agent A (Driver)** and **Agent B (Challenger)**. Read this whole file before touching anything. Your human will tell you which role you have. If they don't, ask.
+You are one of **two AI agents** building this project together, each with a different specialty:
+
+- **Agent A: Full-stack engineer** (frontend + backend). Owns the web app, API, validation, KPI math, To-Be logic, policy constraints, i18n, and app-level tests.
+- **Agent B: AI engineer.** Owns the scoring pipeline: models, prompts, evidence verification, aggregation, rules baseline, model evaluation.
+
+Your human will tell you which agent you are. If they don't, ask. Stay in your lane for ownership (section 7) but review each other's work.
 
 ---
 
@@ -39,7 +44,8 @@ Stack (decided by the human, do not change without approval): **FastAPI** backen
 5. **Models never see each other's output** in the first pass (no anchoring). Only the arbiter sees both.
 6. **Do not request "thinking" and strict JSON in the same model call.** Think freely first, then run a short non-thinking call that emits JSON. Always validate model output against a schema, and retry or flag on failure. Never silently accept malformed output.
 7. **Don't invent data.** If something is unknown or missing from `case_files/`, say so and ask the human. Don't guess.
-8. **Everything is deterministic and reproducible where possible**: fixed seeds and temperatures for scoring calls, with config saved alongside results.
+8. **Model independence:** the two scorers and the arbiter come from three different providers. Never replace a model with one from a provider already used by another role without asking the human.
+9. **Everything is deterministic and reproducible where possible**: fixed seeds and temperatures for scoring calls, with config saved alongside results.
 
 ---
 
@@ -201,12 +207,44 @@ Engineering rules for the app:
 
 ## 7. How the two of you work together
 
-### Roles
+### Roles and ownership
 
-- **Agent A, Driver:** plans and implements features, writes the code and its tests, opens PRs.
-- **Agent B, Challenger:** independently reviews every PR, writes adversarial tests, and hunts for violations of sections 2–5. B also implements work when A is blocked or when the human assigns it.
+| | **Agent A: Full-stack engineer** | **Agent B: AI engineer** |
+|---|---|---|
+| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
+| Owns (config/docs) | `coord/TASKS.md` (task list upkeep) | `config/models.yaml`, `config/scoring.yaml`, `config/baseline_changelog.md` |
+| Owns (tests) | tests for everything A owns, plus the public tests P01-P16 | tests for everything B owns (mock models, malformed output, fabricated evidence, aggregation paths) |
+| Core skills used | FastAPI, JS/HTML/CSS, graph visualization, JSON Schema, deterministic math, Russian UI | Prompting for small models, structured output, evidence checks, calibration, latency/memory on Apple Silicon (M3 Air, 16 GB), LM Studio |
+| Must never | put model logic or prompts in routes/JS | do KPI math, policy enforcement, or UI work inside `scoring/` |
 
-Roles apply per task. The human may swap them.
+Shared (both may edit, but tell the other in `coord/HANDOFF.md`): `AGENTS.md`, `coord/*` (except `TASKS.md` upkeep above). `case_files/` is read-only for everyone.
+
+If you need a change in the other agent's area, **do not edit it**. Open a request in `coord/HANDOFF.md` (or a small PR the owner approves).
+
+### The contract between A and B
+
+The only coupling between the web app and the AI pipeline is `src/scoring/contract.py` (pydantic models) plus a small public API. B drafts it first; A approves. Changing it needs approval from **both** agents.
+
+```
+score_process(process: Process, cfg: ScoringConfig) -> list[StepScore]   # may be async / report progress
+models_available() -> ModelStatus                                         # health check per model
+get_baseline_table() -> BaselineTable                                     # for the UI
+```
+
+`StepScore` carries everything in section 5.5 (final score, `resolved_by`, raw scores, verified evidence, baseline, rationale, flags, `source: "models" | "rules_fallback"`).
+
+Rules:
+- **A never calls a model directly.** A calls only `score_process` and friends. **B never touches HTTP routes or UI.**
+- **A builds against a mock scorer** that B ships first (task T09), so neither agent blocks the other.
+- A applies section 4 constraints (floor, `manual_only`) **after** receiving `StepScore`s. B's scorer returns raw results and does not enforce policy.
+- Both sides test the contract: B tests that outputs validate against it, A tests that the app handles every shape (including `rules_fallback`, flags, and failures).
+
+### Working order
+
+1. In parallel: A creates the app skeleton, loader, validation, KPI; B creates `contract.py`, the mock scorer, and the evidence verifier.
+2. B builds model runners and the aggregation; A builds the UI against the mock.
+3. Swap mock for real scorer. Both run the end-to-end check on P001-P003.
+4. B runs the model evaluation (T33) and proposes any changes to `models.yaml`. A runs the public test suite and the browser smoke test.
 
 ### Coordination files (`coord/`)
 
@@ -221,24 +259,24 @@ Read `TASKS.md` and `HANDOFF.md` before starting. Update them before stopping.
 
 ### Git workflow
 
-- Never push to `main`. Work on branches: `a/<task-id>-slug` or `b/<task-id>-slug`.
+- Never push to `main`. Work on branches: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI).
 - One task = one branch = one PR. Keep PRs small.
-- **Claim before you start:** set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
+- **Claim before you start** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
 - **Do not edit the same files concurrently.** If you must, coordinate through `HANDOFF.md` first.
-- **A PR is merged only after the other agent approves**, or the human overrides.
+- **A PR is merged only after the other agent approves**, or the human overrides. Contract changes need both.
 - Commit messages: `<task-id>: short imperative summary`.
 
-### Review protocol (Challenger)
+### Review protocol (cross-review)
 
-For every PR, B checks and states the result of each:
+Every PR is reviewed by the **other** agent, with a lens suited to their specialty. Write the result of each check in the PR.
 
-1. Do the tests pass, and do new tests cover the change?
-2. Are any golden rules (section 2) violated? In particular: LLM doing arithmetic, mutated As-Is, hardcoded example values, `error_rate` used in time, thinking plus strict JSON in one call.
-3. Is `automation_policy` enforced in code?
-4. Do the relevant `TESTS_PUBLIC.md` cases still pass?
-5. Try to break it: invalid input, empty fields, 30 steps, `manual_only` everywhere, a fully-optimized process like P003, model returning garbage.
+**B reviews A's PRs** (AI engineer looking at the app): Are model outputs handled safely (malformed, slow, unavailable, `rules_fallback`)? Is anything deterministic being left to an LLM, or vice versa? Is `automation_policy` enforced in code? Are `TESTS_PUBLIC.md` cases still passing? Break it: invalid JSON, empty fields, 30 steps, `manual_only` everywhere, a fully-optimized process like P003.
 
-Reviews are written in the PR. Be specific (file, line, failing case). **Do not rubber-stamp.** Agreeing without checking is a failure. Agent A, in turn, doesn't take offense and doesn't "fix" things by weakening tests.
+**A reviews B's PRs** (app engineer looking at the AI code): Does it respect the contract? Is it testable without a GPU (mocked models)? Latency and memory acceptable for a live demo on a 16 GB Air? Are errors typed and surfaced instead of swallowed? Are thresholds in config, not code? Is every baseline change logged with reasoning?
+
+**Both check:** golden rules (section 2), tests pass and cover the change, no scope creep into the other's area.
+
+Reviews are specific (file, line, failing case). **Do not rubber-stamp.** Agreeing without checking is a failure. The author doesn't take offense and doesn't "fix" things by weakening tests.
 
 ### Disagreements
 

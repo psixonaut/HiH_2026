@@ -2,30 +2,46 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
-## 2026-12-04, Agent A (Codex)
-- Done: The deterministic workbench is implemented in PRs #1–#16. T19-core adds configurable diagnostic thresholds, and T30-core uses one Russian catalog for UI labels and validation messages.
-- Verified: 34 pytest tests pass and the browser checked P001 upload, comparison, scenario volume, factor editing and reset. P003 shows four steps and no significant problems under the configured thresholds.
-- In progress / branch: `a/t30-core-russian` contains the complete core stack. Each PR targets its immediate predecessor and awaits review.
-- Next: Independent review and merge of the core stack. Model scoring, automatic recommendations, evidence and model checks are tracked separately.
-- Risks / things to check: Diagnostic thresholds of 10 active minutes, 15 waiting minutes and 2% error rate are preliminary choices, disclosed in the UI and configurable in `config/diagnostics.json`.
+## 2026-12-05, Agent A (full-stack)
 
-## 2026-12-04, Agent A (Codex)
-- Done: T16–T18 and the core portions of T20–T22 add the local FastAPI workbench, process and scenario uploads, manual To-Be choices, KPI comparison, editable times and context, and Reset.
-- Verified: 32 tests pass. Browser check used the published P001 files, showed 6 As-Is steps and 313 → 248 cycle minutes, switched comparison volume to 2,000, reset to the original values, and applied a factor of 0.5 to 18 minutes without moving the waiting time.
-- In progress / branch: `a/t22-scenario-parameters` includes the implementation stack. PRs require independent review.
-- Next: Add core process diagnostics and finish UI localization. Model scoring, automatic recommendations, and evidence rendering belong to the AI integration.
+- Done: PR #20 merged the deterministic core to `main` at `c3c7127`. It includes As-Is upload and graph, JSON and policy validation, diagnostics, manual To-Be editing and import, shared volume and rate, server-calculated KPIs, reset, and Russian UI and validation messages.
+- Verified: 34 pytest tests pass and the browser JavaScript passes its syntax check. The previous browser smoke test covered P001 import, 313 to 248 cycle minutes, volume override, a 0.5 factor, and reset. P003 showed four steps and the no-significant-problems state.
+- In progress / branch: `a/t38-project-handoff` records the new ownership and current task status for review against `main`.
+- Next for B: Claim T00 and draft the public scoring contract, then ship the T09 mock scorer. The app already has a validated As-Is JSON dictionary available through `ProcessSnapshot.read()` in `src/to_be/comparison.py`. Coordinate the contract with A before wiring it into the app. The remaining scoring and evaluation tasks are in `TASKS.md`.
+- Next for A: Wire the approved contract into the app and add the score-specific policy constraints, score and evidence views, model availability and fallback states, and baseline disclosure. Existing scenario policy enforcement lives in `src/constraints/scenario.py`.
+- Open decision: The proposed same-provider arbiter fallback needs human approval under the new independence rule. See `QUESTIONS.md` #6. Availability, memory use, speed, Russian rationale quality, and JSON output remain to be checked in T33.
 
-## 2026-12-04, Agent A (Codex)
-- Done: T01–T08 are implemented in stacked branches for individual review. The case loader, As-Is and To-Be validation, KPI formulas, independent To-Be application, and comparison context/reset are covered by 25 passing tests.
-- In progress / branch: `a/t08-comparison-context` carries the complete deterministic backend so far.
-- Next: T16 and T17 expose the backend through FastAPI. The model/scoring integration stays with the other agent per the human's assignment.
+### Public acceptance checks
 
-## 2026-12-04, Agent A (Codex)
-- Done: T01 adds the core Python packages and test package; existing case, configuration, and coordination files provide the rest of the layout.
-- In progress / branch: T01 is ready for review on `a/t01-repo-skeleton`.
-- Next: T02 loads the canonical case documents. The other agent owns model/scoring work per the human's assignment.
+- P01 — `tests/test_app.py::test_p01_upload_stores_an_isolated_validated_snapshot` verifies that the six steps and five links survive upload. The browser smoke check confirmed six rendered nodes.
+- P02 — `tests/test_kpi.py::test_p02_and_p08_example_as_is_metrics` checks P001 against the published metrics.
+- P03 — `tests/test_apply_scenario.py::test_p03_example_to_be_and_delta_match_reference_and_preserve_graph`.
+- P04 — `tests/test_comparison.py::test_p04_override_volume_changes_monthly_metrics_for_both_sides`.
+- P05 — `tests/test_comparison.py::test_p05_override_rate_changes_only_cost_for_both_sides`.
+- P06 — `tests/test_process_validation.py::test_p06_negative_processing_time_has_a_field_specific_error`.
+- P07 — `tests/test_process_validation.py::test_p07_next_step_must_resolve`.
+- P08 — `tests/test_kpi.py::test_p02_and_p08_example_as_is_metrics` checks P002 against the published metrics.
+- P09 — `tests/test_app.py::test_p09_optimized_process_has_no_threshold_signals`. The browser confirms the no-significant-problems message for P003.
+- P10 — `tests/test_scenario_validation.py::test_p10_p14_and_p15_enforce_policy_and_independent_waiting_assumption` rejects an automated technology on a manual-only step.
+- P11 — `tests/test_scenario_validation.py::test_p11_direct_value_and_factor_are_mutually_exclusive`.
+- P12 — `tests/test_apply_scenario.py::test_p12_factors_are_based_on_original_and_processing_does_not_change_waiting`.
+- P13 — `tests/test_scenario_validation.py::test_p13_rejects_mismatched_process_unknown_step_and_duplicate_override`.
+- P14 — `tests/test_app.py::test_scenario_api_imports_case_sample_and_rejects_missing_human_control`. The checklist includes a browser check for the displayed control text.
+- P15 — `tests/test_scenario_validation.py::test_p10_p14_and_p15_enforce_policy_and_independent_waiting_assumption` rejects a blank waiting assumption. P12 checks that changing active work alone leaves waiting intact.
+- P16 — `tests/test_comparison.py::test_p16_reset_restores_original_after_scenario_and_caller_mutation`.
 
-Template:
+The P09, P10, P14, and P15 tests cover deterministic behavior. Assess recommendation quality on P001–P003 during the T37 end-to-end integration.
+
+### Browser smoke checklist
+
+1. Start `uvicorn src.app.main:app --reload` and open `http://127.0.0.1:8000/`. Upload `case_files/processes/P001.json`. Check the six steps, five links, and 68 active, 245 waiting, and 313 cycle minutes.
+2. Import `case_files/scenario_P001_to_be.json`. Confirm 42 active, 206 waiting, 248 cycle minutes, and ₽520,000 monthly gross labor savings. Expand the document-review step and confirm its human-control text is shown.
+3. Set monthly volume to 2,000 and verify the shared-context banner and double the monthly labor figures on both sides. Set the hourly rate to 1,500 and verify that it changes both labor costs while time stays the same. Reset and confirm the original context.
+4. On the 18-minute document step, apply a 0.5 active-time factor with an explicit assumption. Apply the same scenario twice and confirm 9 active and 40 waiting minutes. Reset.
+5. Upload P002 and confirm 155 active, 525 waiting, and 680 cycle minutes. Upload P003 and confirm the no-significant-problems message and threshold disclosure.
+6. Submit invalid JSON and a scenario with both a direct time and its factor or an unknown step. Confirm the Russian error messages. Use copies for these edits so `case_files/` remains read-only.
+
+Template (state which agent you are: A = full-stack, B = AI engineer):
 
 ## YYYY-MM-DD, Agent X
 - Done:
