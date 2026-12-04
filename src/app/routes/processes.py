@@ -48,6 +48,7 @@ async def upload_process(request: Request) -> UploadedProcess:
         as_is_metrics=metrics,
         diagnostics=diagnose_process(as_is),
     )
+    return UploadedProcess(session_id=session_id, as_is=as_is, as_is_metrics=metrics)
 
 
 def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:

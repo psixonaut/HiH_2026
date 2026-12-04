@@ -105,6 +105,7 @@ function renderMetrics(before, after, delta, context) {
       `${labels.hourly_cost_rub} — ${formatNumber(context.hourly_cost_rub)}`,
     ].join(" · ");
   }
+function renderMetrics(before, after, delta) {
   const table = byId("kpi-table");
   table.replaceChildren();
   const header = table.createTHead().insertRow();
@@ -157,6 +158,15 @@ form.addEventListener("submit", async event => {
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
     currentScenario = emptyScenario();
+    renderProcess(data.as_is);
+    renderMetrics(data.as_is_metrics);
+    activeProcess = data;
+    currentScenario = {
+      scenario_id: "user-scenario",
+      process_id: data.as_is.process_id,
+      name: labels.scenarioName,
+      step_overrides: [],
+    };
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";
     renderIssues([], byId("scenario-issues"));
@@ -269,6 +279,8 @@ function timeControls(time, step, override) {
 }
 
 function editedScenario() {
+function editedScenario() {
+  const previous = new Map(currentScenario.step_overrides.map(item => [item.step_id, item]));
   const edits = [];
   for (const group of byId("step-overrides").children) {
     const step_id = group.dataset.stepId;
@@ -298,6 +310,19 @@ function editedScenario() {
 }
 
 async function submitScenario(body, action = "scenario") {
+    if (!technology) continue;
+    const edit = {...previous.get(step_id), step_id, technology};
+    for (const name of ["rationale", "human_control"]) {
+      const control = group.querySelector(`[name=${name}]`);
+      if (control?.value) edit[name] = control.value;
+      else delete edit[name];
+    }
+    edits.push(edit);
+  }
+  return {...currentScenario, step_overrides: edits};
+}
+
+async function submitScenario(body) {
   const sessionId = activeProcess.session_id;
   const status = byId("scenario-status");
   const errorList = byId("scenario-issues");
@@ -307,6 +332,11 @@ async function submitScenario(body, action = "scenario") {
   for (const button of buttons) button.disabled = true;
   try {
     const response = await fetch(`/api/processes/${sessionId}/${action}`, {
+  status.textContent = labels.uploading;
+  const buttons = byId("scenario-panel").querySelectorAll("button");
+  for (const button of buttons) button.disabled = true;
+  try {
+    const response = await fetch(`/api/processes/${sessionId}/scenario`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body,
@@ -332,6 +362,12 @@ async function submitScenario(body, action = "scenario") {
       status.textContent = labels.scenarioApplied;
     }
     renderScenarioEditor();
+    currentScenario = data.scenario;
+    const result = data.comparison;
+    renderProcess(result.as_is, result.to_be);
+    renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta);
+    renderScenarioEditor();
+    status.textContent = labels.scenarioApplied;
   } catch {
     if (activeProcess.session_id === sessionId) status.textContent = labels.scenarioFailed;
   } finally {
