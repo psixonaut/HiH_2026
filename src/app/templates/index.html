@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/workbench.css">
+  <script type="module" src="/static/workbench.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="shell brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span data-label="appName"></span>
+  </div></header>
+  <main class="shell">
+    <h1 data-label="workbench"></h1>
+    <div class="workbench">
+      <aside class="panel source-panel" aria-labelledby="source-title">
+        <h2 id="source-title" data-label="source"></h2>
+        <form id="process-form">
+          <label for="process-file" data-label="processFile"></label>
+          <input id="process-file" type="file" accept=".json,application/json" required>
+          <button type="submit" data-label="upload"></button>
+        </form>
+        <p id="upload-status" role="status"></p>
+        <ul id="issues" role="alert" hidden></ul>
+      </aside>
+      <section class="panel graph-panel" aria-labelledby="graph-title">
+        <header class="panel-heading">
+          <h2 id="graph-title" data-label="asIsGraph"></h2>
+          <p id="process-name" hidden></p>
+        </header>
+        <p class="empty" id="empty-graph" data-label="emptyGraph"></p>
+        <ol class="process-graph" id="process-graph" hidden></ol>
+      </section>
+    </div>
+    <section class="panel kpi-panel" id="kpi-panel" aria-labelledby="kpi-title" hidden>
+      <header class="panel-heading"><h2 id="kpi-title" data-label="kpiTitle"></h2></header>
+      <div class="kpi-content">
+        <div class="kpi-scroll"><table id="kpi-table"></table></div>
+        <dl id="savings"></dl>
+      </div>
+    </section>
+    <section class="panel scenario-panel" id="scenario-panel" aria-labelledby="scenario-title" hidden>
+      <header class="panel-heading"><h2 id="scenario-title" data-label="scenarioTitle"></h2></header>
+      <div class="scenario-content">
+        <form id="scenario-import">
+          <label for="scenario-file" data-label="scenarioFile"></label>
+          <div class="form-actions">
+            <input id="scenario-file" type="file" accept=".json,application/json" required>
+            <button type="submit" data-label="importScenario"></button>
+          </div>
+        </form>
+        <form id="scenario-editor">
+          <div id="step-overrides"></div>
+          <button type="submit" data-label="applyScenario"></button>
+        </form>
+        <p id="scenario-status" role="status"></p>
+        <ul id="scenario-issues" class="issues" role="alert" hidden></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

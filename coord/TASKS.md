@@ -9,13 +9,13 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 
 ## Validation
 - [T03] JSON Schema validation for As-Is (P06) | Agent A (Codex) | review
-- [T04] Logical validation: unique ids, next_steps resolve, linear order (P07) | A | todo
-- [T05] To-Be scenario validation (P11, P13) | A | todo
+- [T04] Logical validation: unique ids, next_steps resolve, linear order (P07) | Agent A (Codex) | review
+- [T05] To-Be scenario validation (P11, P13) | Agent A (Codex) | review
 
 ## KPI / To-Be
-- [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | A | todo
-- [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | A | todo
-- [T08] comparison_context: volume / rate overrides + reset (P04, P05) | A | todo
+- [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | Agent A (Codex) | review
+- [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | Agent A (Codex) | review
+- [T08] comparison_context: volume / rate overrides + reset (P04, P05) | Agent A (Codex) | review
 
 ## Scoring
 - [T09] Scorer interface + mock scorers (no network) | A | todo
@@ -32,13 +32,13 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T29] Adversarial tests: fabricated quotes, missing fields, zero-evidence scorer | B | todo
 
 ## Web app
-- [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | A | todo
-- [T17] API: upload + validate process (errors in plain language) | A | todo
-- [T18] UI: As-Is linear graph visualization from input data | A | todo
+- [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | Agent A (Codex) | review
+- [T17] API: upload + validate process (errors in plain language) | Agent A (Codex) | review
+- [T18] UI: As-Is linear graph visualization from input data | Agent A (Codex) | review
 - [T19] UI: per-step scores, rationale, signals, "no problems" state (P09) | A | todo
-- [T20] UI: To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | todo
+- [T20] UI: To-Be builder, technology + justification, human_control display (P10, P14, P15) | Agent A (Codex) | review
 - [T28] UI: highlight verified evidence on input fields per step | A | todo
-- [T21] UI: As-Is vs To-Be comparison + KPI panel | A | todo
+- [T21] UI: As-Is vs To-Be comparison + KPI panel | Agent A (Codex) | review
 - [T22] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | todo
 - [T23] Rules-based fallback scorer + model-server health check (app works with models off) | A | todo
 - [T24] API tests (TestClient) + browser smoke-test checklist | B | todo

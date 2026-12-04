@@ -1,0 +1,62 @@
+{
+  "appName": "Архитектор процессов",
+  "workbench": "Анализ процесса",
+  "source": "Исходные данные",
+  "processFile": "Файл процесса (JSON)",
+  "upload": "Загрузить процесс",
+  "uploading": "Проверяем файл…",
+  "uploaded": "Процесс загружен.",
+  "uploadFailed": "Не удалось загрузить процесс.",
+  "asIsGraph": "Текущий процесс · As-Is",
+  "emptyGraph": "Загрузите файл процесса, чтобы увидеть его этапы и связи.",
+  "scenarioTitle": "Сценарий · To-Be",
+  "scenarioFile": "Готовый сценарий (JSON)",
+  "importScenario": "Загрузить сценарий",
+  "applyScenario": "Применить сценарий",
+  "scenarioName": "Пользовательский сценарий",
+  "scenarioApplied": "Сценарий применён.",
+  "scenarioFailed": "Не удалось применить сценарий.",
+  "technology": "Технология",
+  "rationale": "Обоснование",
+  "human_control": "Кто и как проверяет результат",
+  "asIs": "As-Is",
+  "toBe": "To-Be",
+  "kpiTitle": "Показатели процесса",
+  "metric": "Показатель",
+  "processing": "Работа",
+  "waiting": "Ожидание",
+  "minutes": "мин",
+  "errorRate": "Доля ошибок",
+  "unavailable": "—",
+  "metrics": {
+    "active_minutes": "Активное время, мин",
+    "waiting_minutes": "Ожидание, мин",
+    "cycle_minutes": "Длительность цикла, мин",
+    "monthly_labor_hours": "Трудозатраты, ч/мес.",
+    "monthly_labor_cost_rub": "Стоимость труда, ₽/мес."
+  },
+  "savings": {
+    "active_saved_per_case_min": "Сокращение активного времени, мин",
+    "cycle_saved_per_case_min": "Сокращение цикла, мин",
+    "monthly_labor_hours_saved": "Экономия трудозатрат, ч/мес.",
+    "gross_labor_saving_rub_per_month": "Валовая экономия трудозатрат, ₽/мес.",
+    "active_reduction_percent": "Сокращение активного времени, %",
+    "cycle_reduction_percent": "Сокращение цикла, %"
+  },
+  "technologies": {
+    "": "Без рекомендации",
+    "manual": "Ручная операция",
+    "rules_api": "Правила и API",
+    "rpa": "Роботизация интерфейса",
+    "classic_ml": "Классическое машинное обучение",
+    "ocr_llm_human_review": "OCR и языковая модель с проверкой",
+    "llm_assistant": "Помощник на языковой модели",
+    "template_automation": "Автоматизация по шаблону",
+    "none": "Изменения не нужны"
+  },
+  "policies": {
+    "allow": "Автоматизация допустима",
+    "human_review": "Результат проверяет человек",
+    "manual_only": "Только ручное выполнение"
+  }
+}
