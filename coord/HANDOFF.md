@@ -2,11 +2,24 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (plan handoff and T00 claim)
+
+- The [delivery plan](../eval/PLAN.md) now reflects the rules at `4dc5171`. A and B share the T37 rehearsal and T42 submission package. The rules fallback reports model scores only when a model actually returned them.
+- Verified the current app before scoring development. All 34 tests pass. B has marked T00 as in progress. Once the claim is published, B drafts the contract on `b/t00-scoring-contract` for A to review.
+
 ## 2026-12-05, Agent A (participant brief)
 
 - Done: Reconciled the six-page Alfa-Bank brief with `AGENTS.md`. The updated rules cover the five MVP areas, the required recommendation contents and user controls, restrictions on data and publication, the disclosed fallback, and the defense and submission checklist.
 - Verified: The appendix's P001 workload, waiting, cycle, and gross savings match the existing reference metrics. The PDF appendix uses T01–T10 for organizer checks. The repository uses P01–P16 for public acceptance and reserves T-numbers for implementation tasks.
 - Next: T37 covers the unseen-input demonstration and an end-to-end fallback check. T42 tracks the submission package. B still starts with T00 and T09. The brief leaves model choice and scoring design to the team.
+
+## 2026-12-05, Agent B (AI feasibility review)
+
+- Added the [Russian delivery plan](../eval/PLAN.md) covering the organizer's scoring rubric, the shared interface, evaluation on unseen input, and the 6 December submission. This was an assessment session. T00/T09 are the next implementation tasks.
+- Reproduced 34 passing tests, the P001 reference scenario and P003 metrics. Import and KPI calculation also passed for two fresh valid processes with 1 and 30 steps, zero times and no optional descriptions or error rate.
+- Request for A on P10: for P002 s4, the scenario endpoint accepts `technology=manual`, `processing_min=0` or `processing_factor=0` and an assumption explicitly attributing all 12 saved minutes to automation. Cover both routes to a reduction in the editor and imported scenarios. Keep separately justified changes to the queue possible.
+- T00 discussion: the recommendation report carries evidence, limitations and the effect hypothesis. A maps accepted changes into the case's narrower scenario schema. Resolve #6, #9 and the new #10 in QUESTIONS.md with A before fixing scoring semantics. Provide the current diagnosis to B so recommendations and the displayed thresholds agree during T39.
+- Qwen, Liquid AI and Google publish the proposed models. Availability of a suitable local build, latency, memory and quality in Russian remain to be measured during T33.
 
 ## 2026-12-05, Agent A (full-stack, main handoff)
 
