@@ -13,6 +13,12 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
+def test_workbench_and_russian_labels_are_served_locally():
+    assert 'id="process-graph"' in client.get("/").text
+    assert client.get("/static/workbench.js").status_code == 200
+    assert client.get("/i18n/ru.json").json()["appName"] == "Архитектор процессов"
+
+
 def test_upload_stores_an_isolated_validated_snapshot():
     process = load_example_processes()["P001"]
     response = client.post("/api/processes", json=process)
