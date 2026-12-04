@@ -7,6 +7,12 @@ You are one of **two AI agents** building this project together, each with a dif
 
 Your human will tell you which agent you are. If they don't, ask. Stay in your lane for ownership (section 7) but review each other's work.
 
+## Current handoff
+
+The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T39 tracks the proposed diagnostic rules in `config/scoring.yaml`.
+
+Agent B starts with T00 (the scoring contract) and T09 (the mock scorer). See `coord/HANDOFF.md` for the tested workflows and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
+
 ---
 
 ## 1. What we are building
@@ -79,6 +85,16 @@ Key facts from the case that your code must respect:
 - Reducing `waiting_min` needs its own explicit assumption. It never follows automatically from reducing `processing_min`.
 - Money output is **gross labor saving**, not ROI.
 
+### What the public examples tell us (checked against the real files)
+
+- Three synthetic processes, **15 steps in total**: P001 (6 steps, corporate request), P002 (5, monthly report), P003 (4, already optimized). The schema allows up to 30 steps, but expect 4 to 6.
+- `description` is optional in the schema but present in all examples. It is a **short Russian phrase** (e.g. "Только сложные исключения; нужен ответственный человек"). Code and prompts must handle a missing `description`.
+- `role: "Сервис"` marks a step that is **already automated** (P003 s1, s2, s4: tiny times, `allow`, error rate near 0). Such steps must not be flagged as problems and must not get an AI recommendation. "No change" is the correct answer.
+- **P003 is the counterexample.** The case says not to invent problems or recommend an LLM for the sake of it. Its only human step (s3, `expert_judgment`, `manual_only`) accounts for 69% of total active time, and its waiting time accounts for 48% of the total cycle. Those are only 2 and 3 minutes respectively, so share-based rules need an absolute minimum.
+- Policy distribution: `manual_only` steps are P001 s4, s5, P002 s4, P003 s3; `human_review` steps are P001 s2, P002 s3. Everything else is `allow`.
+- Reference numbers in `case_files/tests/expected_public_metrics.json` (verified by hand): P001 As-Is 68 / 245 / 313 min, 1133.33 h, 1,360,000 RUB; P001 To-Be 42 / 206 / 248; P002 As-Is 155 / 525 / 680 min, 103.33 h, 144,666.67 RUB; P003 As-Is 2.9 / 3.4 / 6.3 min, 14.5 h, 15,950 RUB.
+- Technology values come from `FIELD_GUIDE.md`: `manual`, `rules_api`, `rpa`, `classic_ml`, `ocr_llm_human_review`, `llm_assistant`, `template_automation`, `none`. The case's example To-Be uses `rules_api` (s1, s3), `ocr_llm_human_review` (s2), `manual` (s4, s5), `template_automation` (s6).
+
 ---
 
 ## 4. How `automation_policy` maps to scoring
@@ -108,13 +124,20 @@ A score without evidence is just an opinion. Every score must point at **evidenc
   "confidence": 0.8,
   "evidence": [
     {"field": "steps[1].action_type", "quote": "document_analysis", "supports": "AI-suitable"},
+    {"field": "steps[1].processing_min", "quote": "18", "supports": "AI-suitable"},
     {"field": "steps[1].description", "quote": "<exact substring of the input text>", "supports": "human-needed"}
   ],
-  "rationale": "<= 2 sentences that refer to the evidence"
+  "recommended_technology": "ocr_llm_human_review",
+  "limitation": "<one sentence, Russian>",
+  "effect_hypothesis": "<one sentence, Russian, framed as a hypothesis>",
+  "human_control": "<role or mechanism; required when policy is human_review and technology is not manual/none>",
+  "rationale": "<= 2 sentences, Russian, referring to the evidence"
 }
 ```
 
 - `score`, `confidence` in [0,1].
+- `recommended_technology` must be one of the eight values in section 3. `limitation`, `effect_hypothesis` and `human_control` are required by the case for every recommendation.
+- Numeric evidence: the quote is the value as text (`18`, `0.08`); the verifier compares numbers after normalization (`18` equals `18.0`).
 - Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
 - If the scorer can output a probability distribution over levels (d1-style), keep it: expected value gives `score`, entropy gives `confidence`.
 
@@ -151,6 +174,19 @@ The baseline prior table in `config/scoring.yaml` (`rules_baseline`) is reviewed
 - Humans may edit the table directly; a short changelog line is appreciated but not required.
 - The UI shows the current table and the date of its last change.
 
+### 5.7 What the score means, and technology choice
+
+**Proposed, pending human confirmation (`coord/QUESTIONS.md` #6):** the score measures **automation suitability**, and the recommended technology says *how*. A `rule_check` step scores low (automatable) but its technology is `rules_api`, not an LLM. LLM-based technologies (`ocr_llm_human_review`, `llm_assistant`) are recommended only where rules cannot do the job (e.g. free-text documents, drafting comments), and then with human control. The case gives no credit for using AI where simpler tools suffice.
+
+- Default technology per `action_type` lives in `config/scoring.yaml` (`rules_baseline.technology_prior`). Scorers may deviate with evidence.
+- Policy overrides technology in code (section 4): `manual_only` becomes `manual`; `human_review` requires `human_control`.
+- Already automated steps (`role: "Сервис"`, tiny times) get technology `none` and a rationale saying no improvement is needed.
+- A process where every step ends up `none` or `manual` is a valid result: report "no significant problems" with the reasons (P09).
+
+### 5.8 Problem signals (deterministic, owned by Agent A)
+
+The case requires data-based problem detection with disclosed thresholds. This is plain code in `src/analysis/`, separate from model scoring, with thresholds in `config/scoring.yaml` (`problem_detection`). Signals: long waiting, high error rate, heavy active time, each with **both a share and an absolute minimum** (so P003 s3 is not flagged). A signal on a `manual_only` step can only lead to an organizational suggestion (e.g. change the queue), never automation. The scorer receives the signals as extra context but does not compute them. The UI lists every signal with the numbers behind it, and shows "no significant problems" when none fire.
+
 Thresholds and weights are **hypotheses**, not calibrated values. Keep them in config, document them, and show them in the app.
 
 ---
@@ -164,12 +200,14 @@ src/
   validate/          schema + logical validation
   scoring/           small-model runners, evidence verifier, rules_baseline.py, arbiter, aggregation
   constraints/       automation_policy enforcement
+  analysis/          deterministic problem signals (thresholds from config)
   kpi/               formulas from CALCULATION_RULES.md
   to_be/             scenario loading, validation, application
   report/            output generation
   app/               FastAPI app: main.py, routes/, templates/, static/, i18n/ru.json
 requirements.txt
 README.md            how to install and run the app
+eval/                B's evaluation scripts and fixtures (eval/sanity_expectations.yaml)
 tests/               pytest; public tests P01–P16 mapped 1:1, plus API tests
 coord/               agent coordination (section 7)
 AGENTS.md
@@ -211,7 +249,7 @@ Engineering rules for the app:
 
 | | **Agent A: Full-stack engineer** | **Agent B: AI engineer** |
 |---|---|---|
-| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
+| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/analysis/` (problem signals), `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
 | Owns (config/docs) | `coord/TASKS.md` (task list upkeep) | `config/models.yaml`, `config/scoring.yaml`, `config/baseline_changelog.md` |
 | Owns (tests) | tests for everything A owns, plus the public tests P01-P16 | tests for everything B owns (mock models, malformed output, fabricated evidence, aggregation paths) |
 | Core skills used | FastAPI, JS/HTML/CSS, graph visualization, JSON Schema, deterministic math, Russian UI | Prompting for small models, structured output, evidence checks, calibration, latency/memory on Apple Silicon (M3 Air, 16 GB), LM Studio |
@@ -259,9 +297,9 @@ Read `TASKS.md` and `HANDOFF.md` before starting. Update them before stopping.
 
 ### Git workflow
 
-- Never push to `main`. Work on branches: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI).
-- One task = one branch = one PR. Keep PRs small.
-- **Claim before you start** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
+- **`main` is the shared handoff branch.** Agent A delivers the core there, and Agent B brings the integration from B's fork back to `main`. The human authorized this instruction update as a direct push to `main`. For future direct handoffs, follow the human's authorization and use a normal fast-forward push.
+- For regular task work, use one task branch and one PR: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI). Keep PRs small.
+- **Claim before you start regular task work** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
 - **Do not edit the same files concurrently.** If you must, coordinate through `HANDOFF.md` first.
 - **A PR is merged only after the other agent approves**, or the human overrides. Contract changes need both.
 - Commit messages: `<task-id>: short imperative summary`.
@@ -294,7 +332,7 @@ Be concise, factual, and concrete. Say what you verified versus what you assumed
 
 A task is done when:
 
-- Code is merged via an approved PR.
+- The change is on `main` via an approved PR or a direct handoff authorized by the human.
 - Unit tests exist and pass. Public tests P01–P16 are mapped in `tests/`. The technical ones (P01–P08, P11–P13, P16 plus formulas) must pass automatically. Use `expected_public_metrics.json` as the reference.
 - Model-calling code is tested with **mocked model responses** (no network or GPU needed in CI), including malformed-output and disagreement paths.
 - For web-facing changes: API routes have tests (FastAPI `TestClient`), and the feature was manually checked in the browser (or say you couldn't).

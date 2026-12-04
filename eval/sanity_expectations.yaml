@@ -1,0 +1,41 @@
+# Sanity expectations for the 15 public steps (P001-P003).
+# NOT human gold labels. "hard" follows directly from case rules and must always pass.
+# "soft" are proposals: each states its source; a human must confirm before they count as gold.
+# Scores: 0 = automation suitable, 1 = human only (see AGENTS.md 5.7, QUESTIONS #6).
+# Agent A handoff (2026-12-05): the proposed problem-signal lists were reproduced from the
+# canonical P001-P003 JSON and scoring.yaml thresholds. The live diagnostics still use
+# config/diagnostics.json. Scoring outputs, technology choices, and human-control expectations
+# remain to be checked with the scoring pipeline in T35/T37.
+
+hard:                     # derived from automation_policy and the case rules
+  P001:
+    s4: {final_score: 1.0, technology: manual}
+    s5: {final_score: 1.0, technology: manual}
+    s2: {final_score_min: 0.3, human_control_required: true}   # human_review floor
+  P002:
+    s4: {final_score: 1.0, technology: manual}
+    s3: {final_score_min: 0.3, human_control_required: true}
+  P003:
+    s3: {final_score: 1.0, technology: manual}
+    s1: {technology: none}        # role "Сервис", already automated
+    s2: {technology: none}
+    s4: {technology: none}
+    problem_signals: none          # must report "no significant problems"
+    llm_technologies_recommended: false
+
+soft:                     # proposed; technology values for P001 come from case_files/scenario_P001_to_be.json
+  P001:
+    s1: {final_score_max: 0.35, technology: rules_api,            source: case scenario}
+    s2: {final_score_max: 0.65, technology: ocr_llm_human_review, source: case scenario}
+    s3: {final_score_max: 0.35, technology: rules_api,            source: case scenario}
+    s6: {final_score_max: 0.25, technology: template_automation,  source: case scenario}
+  P002:
+    s1: {final_score_max: 0.35, technology: rules_api,            source: assistant guess}
+    s2: {final_score_max: 0.35, technology: rules_api,            source: assistant guess}
+    s3: {final_score_max: 0.65, technology: llm_assistant,        source: assistant guess}
+    s5: {final_score_max: 0.25, technology: template_automation,  source: assistant guess}
+
+problem_signals_expected:   # with the thresholds in config/scoring.yaml (hand-checked)
+  P001: {long_wait: [s4, s5], high_error_rate: [s2], heavy_active: [s2]}
+  P002: {long_wait: [s4], high_error_rate: [s3], heavy_active: [s1, s3]}
+  P003: {}

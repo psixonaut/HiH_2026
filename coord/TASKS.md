@@ -2,10 +2,11 @@
 
 Format: `[id] title | owner | status`  (status: todo / doing / review / done)
 Owners: **A** = full-stack engineer (app, API, validation, KPI, To-Be, constraints, i18n). **B** = AI engineer (scoring pipeline, models, prompts, evidence, evaluation).
-Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tasks in your own area unless the human reassigns.
+Claim a regular task by setting `doing` and pushing before starting work. Only claim tasks in your own area unless the human reassigns. Use `main` for the shared handoffs, as specified in `AGENTS.md`.
 
 ## Phase 0: contract and skeleton (parallel)
-- [T38] Reconcile task status and hand off the current core to Agent B | A (Codex) | review
+- [T38] Reconcile task status and hand off the current core to Agent B | A (Codex) | done
+- [T40] Install the revised project instructions and handoff files on main | A (Codex) | done
 - [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B | todo
 - [T01] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
@@ -21,7 +22,8 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T12] Apply automation_policy to StepScore (To-Be scenario restrictions already on main) | A | todo
 - [T31] Enforce 0.3 floor for human_review + keep raw and floored score | A | todo
 - [T13] Report output (per-step final score, resolved_by, rationale, human_control) | A | todo
-- [T15] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | review
+- [T15] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | done
+- [T39] Wire proposed problem detection from config/scoring.yaml into the app and disclose the rule criteria (see QUESTIONS.md #7) | A | todo
 
 ## A: web app (backend + frontend)
 - [T16] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done
@@ -37,7 +39,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T30] i18n: `src/app/i18n/ru.json`, current core UI strings and validation messages via keys | A | done
 - [T32] UI: baseline table view with date of last change | A | todo
 - [T25] "About" page disclosing scoring thresholds and algorithm (diagnostic disclosure already on main) | A | todo
-- [T24] Core API tests (TestClient) + browser smoke-test checklist | A | review
+- [T24] Core API tests (TestClient) + browser smoke-test checklist | A | done
 
 ## B: AI pipeline
 - [T26] Evidence verifier: field exists, exact-substring check, evidence_quality | B | todo

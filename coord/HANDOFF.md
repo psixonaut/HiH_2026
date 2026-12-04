@@ -2,6 +2,14 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (full-stack, main handoff)
+
+- Done: Installed the revised instructions, scoring configuration, baseline history, questions, and the evaluation brief and fixture. The existing deterministic app remains the integration baseline on `main`.
+- Verified: The 34 core tests pass. The proposed signal lists in `eval/sanity_expectations.yaml` match the results of applying the supplied thresholds to the canonical P001–P003 JSON, with waiting measured against total cycle and work against total active time.
+- Next for B: Draft T00 and ship the T09 mock scorer. Use `eval/MODEL_SELECTION_PROMPT.md` for T33 and `eval/sanity_expectations.yaml` for T35. Deliver the agreed integration from B's fork back to `main`.
+- Next for A: Integrate against the agreed scoring contract and the mock, and complete T39 once the proposed diagnostic thresholds are confirmed. The live app still reads `config/diagnostics.json`.
+- Open decisions: `QUESTIONS.md` #6–#9 cover score meaning, diagnostic thresholds, provider independence, and the contract's `human_control` field.
+
 ## 2026-12-05, Agent A (full-stack)
 
 - Done: PR #20 merged the deterministic core to `main` at `c3c7127`. It includes As-Is upload and graph, JSON and policy validation, diagnostics, manual To-Be editing and import, shared volume and rate, server-calculated KPIs, reset, and Russian UI and validation messages.
@@ -9,7 +17,7 @@ Newest entry on top. Write one entry at the end of every work session.
 - In progress / branch: `a/t38-project-handoff` records the new ownership and current task status for review against `main`.
 - Next for B: Claim T00 and draft the public scoring contract, then ship the T09 mock scorer. The app already has a validated As-Is JSON dictionary available through `ProcessSnapshot.read()` in `src/to_be/comparison.py`. Coordinate the contract with A before wiring it into the app. The remaining scoring and evaluation tasks are in `TASKS.md`.
 - Next for A: Wire the approved contract into the app and add the score-specific policy constraints, score and evidence views, model availability and fallback states, and baseline disclosure. Existing scenario policy enforcement lives in `src/constraints/scenario.py`.
-- Open decision: The proposed same-provider arbiter fallback needs human approval under the new independence rule. See `QUESTIONS.md` #6. Availability, memory use, speed, Russian rationale quality, and JSON output remain to be checked in T33.
+- Open decision: The proposed same-provider arbiter fallback needs human approval under the new independence rule. See `QUESTIONS.md` #8. Availability, memory use, speed, Russian rationale quality, and JSON output remain to be checked in T33.
 
 ### Public acceptance checks
 
