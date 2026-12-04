@@ -56,3 +56,8 @@ async def apply_process_scenario(request: Request, session_id: str) -> AppliedSc
     scenario = await read_json(request)
     comparison = snapshot.compare(scenario)
     return AppliedScenario(scenario=scenario, comparison=comparison)
+
+
+@router.post("/{session_id}/reset")
+def reset_process_scenario(request: Request, session_id: str) -> Comparison:
+    return _snapshot(request, session_id).reset()

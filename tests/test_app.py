@@ -72,3 +72,25 @@ def test_scenario_api_imports_case_sample_and_rejects_missing_human_control():
     response = client.post(url, json=scenario)
     assert response.status_code == 422
     assert response.json()["issues"][0]["code"] == "human_control_required"
+
+
+def test_scenario_api_recalculates_both_sides_and_can_reset():
+    process = load_example_processes()["P001"]
+    upload = client.post("/api/processes", json=process).json()
+    url = f"/api/processes/{upload['session_id']}"
+    scenario = load_example_scenario()
+    scenario["comparison_context"] = {"monthly_volume": 2000, "hourly_cost_rub": 1500}
+
+    response = client.post(f"{url}/scenario", json=scenario)
+    assert response.status_code == 200
+    result = response.json()["comparison"]
+    assert result["comparison_context"]["active"]
+    assert result["as_is_metrics"]["monthly_labor_cost_rub"] == 3_400_000
+    assert result["to_be_metrics"]["monthly_labor_cost_rub"] == 2_100_000
+
+    response = client.post(f"{url}/reset")
+    assert response.status_code == 200
+    reset = response.json()
+    assert reset["as_is"] == reset["to_be"] == process
+    assert reset["as_is_metrics"] == reset["to_be_metrics"] == upload["as_is_metrics"]
+    assert not reset["comparison_context"]["active"]

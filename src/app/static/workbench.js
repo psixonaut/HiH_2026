@@ -71,7 +71,16 @@ function stepTimes(title, step) {
   return block;
 }
 
-function renderMetrics(before, after, delta) {
+function renderMetrics(before, after, delta, context) {
+  const banner = byId("comparison-context");
+  banner.hidden = !context?.active;
+  if (context?.active) {
+    banner.textContent = [
+      labels.contextActive,
+      `${labels.monthly_volume} — ${formatNumber(context.monthly_volume)}`,
+      `${labels.hourly_cost_rub} — ${formatNumber(context.hourly_cost_rub)}`,
+    ].join(" · ");
+  }
   const table = byId("kpi-table");
   table.replaceChildren();
   const header = table.createTHead().insertRow();
@@ -122,12 +131,7 @@ form.addEventListener("submit", async event => {
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
     activeProcess = data;
-    currentScenario = {
-      scenario_id: "user-scenario",
-      process_id: data.as_is.process_id,
-      name: labels.scenarioName,
-      step_overrides: [],
-    };
+    currentScenario = emptyScenario();
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";
     renderIssues([], byId("scenario-issues"));
@@ -141,6 +145,15 @@ form.addEventListener("submit", async event => {
   }
 });
 
+function emptyScenario() {
+  return {
+    scenario_id: "user-scenario",
+    process_id: activeProcess.as_is.process_id,
+    name: labels.scenarioName,
+    step_overrides: [],
+  };
+}
+
 function field(name, control) {
   control.name = name;
   const label = document.createElement("label");
@@ -149,6 +162,11 @@ function field(name, control) {
 }
 
 function renderScenarioEditor() {
+  for (const name of ["monthly_volume", "hourly_cost_rub"]) {
+    const input = scenarioEditor.elements[name];
+    input.value = currentScenario.comparison_context?.[name] ?? "";
+    input.placeholder = formatNumber(activeProcess.as_is[name]);
+  }
   const overrides = new Map(currentScenario.step_overrides.map(item => [item.step_id, item]));
   byId("step-overrides").replaceChildren(...activeProcess.as_is.steps.map(step => {
     const item = overrides.get(step.step_id) ?? {};
@@ -179,39 +197,91 @@ function renderScenarioEditor() {
       input.value = item[name] ?? "";
       controls.append(field(name, input));
     }
+    for (const time of ["processing", "waiting"]) {
+      controls.append(timeControls(time, step, item));
+    }
     group.append(heading, controls);
     return group;
   }));
 }
 
+function timeControls(time, step, override) {
+  const group = document.createElement("fieldset");
+  group.dataset.time = time;
+  const minutes = `${time}_min`;
+  const factor = `${time}_factor`;
+  const mode = document.createElement("select");
+  mode.add(new Option(labels.timeUnchanged, ""));
+  mode.add(new Option(labels.timeDirect, minutes));
+  mode.add(new Option(labels.timeFactor, factor));
+  mode.value = minutes in override ? minutes : factor in override ? factor : "";
+
+  const value = document.createElement("input");
+  value.type = "number";
+  value.min = "0";
+  value.step = "any";
+  value.value = override[mode.value] ?? "";
+  const assumption = document.createElement("textarea");
+  assumption.rows = 2;
+  assumption.value = override[`${time}_assumption`] ?? "";
+  function updateTimeControls() {
+    value.disabled = assumption.disabled = !mode.value;
+    value.required = Boolean(mode.value);
+  }
+  mode.addEventListener("change", () => {
+    value.value = "";
+    updateTimeControls();
+  });
+  updateTimeControls();
+
+  group.append(
+    element("legend", `${labels[time]} · ${formatNumber(step[minutes])} ${labels.minutes}`),
+    field(`${time}Mode`, mode),
+    field("timeValue", value),
+    field(`${time}_assumption`, assumption),
+  );
+  return group;
+}
+
 function editedScenario() {
-  const previous = new Map(currentScenario.step_overrides.map(item => [item.step_id, item]));
   const edits = [];
   for (const group of byId("step-overrides").children) {
     const step_id = group.dataset.stepId;
     const technology = group.querySelector("[name=technology]").value;
-    if (!technology) continue;
-    const edit = {...previous.get(step_id), step_id, technology};
+    const edit = {};
+    if (technology) edit.technology = technology;
     for (const name of ["rationale", "human_control"]) {
       const control = group.querySelector(`[name=${name}]`);
       if (control?.value) edit[name] = control.value;
-      else delete edit[name];
     }
-    edits.push(edit);
+    for (const timeGroup of group.querySelectorAll("[data-time]")) {
+      const time = timeGroup.dataset.time;
+      const mode = timeGroup.querySelector("select").value;
+      if (!mode) continue;
+      edit[mode] = timeGroup.querySelector("input").valueAsNumber;
+      const assumption = timeGroup.querySelector("textarea").value;
+      if (assumption) edit[`${time}_assumption`] = assumption;
+    }
+    if (Object.keys(edit).length) edits.push({step_id, ...edit});
   }
-  return {...currentScenario, step_overrides: edits};
+  const comparison_context = {};
+  for (const name of ["monthly_volume", "hourly_cost_rub"]) {
+    const input = scenarioEditor.elements[name];
+    if (input.value !== "") comparison_context[name] = input.valueAsNumber;
+  }
+  return {...currentScenario, comparison_context, step_overrides: edits};
 }
 
-async function submitScenario(body) {
+async function submitScenario(body, action = "scenario") {
   const sessionId = activeProcess.session_id;
   const status = byId("scenario-status");
   const errorList = byId("scenario-issues");
   renderIssues([], errorList);
-  status.textContent = labels.uploading;
-  const buttons = byId("scenario-panel").querySelectorAll("button");
+  status.textContent = labels.scenarioCalculating;
+  const buttons = document.querySelectorAll("#process-form button, #scenario-panel button");
   for (const button of buttons) button.disabled = true;
   try {
-    const response = await fetch(`/api/processes/${sessionId}/scenario`, {
+    const response = await fetch(`/api/processes/${sessionId}/${action}`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body,
@@ -223,12 +293,20 @@ async function submitScenario(body) {
       status.textContent = data.detail ?? labels.scenarioFailed;
       return;
     }
-    currentScenario = data.scenario;
-    const result = data.comparison;
-    renderProcess(result.as_is, result.to_be);
-    renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta);
+    if (action === "reset") {
+      currentScenario = emptyScenario();
+      byId("scenario-import").reset();
+      renderProcess(data.as_is);
+      renderMetrics(data.as_is_metrics);
+      status.textContent = labels.scenarioReset;
+    } else {
+      currentScenario = data.scenario;
+      const result = data.comparison;
+      renderProcess(result.as_is, result.to_be);
+      renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta, result.comparison_context);
+      status.textContent = labels.scenarioApplied;
+    }
     renderScenarioEditor();
-    status.textContent = labels.scenarioApplied;
   } catch {
     if (activeProcess.session_id === sessionId) status.textContent = labels.scenarioFailed;
   } finally {
@@ -245,4 +323,8 @@ byId("scenario-import").addEventListener("submit", async event => {
 scenarioEditor.addEventListener("submit", async event => {
   event.preventDefault();
   await submitScenario(JSON.stringify(editedScenario()));
+});
+
+byId("reset-scenario").addEventListener("click", async () => {
+  await submitScenario(undefined, "reset");
 });
