@@ -6,10 +6,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.app.routes.processes import router as processes_router
+from src.i18n import label
 from src.validate.issues import InvalidDocument
 
 
-app = FastAPI(title="Архитектор процессов")
+app = FastAPI(title=label("appName"))
 app.state.snapshots = {}
 app.include_router(processes_router)
 _APP_DIR = Path(__file__).resolve().parent
