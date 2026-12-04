@@ -8,7 +8,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | Agent A (Codex) | review
 
 ## Validation
-- [T03] JSON Schema validation for As-Is (P06) | Agent A (Codex) | doing
+- [T03] JSON Schema validation for As-Is (P06) | Agent A (Codex) | review
 - [T04] Logical validation: unique ids, next_steps resolve, linear order (P07) | A | todo
 - [T05] To-Be scenario validation (P11, P13) | A | todo
 
