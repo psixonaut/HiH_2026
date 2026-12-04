@@ -14,7 +14,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 
 ## KPI / To-Be
 - [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | Agent A (Codex) | review
-- [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | Agent A (Codex) | doing
+- [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | Agent A (Codex) | review
 - [T08] comparison_context: volume / rate overrides + reset (P04, P05) | A | todo
 
 ## Scoring
