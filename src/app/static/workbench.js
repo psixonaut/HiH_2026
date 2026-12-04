@@ -11,6 +11,9 @@ const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 let activeProcess;
 let currentScenario;
+const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
+const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 2});
+const formatNumber = value => value == null ? labels.unavailable : number.format(value);
 
 function renderIssues(details, target = issues) {
   target.replaceChildren(...details.map(issue => {
@@ -22,12 +25,18 @@ function renderIssues(details, target = issues) {
   target.hidden = !details.length;
 }
 
-function renderProcess(process) {
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function renderProcess(process, toBe) {
   const name = byId("process-name");
   name.textContent = process.name;
   name.hidden = false;
   byId("empty-graph").hidden = true;
-  graph.replaceChildren(...process.steps.map(step => {
+  graph.replaceChildren(...process.steps.map((step, index) => {
     const node = document.createElement("li");
     node.className = "process-step";
     node.dataset.stepId = step.step_id;
@@ -39,10 +48,53 @@ function renderProcess(process) {
     heading.textContent = step.name;
     const role = document.createElement("p");
     role.textContent = step.role;
-    node.append(heading, role);
+    const errorRate = step.error_rate == null ? labels.unavailable : percent.format(step.error_rate);
+    const signals = element("p", `${labels.policies[step.automation_policy]} · ${labels.errorRate} ${errorRate}`);
+    const times = document.createElement("div");
+    times.className = "step-times";
+    times.append(stepTimes(labels.asIs, step));
+    if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
+    node.append(heading, role, signals, times);
     return node;
   }));
   graph.hidden = false;
+}
+
+function stepTimes(title, step) {
+  const block = document.createElement("div");
+  block.className = "time-block";
+  block.append(
+    element("strong", title),
+    element("span", `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`),
+    element("span", `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`),
+  );
+  return block;
+}
+
+function renderMetrics(before, after, delta) {
+  const table = byId("kpi-table");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  for (const column of [labels.metric, labels.asIs, ...(after ? [labels.toBe] : [])]) {
+    const cell = element("th", column);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [key, title] of Object.entries(labels.metrics)) {
+    const row = body.insertRow();
+    const heading = element("th", title);
+    heading.scope = "row";
+    row.append(heading, element("td", formatNumber(before[key])));
+    if (after) row.append(element("td", formatNumber(after[key])));
+  }
+  byId("savings").replaceChildren(...(delta ? Object.entries(labels.savings).map(([key, title]) => {
+    const pair = document.createElement("div");
+    pair.append(element("dt", title), element("dd", formatNumber(delta[key])));
+    return pair;
+  }) : []));
+  byId("savings").hidden = !delta;
+  byId("kpi-panel").hidden = false;
 }
 
 form.addEventListener("submit", async event => {
@@ -68,6 +120,7 @@ form.addEventListener("submit", async event => {
       return;
     }
     renderProcess(data.as_is);
+    renderMetrics(data.as_is_metrics);
     activeProcess = data;
     currentScenario = {
       scenario_id: "user-scenario",
@@ -171,6 +224,9 @@ async function submitScenario(body) {
       return;
     }
     currentScenario = data.scenario;
+    const result = data.comparison;
+    renderProcess(result.as_is, result.to_be);
+    renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta);
     renderScenarioEditor();
     status.textContent = labels.scenarioApplied;
   } catch {

@@ -26,6 +26,7 @@ def test_upload_stores_an_isolated_validated_snapshot():
     assert response.status_code == 201
     data = response.json()
     assert data["as_is"] == process
+    assert data["as_is_metrics"]["cycle_minutes"] == 313
     assert app.state.snapshots[data["session_id"]].read() == process
 
 
@@ -64,6 +65,7 @@ def test_scenario_api_imports_case_sample_and_rejects_missing_human_control():
     result = response.json()
     assert result["comparison"]["as_is"] == process
     assert result["comparison"]["to_be_metrics"]["cycle_minutes"] == 248
+    assert result["comparison"]["delta"]["gross_labor_saving_rub_per_month"] == 520_000
     assert result["scenario"] == scenario
 
     next(item for item in scenario["step_overrides"] if "human_control" in item).pop("human_control")
