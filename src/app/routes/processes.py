@@ -1,10 +1,10 @@
 import json
 from uuid import uuid4
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from src.to_be.comparison import ProcessSnapshot
+from src.to_be.comparison import Comparison, ProcessSnapshot
 from src.validate.issues import InvalidDocument, ValidationIssue
 
 
@@ -14,6 +14,11 @@ router = APIRouter(prefix="/api/processes")
 class UploadedProcess(BaseModel):
     session_id: str
     as_is: dict
+
+
+class AppliedScenario(BaseModel):
+    scenario: dict
+    comparison: Comparison
 
 
 async def read_json(request: Request) -> object:
@@ -32,3 +37,18 @@ async def upload_process(request: Request) -> UploadedProcess:
     session_id = uuid4().hex
     request.app.state.snapshots[session_id] = snapshot
     return UploadedProcess(session_id=session_id, as_is=snapshot.read())
+
+
+def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
+    snapshot = request.app.state.snapshots.get(session_id)
+    if snapshot is None:
+        raise HTTPException(status_code=404, detail="Загрузите исходный процесс ещё раз.")
+    return snapshot
+
+
+@router.post("/{session_id}/scenario")
+async def apply_process_scenario(request: Request, session_id: str) -> AppliedScenario:
+    snapshot = _snapshot(request, session_id)
+    scenario = await read_json(request)
+    comparison = snapshot.compare(scenario)
+    return AppliedScenario(scenario=scenario, comparison=comparison)

@@ -33,6 +33,24 @@
         <ol class="process-graph" id="process-graph" hidden></ol>
       </section>
     </div>
+    <section class="panel scenario-panel" id="scenario-panel" aria-labelledby="scenario-title" hidden>
+      <header class="panel-heading"><h2 id="scenario-title" data-label="scenarioTitle"></h2></header>
+      <div class="scenario-content">
+        <form id="scenario-import">
+          <label for="scenario-file" data-label="scenarioFile"></label>
+          <div class="form-actions">
+            <input id="scenario-file" type="file" accept=".json,application/json" required>
+            <button type="submit" data-label="importScenario"></button>
+          </div>
+        </form>
+        <form id="scenario-editor">
+          <div id="step-overrides"></div>
+          <button type="submit" data-label="applyScenario"></button>
+        </form>
+        <p id="scenario-status" role="status"></p>
+        <ul id="scenario-issues" class="issues" role="alert" hidden></ul>
+      </div>
+    </section>
   </main>
 </body>
 </html>
