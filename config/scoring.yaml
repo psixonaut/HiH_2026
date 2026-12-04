@@ -1,0 +1,19 @@
+# All thresholds are hypotheses. Document and tune; never hide.
+score_range: [0.0, 1.0]        # 0 = do with AI, 1 = human only
+
+disagreement_threshold: 0.25   # |score_1 - score_2| >= this -> arbiter
+min_confidence: 0.6            # either scorer below this -> arbiter
+
+consensus:
+  method: mean                 # mean | confidence_weighted (see coord/QUESTIONS.md #2)
+
+policy_rules:
+  manual_only:
+    forced_score: 1.0
+    allowed_technologies: [manual, none]
+  human_review:
+    require_human_control: true
+    score_floor: null          # open decision, coord/QUESTIONS.md #1
+  allow: {}
+
+retries_on_invalid_output: 2   # then flag the step for human review

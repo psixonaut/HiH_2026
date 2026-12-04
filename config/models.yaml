@@ -1,0 +1,23 @@
+# Model choices are configurable; do not hardcode in src/.
+# Names below are placeholders, replace after the human decides (coord/QUESTIONS.md #3).
+scorer_1:
+  name: TODO-small-model-1
+  endpoint: http://localhost:1234/v1   # OpenAI-compatible server (e.g. LM Studio)
+  temperature: 0.0
+  seed: 42
+  thinking: false                      # never combine thinking with strict JSON
+
+scorer_2:
+  name: TODO-small-model-2
+  endpoint: http://localhost:1234/v1
+  temperature: 0.0
+  seed: 43
+  thinking: false
+
+arbiter:
+  name: TODO-big-model
+  endpoint: http://localhost:1234/v1
+  temperature: 0.0
+  seed: 44
+  two_pass: true       # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
+  max_reasoning_tokens: 900
