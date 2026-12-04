@@ -8,7 +8,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T38] Reconcile task status and hand off the current core to Agent B | A (Codex) | done
 - [T40] Install the revised project instructions and handoff files on main | A (Codex) | done
 - [T41] Align project rules with the Alfa-Bank participant brief | A (Codex) | done
-- [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | doing
+- [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | review
 - [T01] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
 - [T09] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B | todo

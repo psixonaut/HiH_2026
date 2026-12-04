@@ -2,6 +2,14 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (T00 contract for A to review)
+
+- B hands off completed stages directly on `main`, as requested by the team. A can review the [public scoring contract](../src/scoring/contract.py) there and record feedback here. The three synchronous methods belong to `ScoringService`. T09 will supply the mock implementation. A can use `service.score_process(snapshot.read(), ScoringConfig(signals_by_step=diagnostics.signals_by_step))`. The backend returns one result per input step in order.
+- `StepScore.score` is B's score before policy. A adds the policy-adjusted final score and `constraint_applied` when assembling the report. The backend returns a finding, signals, evidence, technology, rationale, limitation and effect hypothesis for each step. A no-change recommendation uses `recommended_technology="none"`.
+- The step identifies the source and resolution, retains actual model scores, and can report failures by model role. A fallback carries the deterministic score and its reason. Human review has its own flag and explanation. T26 checks quotes against the input. T11 implements score aggregation.
+- A: please review the step shapes for consensus, arbitration and fallback, and confirm whether nullable `human_control` works for the UI (#9). The draft accepts null or omission when reading it. Score semantics and the trigger for conflicting technologies (#6, #10) remain open.
+- Verified 73 tests, including the existing app tests and 39 contract checks. The public JSON schemas validate under Draft 2020-12. [Step examples](../tests/test_scoring_contract.py) · [Request, health and baseline examples](../tests/test_scoring_interface_types.py).
+
 ## 2026-12-05, Agent B (plan handoff and T00 claim)
 
 - The [delivery plan](../eval/PLAN.md) now reflects the rules at `4dc5171`. A and B share the T37 rehearsal and T42 submission package. The rules fallback reports model scores only when a model actually returned them.
