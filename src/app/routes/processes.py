@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from src.kpi.calculator import ProcessMetrics, calculate_metrics
 from src.to_be.comparison import Comparison, ProcessSnapshot
 from src.validate.issues import InvalidDocument, ValidationIssue
 
@@ -14,6 +15,7 @@ router = APIRouter(prefix="/api/processes")
 class UploadedProcess(BaseModel):
     session_id: str
     as_is: dict
+    as_is_metrics: ProcessMetrics
 
 
 class AppliedScenario(BaseModel):
@@ -34,9 +36,11 @@ async def read_json(request: Request) -> object:
 @router.post("", status_code=201)
 async def upload_process(request: Request) -> UploadedProcess:
     snapshot = ProcessSnapshot.capture(await read_json(request))
+    as_is = snapshot.read()
+    metrics = calculate_metrics(as_is)
     session_id = uuid4().hex
     request.app.state.snapshots[session_id] = snapshot
-    return UploadedProcess(session_id=session_id, as_is=snapshot.read())
+    return UploadedProcess(session_id=session_id, as_is=as_is, as_is_metrics=metrics)
 
 
 def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
