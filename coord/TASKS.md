@@ -4,7 +4,7 @@ Format: `[id] title | owner | status`  (status: todo / doing / review / done)
 Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 
 ## Setup
-- [T01] Repo skeleton (src/, tests/, config/, coord/) | A | todo
+- [T01] Repo skeleton (src/, tests/, config/, coord/) | Agent A (Codex) | review
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | todo
 
 ## Validation
