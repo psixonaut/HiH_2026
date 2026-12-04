@@ -1,0 +1,5 @@
+{
+  "processing_min": 10,
+  "waiting_min": 15,
+  "error_rate": 0.02
+}
