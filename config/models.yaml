@@ -1,23 +1,41 @@
-# Model choices are configurable; do not hardcode in src/.
-# Names below are placeholders, replace after the human decides (coord/QUESTIONS.md #3).
+# PROPOSED MODEL SET, SUBJECT TO CHANGE (coord/QUESTIONS.md #3).
+# Model IDs come from the project's research notes and are NOT verified against
+# what is actually downloadable/runnable. Verify names, sizes and speeds first.
+# Do not hardcode model names in src/; read them from this file.
+status: proposed
+
 scorer_1:
-  name: TODO-small-model-1
-  endpoint: http://localhost:1234/v1   # OpenAI-compatible server (e.g. LM Studio)
+  name: Qwen3.5-4B # MLX 4-bit via LM Studio (~3.5 GB)
+  endpoint: http://localhost:1234/v1 # OpenAI-compatible server
   temperature: 0.0
   seed: 42
-  thinking: false                      # never combine thinking with strict JSON
+  thinking: false # never combine thinking with strict JSON
+  language_note: Qwen family is strong on Russian (verify on P001-P003)
 
 scorer_2:
-  name: TODO-small-model-2
+  name: LFM3-1.7B # ~2.25 GB, fast, strong at following output schemas
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 43
   thinking: false
+  language_note: Russian quality UNVERIFIED. If rationales are weak, switch to the alternative below.
+  alternative: Gemma 4 E4B (QAT Q4, ~4.5 GB) # different family, if LFM3 Russian is poor
 
 arbiter:
-  name: TODO-big-model
+  name: Qwen3.5-9B # MLX 4-bit (~6 GB), loaded on demand, only for disputed steps
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 44
-  two_pass: true       # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
+  two_pass: true # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
   max_reasoning_tokens: 900
+  fallback_if_memory_tight: Qwen3.5-4B (thinking) # no swapping, but same family as scorer_1
+
+lm_studio:
+  context_length: 16384 # do not use the 262k default
+  flash_attention: true
+  kv_cache_quant: q8
+
+# Optional later (not part of the MVP): d1-2B as an extra probability-based signal.
+# Needs a custom runner; gives probabilities but no rationale.
+
+rationale_language: ru # evidence quotes stay in the original input language

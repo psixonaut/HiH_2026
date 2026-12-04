@@ -14,15 +14,19 @@ Pipeline:
 
 ```
 process JSON ──► validate (schema + logic)
-             ──► small model 1 ─┐
-             ──► small model 2 ─┴─► agree? ── yes ──► final score
-                                         └─ no ──► big model arbiter ──► final score
+             ──► small model 1 ─┐   (each score must cite verified evidence, see section 5)
+             ──► small model 2 ─┴─► agree? ── yes ──► evidence-weighted final score
+             ──► rules baseline ┘        └─ no ──► big model arbiter ──► final score
              ──► deterministic code: hard constraints, KPIs, report
 ```
 
 Design inspiration: classification against a fixed rubric, not open-ended generation. Prefer scoring and structured output over chat. Specific model choices are configurable and live in `config/models.yaml`. Don't hardcode them.
 
 The project must also satisfy the case rules in `case_files/` (section 3).
+
+**End deliverable: a Python web application** (runs locally, opened in the browser). The scoring pipeline above is the engine behind it. The app lets a user upload a process JSON, validate it, see the As-Is graph, see per-step AI-suitability scores with reasons, build and compare a To-Be, edit parameters, and get KPIs recalculated.
+
+Stack (decided by the human, do not change without approval): **FastAPI** backend serving a JSON API plus a lightweight frontend (server-rendered templates or static HTML/JS, no heavy build step). Python 3.11+, `pydantic` for models, `jsonschema` for validation, `pytest` for tests.
 
 ---
 
@@ -76,35 +80,72 @@ Key facts from the case that your code must respect:
 | Policy | Rule enforced in code (after models run) |
 |---|---|
 | `manual_only` | Final score is forced to **1.0**. Technology can only be `manual`/`none`. Active time must not be reduced by automation. Waiting changes only with an explicit organizational assumption. |
-| `human_review` | AI support is allowed **only** with a concrete `human_control` (role or mechanism). Output must include it. No autonomous final decision. |
+| `human_review` | AI support is allowed **only** with a concrete `human_control` (role or mechanism). Output must include it. No autonomous final decision. Final score = `max(model score, 0.3)` (floor from `config/scoring.yaml`). The UI shows both the raw and the floored score. |
 | `allow` | The model score stands. |
 
 Choosing a technology never changes `automation_policy`.
 
-> **Open decision for the human:** whether `human_review` steps should have a score floor (e.g. ≥ 0.3). Until decided, do not add one. Flag `requires_human_control: true` only.
+> **Decided:** `human_review` steps have a score floor of **0.3** (`policy_rules.human_review.score_floor`). Also set `requires_human_control: true`.
 
 ---
 
-## 5. Scoring contract
+## 5. Scoring contract (evidence-driven)
 
-Each scorer (small or big) returns, per step, validated JSON:
+A score without evidence is just an opinion. Every score must point at **evidence in the input**, and code (not an LLM) checks that evidence before the score is trusted.
+
+### 5.1 What each scorer returns, per step
 
 ```json
 {
   "step_id": "s2",
   "score": 0.35,
   "confidence": 0.8,
-  "rationale": "<= 2 sentences, based on action_type, policy, times, description"
+  "evidence": [
+    {"field": "steps[1].action_type", "quote": "document_analysis", "supports": "AI-suitable"},
+    {"field": "steps[1].description", "quote": "<exact substring of the input text>", "supports": "human-needed"}
+  ],
+  "rationale": "<= 2 sentences that refer to the evidence"
 }
 ```
 
-- `score` ∈ [0,1], `confidence` ∈ [0,1].
-- **Disagreement:** `|score_1 − score_2| >= DISAGREEMENT_THRESHOLD` (default `0.25`, in `config/scoring.yaml`) **or** either confidence is below `MIN_CONFIDENCE` (default `0.6`) → send that step to the big model with both small-model outputs.
-- **Agreement:** final = mean of the two scores. The result is marked `resolved_by: "consensus"`.
-- **Arbiter used:** final = arbiter score, `resolved_by: "arbiter"`.
-- Then apply the section 4 constraints and record `constraint_applied: true/false`.
-- The final report per step includes: final score, who resolved it, all raw scores, rationale, policy, `human_control` (if needed).
-- Thresholds are **hypotheses**. Keep them in config, document them, and never hide them.
+- `score`, `confidence` in [0,1].
+- Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
+- If the scorer can output a probability distribution over levels (d1-style), keep it: expected value gives `score`, entropy gives `confidence`.
+
+### 5.2 Deterministic evidence check (code)
+
+For each citation: does the field exist, does the quote match the real value or is it an exact substring? Then:
+
+- `evidence_quality = verified citations / total citations` (0 if none given).
+- Unverified citations are dropped and logged. They never count.
+- A scorer with **zero verified evidence** gets weight 0 for that step.
+
+### 5.3 Rule baseline (third, non-LLM signal)
+
+`src/scoring/rules_baseline.py` produces a transparent prior per step from `action_type`, `automation_policy`, and the times (e.g. `notification`, `rule_check`, `data_entry` lean AI; `expert_judgment`, `approval` lean human). Its lookup table lives in `config/scoring.yaml` and is shown in the UI. It also serves as the fallback when no model is available. It is an independent column, never the final answer by itself.
+
+### 5.4 Combining
+
+- `weight_i = confidence_i × evidence_quality_i`.
+- Models agree (`|score_1 − score_2| < DISAGREEMENT_THRESHOLD`, both weights ≥ `MIN_WEIGHT`): final = weighted mean of the two; `resolved_by: "consensus"`.
+- Otherwise (disagree, a low weight, or invalid output): send the step to the big model with both small-model outputs, their evidence, and the rule baseline. The arbiter must itself return verified evidence. Final = arbiter score; `resolved_by: "arbiter"`.
+- If the arbiter has no verified evidence, or the arbiter disagrees with the rule baseline by ≥ `ESCALATE_THRESHOLD` **and** both small models, flag the step `needs_human_review: true`. Never hide this.
+- Then apply section 4 constraints and record `constraint_applied: true/false`.
+
+### 5.5 Final report per step
+
+Final score, `resolved_by`, all raw scores, verified evidence (shown in the UI as highlighted input fields), rule baseline, rationale, policy, `human_control` (if needed), and the flags above.
+
+### 5.6 Rules baseline governance
+
+The baseline prior table in `config/scoring.yaml` (`rules_baseline`) is reviewed by both AI agents and humans. Humans have the final say.
+
+- **Any change by an AI agent must state its reasoning**: add an entry to `config/baseline_changelog.md` (date, agent, old value, new value, reason, evidence such as which test or case file motivated it) in the **same commit/PR** as the change. A change without a changelog entry is rejected in review.
+- The other agent reviews every baseline change like code. Disagreements go to `coord/DISPUTES.md`.
+- Humans may edit the table directly; a short changelog line is appreciated but not required.
+- The UI shows the current table and the date of its last change.
+
+Thresholds and weights are **hypotheses**, not calibrated values. Keep them in config, document them, and show them in the app.
 
 ---
 
@@ -112,20 +153,49 @@ Each scorer (small or big) returns, per step, validated JSON:
 
 ```
 case_files/          read-only case material
-config/              models.yaml, scoring.yaml
+config/              models.yaml, scoring.yaml, baseline_changelog.md
 src/
   validate/          schema + logical validation
-  scoring/           small-model runners, arbiter, aggregation
+  scoring/           small-model runners, evidence verifier, rules_baseline.py, arbiter, aggregation
   constraints/       automation_policy enforcement
   kpi/               formulas from CALCULATION_RULES.md
   to_be/             scenario loading, validation, application
   report/            output generation
-tests/               pytest; public tests P01–P16 mapped 1:1
+  app/               FastAPI app: main.py, routes/, templates/, static/, i18n/ru.json
+requirements.txt
+README.md            how to install and run the app
+tests/               pytest; public tests P01–P16 mapped 1:1, plus API tests
 coord/               agent coordination (section 7)
 AGENTS.md
 ```
 
-Adjust if the human prefers another structure, but keep the separation: **validation, scoring, constraints, KPI** are separate modules.
+Adjust if the human prefers another structure, but keep the separation: **validation, scoring, constraints, KPI** are separate modules, and `app/` only wires them together.
+
+---
+
+## 6a. Web app requirements
+
+Mandatory MVP from the case README. The UI must support all of these:
+
+1. Upload a process JSON; show schema errors and logical errors in plain language (P06, P07).
+2. Visualize the As-Is as a linear graph built from the input data (P01). No hardcoded P001 layout.
+3. Show per-step signals (times, waiting, `error_rate`, policy) and the AI-suitability score with its rationale; or clearly say "no significant problems" when that is the honest answer (P09).
+4. Show the recommended technology per step with justification, limitation, and effect hypothesis; show `human_control` for `human_review` steps.
+5. Build the To-Be without changing the graph; show a visual As-Is vs To-Be comparison.
+6. Let the user edit step times (direct value **or** factor, never both), monthly volume, and hourly rate. KPIs recalculate deterministically. The original As-Is is never overwritten, and a Reset button restores it. Show a clear banner when scenario conditions (`comparison_context`) are active.
+7. Accept `scenario_P001_to_be.json`-style files and show validation errors for bad ones (P11, P13).
+
+Engineering rules for the app:
+
+- **Thin API layer.** Routes only call `src/` modules (validate, scoring, constraints, kpi, to_be, report). No business logic inside routes or JS.
+- **KPIs are computed on the server** with the published formulas. The frontend only displays them.
+- **State:** the As-Is snapshot is stored server-side (or in-memory per session) as immutable; To-Be is a separate copy. No database needed for the MVP.
+- **Graceful degradation:** if no model server is reachable, the app must still start and work (validation, graph, KPIs, To-Be calculator). Scoring then falls back to a deterministic rule-based baseline, clearly labeled `source: "rules_fallback"` in the UI. A dead model must never crash the demo.
+- **Slow model calls** run in the background or with a progress indicator; the UI never freezes.
+- **Run command:** `uvicorn src.app.main:app --reload`. Keep it documented in `README.md` (repo root), together with install steps (`pip install -r requirements.txt`).
+- **Language: Russian (decided).** All UI text is in Russian, kept in one translations file (`src/app/i18n/ru.json`, keys not hardcoded strings in templates/JS) so other languages can be added later. Validation errors, KPI labels, and rationales shown to the user are Russian. Scoring prompts instruct models to write rationales in Russian, while evidence quotes stay **exact in the original input language** (never translated, or the substring check fails). Check early that the chosen small models write acceptable Russian; log findings in `coord/HANDOFF.md`.
+- Show the thresholds and algorithm used for problem detection in the UI or an "About" page. The case requires that teams disclose them.
+- No external CDN dependency that breaks offline use if avoidable. Vendor small JS libs into `src/app/static/`.
 
 ---
 
@@ -189,6 +259,7 @@ A task is done when:
 - Code is merged via an approved PR.
 - Unit tests exist and pass. Public tests P01–P16 are mapped in `tests/`. The technical ones (P01–P08, P11–P13, P16 plus formulas) must pass automatically. Use `expected_public_metrics.json` as the reference.
 - Model-calling code is tested with **mocked model responses** (no network or GPU needed in CI), including malformed-output and disagreement paths.
+- For web-facing changes: API routes have tests (FastAPI `TestClient`), and the feature was manually checked in the browser (or say you couldn't).
 - `TASKS.md` and `HANDOFF.md` are updated.
 
 Check numbers against the case's worked example: P001 As-Is = 68 active / 245 waiting / 313 cycle minutes.

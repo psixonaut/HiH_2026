@@ -20,10 +20,30 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 ## Scoring
 - [T09] Scorer interface + mock scorers (no network) | A | todo
 - [T10] Small-model runners (model 1, model 2) reading config/models.yaml | A | todo
-- [T11] Disagreement logic + arbiter call | A | todo
+- [T11] Evidence-weighted aggregation, disagreement logic + arbiter call | A | todo
 - [T12] automation_policy enforcement in code (P10, P14) | A | todo
 - [T13] Report output (per-step final score, resolved_by, rationale, human_control) | A | todo
+- [T26] Evidence verifier: field exists, exact-substring check, evidence_quality | A | todo
+- [T27] Rules baseline scorer from config table | A | todo
 
 ## Review / hardening (Challenger)
 - [T14] Adversarial test suite (garbage model output, 30 steps, all manual_only, P003) | B | todo
 - [T15] Map all TESTS_PUBLIC.md cases P01-P16 to pytest | B | todo
+- [T29] Adversarial tests: fabricated quotes, missing fields, zero-evidence scorer | B | todo
+
+## Web app
+- [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | A | todo
+- [T17] API: upload + validate process (errors in plain language) | A | todo
+- [T18] UI: As-Is linear graph visualization from input data | A | todo
+- [T19] UI: per-step scores, rationale, signals, "no problems" state (P09) | A | todo
+- [T20] UI: To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | todo
+- [T28] UI: highlight verified evidence on input fields per step | A | todo
+- [T21] UI: As-Is vs To-Be comparison + KPI panel | A | todo
+- [T22] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | todo
+- [T23] Rules-based fallback scorer + model-server health check (app works with models off) | A | todo
+- [T24] API tests (TestClient) + browser smoke-test checklist | B | todo
+- [T25] "About" page disclosing thresholds and algorithm | B | todo
+- [T30] i18n: src/app/i18n/ru.json, all UI strings via keys; Russian rationale prompts; check evidence quotes stay untranslated | A | todo
+- [T31] Enforce 0.3 floor for human_review + show raw vs floored score in UI | A | todo
+- [T32] Baseline table view in UI + changelog check (CI or review checklist) | B | todo
+- [T33] Verify proposed models (availability, memory, speed, Russian rationale quality, valid JSON rate) on P001-P003; report in HANDOFF.md, propose changes to models.yaml | B | todo
