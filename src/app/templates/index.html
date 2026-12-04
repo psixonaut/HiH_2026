@@ -30,12 +30,21 @@
           <p id="process-name" hidden></p>
         </header>
         <p class="empty" id="empty-graph" data-label="emptyGraph"></p>
+        <div id="diagnostics" hidden>
+          <p id="diagnostics-status" role="status"></p>
+          <details>
+            <summary data-label="diagnosticsTitle"></summary>
+            <p data-label="diagnosticsMethod"></p>
+            <ul id="diagnostics-thresholds"></ul>
+          </details>
+        </div>
         <ol class="process-graph" id="process-graph" hidden></ol>
       </section>
     </div>
     <section class="panel kpi-panel" id="kpi-panel" aria-labelledby="kpi-title" hidden>
       <header class="panel-heading"><h2 id="kpi-title" data-label="kpiTitle"></h2></header>
       <div class="kpi-content">
+        <p id="comparison-context" class="context-banner" role="status" hidden></p>
         <div class="kpi-scroll"><table id="kpi-table"></table></div>
         <dl id="savings"></dl>
       </div>
@@ -51,6 +60,16 @@
           </div>
         </form>
         <form id="scenario-editor">
+          <fieldset id="context-editor">
+            <legend data-label="contextTitle"></legend>
+            <label><span data-label="monthly_volume"></span><input name="monthly_volume" type="number" min="1" step="1"></label>
+            <label><span data-label="hourly_cost_rub"></span><input name="hourly_cost_rub" type="number" min="0" step="any"></label>
+          </fieldset>
+          <div id="step-overrides"></div>
+          <div class="form-actions">
+            <button type="submit" data-label="applyScenario"></button>
+            <button type="button" class="secondary-button" id="reset-scenario" data-label="resetScenario"></button>
+          </div>
           <div id="step-overrides"></div>
           <button type="submit" data-label="applyScenario"></button>
         </form>

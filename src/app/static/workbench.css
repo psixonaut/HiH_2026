@@ -34,6 +34,9 @@ button:disabled { opacity: .65; cursor: wait; }
 .panel-heading { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
 #process-name { margin-top: .45rem; font-size: 1.35rem; font-weight: 650; overflow-wrap: anywhere; }
 .empty { padding: 2rem 1.5rem; color: var(--muted); }
+#diagnostics { padding: 1rem 1.5rem 0; color: var(--muted); }
+#diagnostics summary { cursor: pointer; margin-block: .45rem; }
+.process-step .diagnostic-flag { color: #854500; font-weight: 600; }
 .process-graph { margin: 0; padding: 1.35rem 1.5rem; list-style: none; display: grid; gap: 1.25rem; }
 .process-step { position: relative; border: 1px solid var(--border); border-left: .25rem solid var(--accent); border-radius: .5rem; padding: .85rem 1rem; overflow-wrap: anywhere; }
 .process-step[data-next-step]::after { content: ""; position: absolute; inset: 100% auto auto 1.4rem; height: calc(1.25rem + 2px); width: 2px; background: var(--accent); }
@@ -50,6 +53,7 @@ button:disabled { opacity: .65; cursor: wait; }
 #kpi-table th[scope="row"] { text-align: left; font-weight: 500; }
 #kpi-table th:first-child { text-align: left; }
 #kpi-table :is(th:not(:first-child), td) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.context-banner { margin-top: .75rem; background: #dcefeb; border-left: .25rem solid var(--accent); padding: .65rem .85rem; }
 #savings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .65rem; margin: 1rem 0 0; }
 #savings > div { background: #edf2f7; padding: .7rem .8rem; border-radius: .45rem; }
 #savings dt { color: var(--muted); }
@@ -58,12 +62,17 @@ button:disabled { opacity: .65; cursor: wait; }
 .scenario-content { padding: 0 1.5rem 1.5rem; }
 .form-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
 #scenario-editor { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.secondary-button { background: white; border: 1px solid var(--border); color: var(--navy); }
+#context-editor { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
+#scenario-editor fieldset { display: grid; gap: .55rem; margin: 0; min-width: 0; border: 1px solid var(--border); border-radius: .45rem; }
+#scenario-editor label { display: grid; gap: .35rem; }
 #scenario-editor > button { justify-self: start; }
 #step-overrides { display: grid; gap: .5rem; }
 #step-overrides details { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem; }
 #step-overrides summary { cursor: pointer; font-weight: 650; }
 .selected-technology { display: inline-block; margin-inline-start: .65rem; color: var(--accent); font-size: .9rem; }
 .override-controls { display: grid; gap: .75rem; margin-top: .75rem; }
+#scenario-editor :is(input, select, textarea) { width: 100%; font: inherit; padding: .4rem; border: 1px solid var(--border); border-radius: .35rem; }
 .override-controls label { display: grid; gap: .35rem; }
 .override-controls :is(select, textarea) { width: 100%; font: inherit; padding: .4rem; border: 1px solid var(--border); border-radius: .35rem; }
 #scenario-status:not(:empty) { margin-top: .85rem; color: var(--muted); }
