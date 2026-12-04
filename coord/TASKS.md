@@ -5,7 +5,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 
 ## Setup
 - [T01] Repo skeleton (src/, tests/, config/, coord/) | Agent A (Codex) | review
-- [T02] Canonical loader for case_files/ (processes, schemas, scenario) | Agent A (Codex) | doing
+- [T02] Canonical loader for case_files/ (processes, schemas, scenario) | Agent A (Codex) | review
 
 ## Validation
 - [T03] JSON Schema validation for As-Is (P06) | A | todo
