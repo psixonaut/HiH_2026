@@ -7,6 +7,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 ## Phase 0: contract and skeleton (parallel)
 - [T38] Reconcile task status and hand off the current core to Agent B | A (Codex) | done
 - [T40] Install the revised project instructions and handoff files on main | A (Codex) | done
+- [T41] Align project rules with the Alfa-Bank participant brief | A (Codex) | done
 - [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B | todo
 - [T01] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
@@ -30,7 +31,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T17] API: upload + validate process (errors in plain language) | A | done
 - [T18] UI: As-Is linear graph visualization from input data | A | done
 - [T36] API: `/api/score` calling `score_process`, progress/background handling, model health indicator | A | todo
-- [T19] UI: per-step scores and rationale (diagnostic signals and P09 state already on main) | A | todo
+- [T19] UI: per-step analysis and recommendations with signals, rationale, risks, and effect assumptions (core diagnostic signals and P09 state already on main) | A | todo
 - [T28] UI: highlight verified evidence on input fields per step | A | todo
 - [T20] UI: manual To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | done
 - [T21] UI: As-Is vs To-Be comparison + KPI panel | A | done
@@ -53,4 +54,5 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T35] `eval/` script: run pipeline on P001-P003, report agreement rate, arbiter rate, JSON validity, latency | B | todo
 
 ## Integration (both)
-- [T37] Swap mock for real scorer; end-to-end run on P001-P003 in the browser | A+B | todo
+- [T37] Run the integrated browser flow on P001-P003, plus an unseen process and a validation error. Rehearse explained recommendations and deterministic recalculation with the model available and with the disclosed fallback | A+B | todo
+- [T42] Prepare the submission package and defense checklist in AGENTS.md section 6a | A+B | todo

@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (participant brief)
+
+- Done: Reconciled the six-page Alfa-Bank brief with `AGENTS.md`. The updated rules cover the five MVP areas, the required recommendation contents and user controls, restrictions on data and publication, the disclosed fallback, and the defense and submission checklist.
+- Verified: The appendix's P001 workload, waiting, cycle, and gross savings match the existing reference metrics. The PDF appendix uses T01–T10 for organizer checks. The repository uses P01–P16 for public acceptance and reserves T-numbers for implementation tasks.
+- Next: T37 covers the unseen-input demonstration and an end-to-end fallback check. T42 tracks the submission package. B still starts with T00 and T09. The brief leaves model choice and scoring design to the team.
+
 ## 2026-12-05, Agent A (full-stack, main handoff)
 
 - Done: Installed the revised instructions, scoring configuration, baseline history, questions, and the evaluation brief and fixture. The existing deterministic app remains the integration baseline on `main`.
