@@ -11,7 +11,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T00] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | review
 - [T01] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
-- [T09] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B (Codex) | doing
+- [T09] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B (Codex) | review
 
 ## A: validation, KPI, To-Be, constraints
 - [T03] JSON Schema validation for As-Is (P06) | A | done
@@ -43,7 +43,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T24] Core API tests (TestClient) + browser smoke-test checklist | A | done
 
 ## B: AI pipeline
-- [T26] Evidence verifier: field exists, exact-substring check, evidence_quality | B | todo
+- [T26] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
 - [T27] Rules baseline scorer from config table (also the fallback scorer) | B | todo
 - [T10] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B | todo
 - [T34] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B | todo

@@ -2,6 +2,22 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (T09 mock scorer for A)
+
+- A can use `MockScoringService` from [src/scoring/mock.py](../src/scoring/mock.py) for T36/T19/T23. It implements all three T00 operations. For an existing snapshot and the diagnostics already displayed in the workbench:
+
+  ```python
+  from src.scoring.contract import ScoringConfig
+  from src.scoring.mock import MockScoringService
+
+  service = MockScoringService(scenario="consensus")
+  results = service.score_process(snapshot.read(), ScoringConfig(signals_by_step=diagnostics.signals_by_step))
+  ```
+
+- Use `arbiter` to show a disputed step, `review` to show the human-review flag, and `unavailable` for fallback. Setting `ScoringConfig(mode="rules_only", signals_by_step=...)` skips simulated votes in any scenario.
+- Keep this backend in development and display its test-mode label. Its votes, health statuses and [baseline fixture](../eval/fixtures/mock_baseline.json) are synthetic. IDs, evidence and signals come from the supplied process and diagnostics. T27 owns the real rules fallback and governed baseline table.
+- Verified 85 tests, including 12 mock tests with network connections blocked. Coverage includes 1 and 30 steps, new IDs, missing optional fields, P001 human control, and P003 with no changes to service steps. T26 is claimed next to verify model citations against the original input.
+
 ## 2026-12-05, Agent B (T00 contract for A to review)
 
 - B hands off completed stages directly on `main`, as requested by the team. A can review the [public scoring contract](../src/scoring/contract.py) there and record feedback here. The three synchronous methods belong to `ScoringService`. T09 will supply the mock implementation. A can use `service.score_process(snapshot.read(), ScoringConfig(signals_by_step=diagnostics.signals_by_step))`. The backend returns one result per input step in order.

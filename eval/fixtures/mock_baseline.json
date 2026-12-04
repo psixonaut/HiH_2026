@@ -1,0 +1,11 @@
+{
+  "last_changed": "2026-12-05",
+  "by_action_type": {
+    "document_analysis": {"score": 0.4, "recommended_technology": "ocr_llm_human_review"},
+    "rule_check": {"score": 0.4, "recommended_technology": "rules_api"},
+    "reporting": {"score": 0.4, "recommended_technology": "template_automation"},
+    "other": {"score": 0.5, "recommended_technology": "none"}
+  },
+  "already_automated_roles": [],
+  "max_processing_min": 0
+}
