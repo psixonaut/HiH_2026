@@ -3,6 +3,8 @@
 # what is actually downloadable/runnable. Verify names, sizes and speeds first.
 # Do not hardcode model names in src/; read them from this file.
 status: proposed
+# Design rule: scorer_1, scorer_2 and arbiter come from THREE DIFFERENT providers
+# (Alibaba / Liquid AI / Google) to reduce correlated bias. Keep this when swapping models.
 
 scorer_1:
   name: Qwen3.5-4B # MLX 4-bit via LM Studio (~3.5 GB)
@@ -19,16 +21,18 @@ scorer_2:
   seed: 43
   thinking: false
   language_note: Russian quality UNVERIFIED. If rationales are weak, switch to the alternative below.
-  alternative: Gemma 4 E4B (QAT Q4, ~4.5 GB) # different family, if LFM3 Russian is poor
+  alternative: Phi-4 Mini or another non-Alibaba, non-Google small model # if LFM3 Russian is poor; keep three providers (ask the human)
 
 arbiter:
-  name: Qwen3.5-9B # MLX 4-bit (~6 GB), loaded on demand, only for disputed steps
+  name: Gemma 4 12B # Google; ~6.7 GB at 4-bit, loaded on demand, only for disputed steps
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 44
   two_pass: true # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
   max_reasoning_tokens: 900
-  fallback_if_memory_tight: Qwen3.5-4B (thinking) # no swapping, but same family as scorer_1
+  language_note: Russian quality UNVERIFIED, check in T33
+  alternative: Qwen3.5-9B (MLX 4-bit, ~5.6 GB) # stronger documented benchmarks, but same provider as scorer_1
+  fallback_if_too_slow_or_tight: Qwen3.5-9B
 
 lm_studio:
   context_length: 16384 # do not use the 262k default
