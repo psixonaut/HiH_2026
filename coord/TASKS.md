@@ -32,7 +32,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T29] Adversarial tests: fabricated quotes, missing fields, zero-evidence scorer | B | todo
 
 ## Web app
-- [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | A | todo
+- [T16] FastAPI skeleton, `uvicorn` run command, requirements.txt, README run instructions | Agent A (Codex) | doing
 - [T17] API: upload + validate process (errors in plain language) | A | todo
 - [T18] UI: As-Is linear graph visualization from input data | A | todo
 - [T19] UI: per-step scores, rationale, signals, "no problems" state (P09) | A | todo
