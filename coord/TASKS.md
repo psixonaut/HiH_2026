@@ -13,7 +13,7 @@ Claim a task by setting `doing` + your name and pushing BEFORE starting work.
 - [T05] To-Be scenario validation (P11, P13) | Agent A (Codex) | review
 
 ## KPI / To-Be
-- [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | Agent A (Codex) | doing
+- [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | Agent A (Codex) | review
 - [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | A | todo
 - [T08] comparison_context: volume / rate overrides + reset (P04, P05) | A | todo
 
