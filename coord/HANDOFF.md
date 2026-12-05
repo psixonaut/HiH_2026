@@ -2,6 +2,16 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (P0 submission handoff)
+
+- Published the README, architecture diagram, unseen-process fixtures, About page, and acceptance report through PRs #26–#30. T25 and T41–T44 are complete. The combined verification ran 102 tests and an Edge rehearsal.
+- The human instructed Agent A to package and land finished work on `main` at the end of each work session. Use the repository's task branches and PR workflow for the handoff.
+- T38 remains pending the threshold decision in QUESTIONS.md #7. The production scorer and integrated rehearsal remain under T27 and T37/T45.
+
+## 2026-12-05, Agent A (T44)
+
+- Published the P01-P16 and brief T01-T10 coverage map, reference metrics, and the development browser rehearsal. Confirmed 98 tests on the main implementation and 102 on the combined review stack. The Edge rehearsal covered visible evidence and repeatable recalculation. Production T37 remains open.
+
 ## 2026-12-05, Agent A (T25)
 
 - Added the Russian About page with the active thresholds from diagnostics.json, the signal rule, development scoring and KPI methodology. All 99 tests passed. Edge verified the new tab preserves the loaded workbench and the page has no horizontal overflow from 320 to 1,366 pixels.

@@ -36,7 +36,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash (development integration; production rules scorer is T27) | A (Codex) | done
 - [T30] [P0] i18n: `src/app/i18n/ru.json`, core UI strings and validation messages via keys | A | done
 - [T32] [P1] UI: baseline table view with date of last change | A | todo
-- [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A (Codex) | review
+- [T25] [P0] "About" page disclosing the active diagnostic thresholds, scoring method and KPI assumptions | A (Codex) | done
 - [T24] [P0] Core API tests (TestClient) + browser smoke-test checklist | A | done
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
@@ -59,10 +59,10 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
 
 ## Deliverables and demo readiness (from the official brief)
-- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | review
-- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | review
-- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | review
-- [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A | todo
+- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | done
+- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | done
+- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
+- [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done
 - [T45] [P0] Demo script rehearsal exactly as the jury runs it (unknown JSON, As-Is, KPIs, problems, To-Be, edit coefficient, recalculation, validation example) | A+B | todo
 - [T46] [P0] Presentation | Human | todo
 - [T47] [P0] Screencast, video 1 to 2 minutes | Human | todo
@@ -110,7 +110,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T57 and T58 have shared-graph comparison, mutually exclusive time inputs, global reset and a comparison-context banner. View toggles, delta chips, sliders, live recalculation and per-step reset remain open.
 - T59 and T60 have input citations, diagnostic thresholds, scoring progress, model-state disclosure and a development fallback. A unified methodology view and live-backend checks remain open.
 - T61 has scenario import and validation. Export and round-trip tests remain open. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
-- T25, T41 and T43 have threshold disclosure, install/run and mock-fallback documentation, and unseen-input test coverage respectively. The About page, full methodology documentation and the requested fixture set remain open.
+- T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
 - T45 was rehearsed successfully in Edge with the development backend. The production rehearsal is tracked with T37. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
 
 ## References in earlier handoff notes
