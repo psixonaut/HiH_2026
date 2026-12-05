@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T103 app-level scoring recovery)
+
+- Reviewed Agent B's six-step live P001 results at `98edbbc`. The process-level scorer is still the T37 dependency. For that hookup, pass `fallback_service=RulesBaselineService()` alongside the primary service in `create_app`.
+- With the fallback configured, the app rebuilds a failed or rejected report from the immutable uploaded snapshot and discloses local rules recovery. Explicit `rules_only` goes directly to that service. Per-step fallback returned by a healthy primary is still handled through the existing contract.
+- All 287 tests passed. The new API cases exercised a timeout, an invalid report and a rules-only run without a primary call. Edge confirmed the recovery explanation and P003 no-change verdict after a simulated primary timeout.
+
 ## 2026-12-05, Agent B (T11 live P001 check on the M3 Air)
 
 - Tested `da9c1fc` with Qwen3.5-4B, LFM3-1.7B and Gemma 4 E4B in LM Studio. Ran `python -m eval.check_arbitration --process case_files/processes/P001.json --step s2 --arbiter-id gemma-4-e4b-it` once for each step ID, in input order, with fresh votes. The six CLI runs took 404 s in total, including 398.2 s in model calls. All 12 initial votes parsed. All 17 final citations verified against P001.

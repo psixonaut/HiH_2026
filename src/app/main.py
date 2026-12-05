@@ -36,12 +36,15 @@ async def localize_request(request: Request, call_next):
         return await call_next(request)
 
 
-def create_app(scoring_service: ScoringService | None = None) -> FastAPI:
-    """Mount a scorer that implements T00, or run with the scoring fields empty."""
+def create_app(
+    scoring_service: ScoringService | None = None, *, fallback_service: ScoringService | None = None,
+) -> FastAPI:
+    """Mount a T00 scorer, optionally with a local rules-only recovery service."""
     app = FastAPI(title=label("appName"))
     app.middleware("http")(localize_request)
     app.state.snapshots = {}
     app.state.scoring_service = scoring_service
+    app.state.scoring_fallback = fallback_service
     app.state.scoring_decisions = {}
     app.include_router(processes_router)
     app.include_router(scoring_router)

@@ -5,9 +5,48 @@ from src.app.main import app, create_app
 from src.case_data import load_example_processes
 from src.scoring.contract import Evidence
 from src.scoring.mock import MockScoringService
+from src.scoring.rules_baseline import RulesBaselineService
 
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize(("mode", "invalid_report", "expected_calls"), [
+    ("auto", False, 1),
+    ("auto", True, 1),
+    ("rules_only", False, 0),
+])
+def test_configured_rules_recover_failed_score_or_run_without_models(mode, invalid_report, expected_calls):
+    class Primary:
+        calls = 0
+
+        def score_process(self, process, cfg):
+            self.calls += 1
+            process["steps"][0]["waiting_min"] = 0
+            if invalid_report:
+                return []
+            raise TimeoutError("provider timed out")
+
+    primary = Primary()
+    client = TestClient(create_app(primary, fallback_service=RulesBaselineService()))
+    process = load_example_processes()["P003"]
+    process["process_id"] = "unseen-scoring-recovery"
+    process["steps"][0]["waiting_min"] = 400
+    session = client.post("/api/processes", json=process).json()["session_id"]
+    response = client.post("/api/score", json={"session_id": session, "mode": mode})
+    assert response.status_code == 200
+    report = response.json()
+    assert report["backend"] == "configured"
+    assert not report["simulated_model_status"] and not report["decision_revision"]
+    steps = report["steps"]
+    assert [step["step_id"] for step in steps] == [step["step_id"] for step in process["steps"]]
+    assert all(step["source"] == "rules_fallback" and not step["raw_scores"] for step in steps)
+    assert ("Основной оценщик" in steps[0]["fallback_reason"]) is (mode == "auto")
+    assert steps[0]["signals"] == ["long_wait"]
+    assert any(e["field"] == "steps[0].waiting_min" and e["quote"] == "400" for e in steps[0]["verified_evidence"])
+    assert steps[2]["final_score"] == 1 and steps[2]["recommended_technology"] == "manual"
+    assert primary.calls == expected_calls
+    assert client.post(f"/api/processes/{session}/reset").json()["as_is"] == process
 
 
 @pytest.mark.parametrize(

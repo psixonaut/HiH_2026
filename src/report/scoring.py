@@ -1,5 +1,6 @@
 """Build a workbench report from the scoring service and the immutable process snapshot."""
 
+import logging
 from typing import Literal
 
 from pydantic import BaseModel, Field, PrivateAttr
@@ -15,6 +16,9 @@ from src.i18n import label
 from src.scoring.contract import Evidence, ModelRole, ScoringConfig, ScoringService, StepScore, Technology
 from src.scoring.evidence import verify_evidence
 from src.to_be.comparison import ProcessSnapshot
+
+
+logger = logging.getLogger(__name__)
 
 
 class ScoredStep(ReportedStep, StepVerdict, ToolAssessment, ClassicMLAssessment):
@@ -135,3 +139,26 @@ def build_scoring_report(
             default = default.model_copy(update={"technology_options": visible, "needs_user_decision": True})
         result_report.steps.append(default)
     return result_report
+
+
+def score_with_recovery(
+    snapshot: ProcessSnapshot, service: ScoringService, *, mode: Literal["auto", "rules_only"],
+    fallback: ScoringService | None,
+) -> ScoringReport:
+    if fallback is None:
+        return build_scoring_report(snapshot, service, mode=mode)
+
+    if mode == "auto":
+        try:
+            return build_scoring_report(snapshot, service, mode=mode)
+        except Exception:
+            logger.exception("Primary scoring failed; rebuilding the report with offline rules")
+
+    report = build_scoring_report(snapshot, fallback, mode="rules_only")
+    if any(step.source != "rules_fallback" for step in report.steps):
+        raise ValueError("Offline scoring must return rules fallback results")
+    if mode == "auto":
+        reason = label("primaryScoringFailed")
+        for step in report.steps:
+            step.fallback_reason = reason
+    return report

@@ -62,8 +62,9 @@ flowchart LR
 # scoring_entrypoint.py
 from your_scoring_module import build_scoring_service
 from src.app.main import create_app
+from src.scoring.rules_baseline import RulesBaselineService
 
-app = create_app(scoring_service=build_scoring_service())
+app = create_app(scoring_service=build_scoring_service(), fallback_service=RulesBaselineService())
 ```
 
 ```sh
@@ -78,6 +79,9 @@ uvicorn scoring_entrypoint:app --reload
   изменения. Эти запросы не нужны для расчёта KPI или для получения оценки.
 - Сервис отвечает за проверку цитат и переход на правила при сбое моделей.
   Поля `verified_evidence` и `resolved_by` питают подсветку и подписи в интерфейсе.
+  Если основной сервис завершился ошибкой или его отчёт не прошёл проверку,
+  настроенный `fallback_service` заново строит отчёт по правилам на исходном снимке.
+  При `rules_only` приложение вызывает этот сервис сразу.
   Если сервис не подключён, API сообщает `backend: "unconfigured"` и возвращает
   пустой список оценок и `null` в метаданных.
 - Для Q10 оценщик передаёт `needs_user_decision` и `technology_options`. Вариант

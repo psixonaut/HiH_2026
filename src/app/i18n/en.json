@@ -124,6 +124,7 @@
   "developmentMock": "Development mode. Model votes and availability are simulated from the uploaded process.",
   "scoringRunning": "Analyzing the uploaded steps…",
   "scoringFailed": "The scores could not be loaded. Run the analysis again. Scenario editing and metrics are available.",
+  "primaryScoringFailed": "The primary scorer could not return a usable result. The estimate was recalculated locally using rules.",
   "scoringReady": "Scores and proposals are ready.",
   "scoringUnconfigured": "Connect a scorer to see recommendations. Diagnostics, scenario editing, and metrics are available.",
   "scoringDataMissing": "Data is currently unavailable.",
