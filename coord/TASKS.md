@@ -47,7 +47,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T34] [P0] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B (Codex) | doing
 - [T11] [P0] Evidence-weighted aggregation and two-pass arbitration. Test each substantively new proposal with both scorers, up to three review rounds. Live single-step evaluation first, production scoring service and T37 integration next | B (Codex) | doing
 - [T14] [P1] Adversarial tests for scoring: garbage model output, timeouts, zero-evidence scorer | B | todo
-- [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | todo
+- [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | done
 - [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
 - [T35] [P1] `eval/` script: run pipeline on the 15 public steps (P001-P003), report agreement rate, arbiter rate, JSON validity, latency | B | todo
 - [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none`. Recommend `classic_ml` only with evidence of a large, repetitive workload (Q14) | B | todo
@@ -102,6 +102,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done
 - [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A (Codex) | done
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A (Codex) | done
+- [T97] [P1] Recheck live editor drafts after mode changes and reveal collapsed fields that block Apply | A (Codex) | done
 - [T59] [P1] "Data and assumptions" panel per recommendation: input fields, threshold comparisons, effect hypothesis and methodology link | A (Codex) | done
 - [T60] [P1] Scoring progress, separate unconfigured and failed states, model-health disclosure and fallback label (live verification under T37) | A (Codex) | done
 - [T61] [P1] To-Be scenario in the UI: upload a scenario JSON with per-step validation errors and export the applied scenario for a schema-valid round trip | A (Codex) | done
