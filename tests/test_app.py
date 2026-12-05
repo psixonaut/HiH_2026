@@ -79,6 +79,20 @@ def test_upload_returns_plain_language_json_parse_error():
     assert "Строка 1" in issue["message"]
 
 
+def test_english_workbench_localizes_errors_without_changing_the_default():
+    options = {"content": '{"steps":'}
+    english = client.post("/api/processes", headers={"X-Workbench-Language": "en"}, **options)
+    russian = client.post("/api/processes", **options)
+
+    assert english.status_code == russian.status_code == 422
+    assert "Line 1" in english.json()["issues"][0]["message"]
+    assert "Строка 1" in russian.json()["issues"][0]["message"]
+    about = client.get("/about?lang=en").text
+    assert '<html lang="en">' in about
+    assert "Analysis methodology" in about
+    assert '<html lang="ru">' in client.get("/about?lang=unsupported").text
+
+
 def test_csv_round_trip_and_normal_process_validation():
     process = load_example_processes()["P001"]
     process["name"] = '=SUM(1,2), "цитата"\nновая строка'

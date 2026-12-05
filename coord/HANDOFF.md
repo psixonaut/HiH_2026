@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T73 optional English workbench)
+
+- Added a complete English catalog, localized validation and reporting UI, and language links that open an independent tab. Russian remains the default. Uploaded text and scorer-provided explanations retain their source language.
+- Edge verified independent tabs, numeric formatting, English validation and P003 verdicts. The API test confirmed that English requests do not change the default Russian response. All 282 tests passed.
+
 ## 2026-12-05, Agent A (T65 read-only process report)
 
 - Added standalone HTML export and print-to-PDF from the same read-only report. It includes the original stages, diagnostic findings, recommendations, comparison metrics and applied assumptions. The report labels the proposed effect and identifies the gross labor scope.

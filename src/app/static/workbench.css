@@ -66,6 +66,7 @@ body { margin: 0; }
 .topbar { background: var(--ink); color: var(--canvas); }
 .brand { min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 800; }
 .header-link { color: inherit; font-size: .85rem; text-underline-offset: .22em; }
+.header-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem .85rem; }
 .header-link:focus-visible { outline-color: var(--ribbon-gold); }
 .methodology { padding-bottom: 2rem; }
 .methodology-sheet { max-width: 53rem; }

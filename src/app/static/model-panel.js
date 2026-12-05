@@ -1,8 +1,6 @@
 import {issueMarker, modelMarker} from "./markers.js";
 
 const roles = ["scorer_1", "scorer_2", "arbiter", "baseline"];
-const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 3});
-const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 1});
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -11,7 +9,9 @@ function node(tag, className, text) {
   return element;
 }
 
-export function createModelPanel(labels, showEvidence) {
+export function createModelPanel(labels, locale, showEvidence) {
+  const number = new Intl.NumberFormat(locale, {maximumFractionDigits: 3});
+  const percent = new Intl.NumberFormat(locale, {style: "percent", maximumFractionDigits: 1});
   const panel = document.getElementById("model-panel");
   const picker = document.getElementById("model-panel-step");
   const votes = document.getElementById("model-panel-votes");
