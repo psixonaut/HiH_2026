@@ -1,7 +1,7 @@
 from jsonschema import Draft202012Validator
 
 from src.case_data import load_scenario_schema
-from src.constraints.scenario import technology_issues
+from src.constraints.scenario import scenario_policy_issues
 from src.i18n import message
 from src.validate.issues import ValidationIssue
 from src.validate.schema import schema_issues
@@ -37,7 +37,7 @@ def validate_scenario(process: dict, scenario: object) -> list[ValidationIssue]:
                 (*path, "step_id"), "unknown_step_id", message("unknown_override"),
             ))
         else:
-            issues.extend(technology_issues(steps[step_id]["automation_policy"], override, path))
+            issues.extend(scenario_policy_issues(steps[step_id], override, path))
 
         for field in ("rationale", "processing_assumption", "waiting_assumption"):
             if field in override and not override[field].strip():
