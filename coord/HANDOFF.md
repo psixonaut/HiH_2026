@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T50 tool suggestion handling)
+
+- Added the app-side catalog check and fallback for eligible LLM verdicts, explicit suggestion source, localized reason, and the team-assumption disclaimer. Classic ML and non-AI results carry no catalog suggestion. The report consumes `suggested_ai_tool` once T83 adds it to the scorer contract.
+- Verified 129 tests, including malformed and unknown proposals, GLM for P001 documents and DeepSeek for a P002 text-work fallback. Edge showed the fallback label and disclaimer and repeated the schema-valid export round trip.
+
 ## 2026-12-05, Agent A (T79 and scenario export)
 
 - The scoring report always emits nullable `human_control` and the deterministic `human_control_required` flag. An automated `human_review` result without control returns a localized validation failure. The scenario editor stays usable.

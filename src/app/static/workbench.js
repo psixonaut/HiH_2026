@@ -431,6 +431,13 @@ function renderScores(steps, report) {
     ]);
     proposal.className = "score-proposal";
     details.append(proposal);
+    if (score.suggested_ai_tool) {
+      details.append(scoreFields([[
+        labels.toolHypothesis,
+        [score.tool_suggestion_name, score.suggested_ai_tool.reason,
+          labels.toolSuggestionSources[score.tool_suggestion_source], score.tool_suggestion_disclaimer].join(" · "),
+      ]]));
+    }
     if (score.constraint_applied) details.append(element("p", labels.scoreConstraint));
     if (score.fallback_reason) details.append(element("p", score.fallback_reason));
     details.append(renderScoreData(steps[index], score));

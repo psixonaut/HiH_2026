@@ -28,13 +28,17 @@ rules:                              # FALLBACK ONLY, first match wins; proposed,
   - when: {technology: ocr_llm_human_review}
     tool: glm
     reason: "Document extraction followed by checks is a multi-step workflow; a multifunctional tool fits."
+    reason_ru: "Извлечение данных из документов и их последующая проверка требуют нескольких операций."
   - when: {technology: llm_assistant, action_type: [reporting, notification, data_entry, other]}
     tool: deepseek
     reason: "Routine text work where an everyday-task model is enough."
+    reason_ru: "Для подготовки типового текста достаточно инструмента для повседневных задач."
   - when: {technology: llm_assistant, action_type: [expert_judgment, document_analysis, data_lookup]}
     tool: qwen3
     reason: "Needs deeper analysis or research to prepare an input; a human still decides."
+    reason_ru: "Для подготовки материалов нужен углублённый анализ. Итоговое решение принимает человек."
 default_tool: glm                   # LLM-based technology but no rule matched
+default_reason_ru: "Для этой технологии правила предлагают универсальный инструмент."
 
 # Text the UI must always show next to the suggestion.
 disclaimer_ru: "Это предположение команды о доступных инструментах, а не официальная архитектура банка. Рекомендация предположительная; интеграция не выполняется; перед использованием проверьте требования к данным и согласованию."
