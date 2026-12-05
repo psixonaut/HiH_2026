@@ -147,6 +147,11 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .step-scores dd { margin: 0; line-height: 1.4; }
 .score-proposal { background: var(--tint); padding: .75rem; }
 .score-proposal dl { margin-bottom: 0; }
+.decision-status { margin-top: .75rem; font-weight: 700; }
+.technology-alternatives { margin-top: .8rem; }
+.technology-alternatives > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: .75rem; list-style: none; padding: 0; }
+.technology-alternatives > ul > li { border: 1px solid var(--border); padding: .8rem; }
+.technology-alternatives p { margin-top: .5rem; }
 .review-notice { color: #7d221a; font-weight: 700; margin-top: .65rem; }
 .step-scores details details, .step-scores button { margin-top: .65rem; }
 .kpi-panel { margin-bottom: 1.25rem; }

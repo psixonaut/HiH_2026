@@ -113,7 +113,9 @@ def test_unconfigured_app_returns_blank_scoring_and_keeps_comparison_available()
     }
     response = client.post("/api/score", json={"session_id": session})
     assert response.status_code == 200
-    assert response.json() == {"backend": "unconfigured", "steps": [], "simulated_model_status": None}
+    assert response.json() == {
+        "backend": "unconfigured", "steps": [], "simulated_model_status": None, "decision_revision": None,
+    }
     assert upload["as_is_metrics"]["cycle_minutes"] == 313
     assert client.post(f"/api/processes/{session}/reset").json()["to_be"] == process
 

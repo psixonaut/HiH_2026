@@ -74,7 +74,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 ## Decisions Q10 and Q14
 
 - [T87] [P0] Technology mismatch handling: aggregation returns `technology_options` (each with scorer, reason, evidence) and `needs_user_decision`; no arbiter call for a technology mismatch alone; provisional default = arbiter if it ran, else rules baseline; control mismatch keeps the control | B | todo
-- [T88] [P0] UI: show the technology alternatives side by side, let the user pick, store the pick in the session, label the provisional default "not confirmed", log the choice as a human decision in the report | A | todo
+- [T88] [P0] Show verified technology alternatives, disclose the provisional default and record the user's choice in the session report. Live scorer integration remains T87/T37 | A (Codex) | done
 - [T90] [P0] Scorer prompts: return `why_not_simpler` only when proposing `classic_ml`, and explain that it is a last resort | B | todo
 
 ## Deliverables and demo readiness (from the official brief)
