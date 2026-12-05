@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T74 demonstration screenshots)
+
+- Added an optional [Playwright runner](../scripts/demo_screenshots.py) with [README instructions](../README.md#снимки-для-демонстрации). It captures the process graph, KPIs and recommendations for each public example using the offline workbench, including the comparison for P001 with the case scenario applied. The runner is installed separately from the app.
+- Ran the script against the real offline factory with installed Edge. All nine PNGs were generated and passed format and size checks. The P001 comparison screenshot showed the 313- and 248-minute cycles and 520,000 ₽/month gross labor savings. All 280 tests passed.
+
 ## 2026-12-05, Agent A (T52 validation recovery)
 
 - Added «Показать ошибку JSON» to the upload panel. The example uses the normal upload API and shows the returned syntax location. Process and scenario errors show an exact JSON path with a human-readable step or override number where applicable. Syntax and graph errors give a corrective action.

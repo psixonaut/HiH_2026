@@ -87,6 +87,18 @@ python -m uvicorn src.scoring.entrypoint:create_rules_app --factory --port 8001
 
 [Лицензии и уведомления](THIRD_PARTY_NOTICES.md) перечисляют поставляемый шрифт, установочные зависимости и модели для локального запуска.
 
+## Снимки для демонстрации
+
+Запустите локальный режим правил на порту 8001. В другом терминале установите Playwright и браузер, затем запустите сценарий из корня проекта.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/demo_screenshots.py .venv/demo-screenshots
+```
+
+Сценарий сохраняет по три PNG для P001, P002 и P003. Для P001 он также загружает учебный To-Be, поэтому на снимке показателей видны обе колонки. С `--channel msedge` можно использовать установленный Edge без загрузки Chromium. Параметр `--url` задаёт адрес локальной рабочей страницы.
+
 ## Тесты
 
 ```sh

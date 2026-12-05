@@ -13,6 +13,7 @@
 
 - **MIT.** [FastAPI](https://pypi.org/project/fastapi/0.121.3/), [jsonschema](https://pypi.org/project/jsonschema/4.25.1/), [Pydantic](https://pypi.org/project/pydantic/2.12.4/), [PyYAML](https://pypi.org/project/PyYAML/6.0.3/) и [pytest](https://pypi.org/project/pytest/8.4.2/) для тестов.
 - **BSD-3-Clause.** [HTTPX](https://pypi.org/project/httpx/0.28.1/) и [Uvicorn](https://pypi.org/project/uvicorn/0.38.0/).
+- **Playwright для Python**, Apache 2.0. Отдельная зависимость для сценария снимков. [Лицензия](https://github.com/microsoft/playwright-python/blob/main/LICENSE)
 - **LM Studio** используется для необязательного локального запуска моделей и устанавливается отдельно. [Условия использования LM Studio](https://lmstudio.ai/app-terms)
 
 ## Веса моделей
