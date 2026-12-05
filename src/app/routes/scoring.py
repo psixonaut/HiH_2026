@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from src.app.routes.processes import get_snapshot
 from src.constraints.scoring import MissingHumanControl
 from src.i18n import label
-from src.report.scoring import ScoredStep, ScoringReport, build_scoring_report
+from src.report.scoring import ScoredStep, ScoringReport, score_with_recovery
 from src.scoring.contract import BaselineTable, ModelRole, ModelStatus, ScoringService
 from src.scoring.mock import MockScoringService
 
@@ -84,7 +84,7 @@ def score_process(body: ScoreRequest, request: Request) -> ScoreResponse:
     if service is None:
         return ScoreResponse(backend=backend, steps=[])
     try:
-        report = build_scoring_report(snapshot, service, mode=body.mode)
+        report = score_with_recovery(snapshot, service, mode=body.mode, fallback=request.app.state.scoring_fallback)
     except MissingHumanControl as error:
         logger.warning("Scoring response omitted required human control")
         raise HTTPException(status_code=503, detail=str(error)) from error
