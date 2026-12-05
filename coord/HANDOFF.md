@@ -2,11 +2,26 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T77 task audit and main handoff)
+
+- Landed policy and scoring report enforcement (#22), the development scoring workbench (#23), and example import and process stickers (#24) through GitHub PRs on the human's instruction. Marked the implemented tasks and the accepted T00/T09 handoff in TASKS.md.
+- Verified 98 pytest tests on the combined code. The frontend verification covered all packaged examples, an unseen process, invalid JSON, a deterministic recalculation and layouts from 320 to 1,366 pixels. The UX and extras audit records partial coverage alongside remaining requirements.
+- Production scoring and fallback remain T27/T37. Public names for the proposed tool profiles remain open in QUESTIONS.md #9. Local environment tooling is separate from the shared handoff.
+
+## 2026-12-05, Agent A (UX and extras backlog)
+
+- Added the supplied P1 UX and P2 extras backlog to `TASKS.md`. The current T51 stays in review for sample import and process stickers. T76 tracks the remaining input controls from the new list.
+
 ## 2026-12-05, Agent A (T51 workbench examples and process stickers)
 
 - Added a picker for the three canonical synthetic examples. Each example uses the same validated import path as an uploaded file. The graph shows the source label for an example, step count, numbered step order, policy restrictions and input-based diagnostic markers.
 - Verified 98 pytest tests and a JavaScript syntax check. In Edge, all three examples opened by keyboard, the P001 comparison still showed 313 to 248 minutes, and P003 had no diagnostic stickers. Also checked a custom upload, invalid JSON, and layouts from 320 to 1,366 pixels.
 - Read the local T50 guidance. The tool mapping and public naming remain open under QUESTIONS.md #9. Review T51 after the scoring workbench PR #23.
+
+## 2026-12-05, Agent A (AI-tool guidance refresh)
+
+- Added the supplied deterministic AI-tool guidance and T50 to the working documentation. The existing policy and scoring workbench review statuses were carried forward.
+- The new question #9 covers the proposed mapping and whether tool names may be used publicly. Earlier references below to #9 for nullable `human_control` now point to #12.
 
 ## 2026-12-05, Agent A (T36/T19/T23 development workbench)
 
@@ -20,6 +35,11 @@ Newest entry on top. Write one entry at the end of every work session.
 - Reviewed T00 and T09 for app integration. Consensus returns both simulated votes. Arbitration returns the arbiter vote. The review scenario includes a flag and reason. Unavailable returns a rules score, a reason and per-role failures with an empty vote map. The mock runs offline against new step IDs. Accepted for development integration.
 - Nullable or omitted `human_control` works for the app. A non-manual recommendation on a `human_review` step needs a concrete control. If a backend sends no control, the report keeps the step manual and surfaces it for review. B should retain provenance and required controls on production responses. Score semantics and conflicting recommendations are still open in QUESTIONS.md #6 and #10. T11 owns the configured agreement, weight and escalation checks.
 - P10 reproduced for both zero minutes and a zero multiplier on P002 s4. The scenario schema describes intent in free text, so the MVP keeps manual-only active time at or above As-Is for both inputs. Waiting can still be reduced with its own organizational assumption. The score report preserves the pre-policy score and applies the configured manual score and human-review floor.
+
+## 2026-12-05, Agent A (instruction refresh)
+
+- Adopted the supplied case brief section, P0–P2 task priorities, and delivery checklist. Verified implementation statuses and Agent B's T00, T09, and T26 assignments were carried forward.
+- The diagnostic configuration work formerly listed as T39 is now T38. See the cross-references in `TASKS.md` before using legacy task numbers below. The earlier arbiter fallback question #8 is now #11, and the new #8 asks about delivery priorities.
 
 ## 2026-12-05, Agent B (T09 mock scorer for A)
 
