@@ -41,6 +41,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
+- [T105] [P0] Allow one hosted model analysis at a time; immediately disclose rules fallback when the Mac is busy | B (Codex) | doing
 - [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | review
 - [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | review
 - [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B (Codex) | review
