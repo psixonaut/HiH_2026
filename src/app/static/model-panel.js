@@ -11,12 +11,42 @@ function node(tag, className, text) {
   return element;
 }
 
-export function createModelPanel(labels) {
+export function createModelPanel(labels, showEvidence) {
   const panel = document.getElementById("model-panel");
   const picker = document.getElementById("model-panel-step");
   const votes = document.getElementById("model-panel-votes");
   const resolution = document.getElementById("model-panel-resolution");
+  const disagreement = document.getElementById("score-disagreement");
+  const plot = document.getElementById("disagreement-plot");
+  const evidence = document.getElementById("disagreement-evidence");
   let scores = new Map();
+  evidence.addEventListener("click", () => showEvidence(picker.value));
+
+  function renderDisagreement(step) {
+    disagreement.hidden = !step;
+    evidence.hidden = !step?.verified_evidence.length;
+    plot.replaceChildren();
+    if (!step) return;
+    const axis = node("div", "disagreement-axis");
+    axis.setAttribute("aria-hidden", "true");
+    axis.append(node("span", "axis-start", "0"), node("span", "axis-end", "1"));
+    const legend = node("ul", "disagreement-legend");
+    roles.forEach((role, lane) => {
+      const value = role === "baseline" ? step.rules_baseline : step.raw_scores[role]?.score;
+      if (value === undefined) return;
+      const marker = node("span", "disagreement-marker");
+      marker.dataset.modelRole = role;
+      marker.style.setProperty("--score-position", `${value * 100}%`);
+      marker.style.setProperty("--score-lane", lane);
+      const item = node("li", "");
+      const label = modelMarker(role, labels);
+      marker.title = `${label.textContent} ${number.format(value)}`;
+      item.append(label, ` ${number.format(value)}`);
+      legend.append(item);
+      axis.append(marker);
+    });
+    plot.append(axis, legend);
+  }
 
   function render() {
     const step = scores.get(picker.value);
@@ -63,6 +93,7 @@ export function createModelPanel(labels) {
       ? `${labels.scoreResolution[step.resolved_by]} · ${labels.finalScore} ${number.format(step.final_score)}`
       : "";
     resolution.hidden = !step;
+    renderDisagreement(step);
   }
 
   function selectStep(stepId) {

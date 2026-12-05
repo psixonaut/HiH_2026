@@ -17,7 +17,7 @@ const nextStep = byId("next-step");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
-const modelPanel = createModelPanel(labels);
+const modelPanel = createModelPanel(labels, showStepEvidence);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
 const comparisonView = byId("comparison-view");
@@ -632,6 +632,7 @@ function renderScores(steps, report, openStep = null) {
   byId("step-scores").replaceChildren(...report.steps.map((score, index) => {
     const item = document.createElement("li");
     item.dataset.policy = steps[index].automation_policy;
+    item.dataset.stepId = score.step_id;
     item.dataset.signals = score.signals.length ? "yes" : "no";
     const details = document.createElement("details");
     details.open = openStep === score.step_id;
@@ -821,6 +822,7 @@ async function chooseTechnology(score, option, revision) {
 
 function renderScoreData(step, score) {
   const data = document.createElement("details");
+  data.className = "score-data";
   data.open = true;
   data.append(element("summary", labels.scoreDataTitle));
   if (score.signals.length) {
@@ -844,6 +846,19 @@ function renderScoreData(step, score) {
   data.append(element("p", labels.scoreEvidence), evidence,
     scoreFields([[labels.scoreEffect, score.effect_hypothesis]]), method);
   return data;
+}
+
+function showStepEvidence(stepId) {
+  const item = Array.from(byId("step-scores").children).find(card => card.dataset.stepId === stepId);
+  if (!item) return;
+  if (item.hidden) {
+    scorePolicy.value = scoreProblem.value = "";
+    filterScores();
+  }
+  item.firstElementChild.open = true;
+  const data = item.querySelector(".score-data");
+  data.open = true;
+  data.querySelector("summary").focus();
 }
 
 const scorePolicy = byId("score-filter-policy");

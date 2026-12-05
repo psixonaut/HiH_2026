@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T69 shared scoring scale)
+
+- Added an expandable shared 0–1 scale for the selected step. Each available role has its own marker and exact value. The evidence shortcut opens the selected step's verified citations and existing As-Is highlights.
+- Edge verified all four roles with the disclosed arbitration mock at 390 px, changing the selected step and following its evidence link. Live model verification remains part of T37.
+
 ## 2026-12-05, Agent A (T64 deterministic risk checks)
 
 - Added a collapsed, app-only risk disclosure for high errors, long waiting and mandatory human review. The checks use input diagnostics and policy and do not request model wording.

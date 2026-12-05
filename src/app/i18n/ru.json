@@ -123,6 +123,7 @@
   "modelPanelTitle": "Как получена оценка",
   "modelPanelStep": "Шаг процесса",
   "modelPanelShowStep": "Показать оценки этого шага",
+  "disagreementTitle": "Оценки на общей шкале",
   "modelPanelConsensus": "Арбитраж не понадобился",
   "modelPanelVoteDetails": "Уверенность {confidence} · доля проверенных цитат {evidence}",
   "modelPanelStates": {
