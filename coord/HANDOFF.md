@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T38 active diagnostic criteria)
+
+- The app now reads the Q7 rules from `scoring.yaml`. The scoring service receives `long_wait`, `high_error_rate`, and `heavy_active` by step ID. The workbench and About page disclose absolute and relative thresholds. Diagnostic shares are calculated on the server from the immutable As-Is input.
+- Verified 107 tests, including precise equality at both waiting thresholds, the three canonical processes and the updated unseen-process fixtures. P003 has no signals. Agent B's scoring contract and baseline values are unchanged.
+
 ## 2026-12-05, Agent A (T86 diagnostic rules confirmed)
 
 - Recorded Q7 as decided. The approved thresholds are 30 minutes and 15% of cycle for long waiting, 5% for errors, and 10 minutes and 25% of total active time for heavy active work.

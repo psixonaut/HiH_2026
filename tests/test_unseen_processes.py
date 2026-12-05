@@ -16,8 +16,8 @@ FIXTURES = Path(__file__).with_name("fixtures")
     ("name", "count", "work", "wait", "hours", "cost", "signals"),
     [
         ("archive_receipt", 1, 0.25, 0.75, 1, 450, {}),
-        ("physical_inventory", 3, 25, 30, 10, 7200, {"inspect": ["processing_min", "waiting_min"]}),
-        ("catalog_revision", 7, 16, 44, 16, 14400, {"review": ["processing_min", "waiting_min"]}),
+        ("physical_inventory", 3, 25, 30, 10, 7200, {"inspect": ["heavy_active"]}),
+        ("catalog_revision", 7, 16, 44, 16, 14400, {"review": ["long_wait", "heavy_active"]}),
     ],
 )
 def test_unseen_process_uses_uploaded_data(monkeypatch, name, count, work, wait, hours, cost, signals):

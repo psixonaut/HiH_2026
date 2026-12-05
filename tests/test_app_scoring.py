@@ -62,7 +62,7 @@ def test_development_fallback_analyzes_unseen_input_and_scenario_recalculates(mo
     first, second = data["steps"]
     assert first["source"] == "rules_fallback"
     assert first["recommended_technology"] == "rules_api"
-    assert "waiting_min" in first["signals"]
+    assert "long_wait" in first["signals"]
     assert {"field": "steps[0].waiting_min", "quote": "60", "supports": "AI-suitable"} in first["verified_evidence"]
     assert second["recommended_technology"] == "none"
     assert not second["signals"]

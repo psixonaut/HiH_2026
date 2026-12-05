@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from src.constraints.scoring import ReportedStep, apply_scoring_policy
-from src.report.diagnostics import diagnose_process
+from src.analysis.diagnostics import diagnose_process
 from src.scoring.contract import ScoringConfig, ScoringService, StepScore
 from src.to_be.comparison import ProcessSnapshot
 

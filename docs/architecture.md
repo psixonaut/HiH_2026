@@ -9,7 +9,7 @@ flowchart LR
     API["FastAPI<br/>Маршруты процесса и оценки"]
     Validate["Проверка JSON Schema<br/>и связей процесса"]
     Snapshot["Снимок As-Is<br/>в памяти сервера"]
-    Diagnostics["Диагностика<br/>пороги из diagnostics.json"]
+    Diagnostics["Диагностика<br/>критерии из scoring.yaml"]
     Scenario["Проверка To-Be<br/>и политики"]
     KPI["KPI<br/>As-Is, To-Be и разница"]
     Report["Отчёт по шагам<br/>итоговая политика"]
@@ -44,7 +44,7 @@ flowchart LR
   объёмом и ставкой. Если в сценарии заданы новые условия сравнения, обе стороны
   рассчитываются с одинаковыми условиями.
 - **Оценка.** [Отчёт](../src/report/scoring.py) передаёт исходные данные и
-  [сигналы](../src/report/diagnostics.py) через [ScoringService](../src/scoring/contract.py).
+  [сигналы](../src/analysis/diagnostics.py) через [ScoringService](../src/scoring/contract.py).
   После оценки [политика](../src/constraints/scoring.py) определяет допустимую
   технологию и итоговый балл.
 - **Работа без моделей.** Импорт, диаграмма процесса и расчёт сценария
