@@ -31,7 +31,7 @@ def apply_scoring_policy(step: dict, result: StepScore) -> ReportedStep:
     if result.step_id != step["step_id"] or result.automation_policy != policy:
         raise ValueError("Scoring result does not match the input step")
 
-    report = result.model_dump()
+    report = result.model_dump(include=set(StepScore.model_fields))
     final_score = result.score
     if policy == "manual_only":
         final_score = _MANUAL_SCORE

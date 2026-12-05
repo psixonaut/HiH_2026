@@ -435,8 +435,12 @@ function renderScores(steps, report) {
       [rationaleLabel, score.rationale],
       [labels.scoreLimitation, score.limitation],
       [labels.human_control, score.human_control],
+      [labels.classicMLWhy, score.why_not_simpler],
+      [labels.classicMLCost, score.classic_ml_cost_note],
+      [labels.technologyAdjusted, score.technology_adjustment],
     ]));
     details.append(proposal);
+    if (score.classic_ml_cost_note) details.append(element("p", labels.classicMLDataAssumption));
     if (score.suggested_ai_tool) {
       details.append(scoreFields([[
         labels.toolHypothesis,

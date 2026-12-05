@@ -11,7 +11,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app reads the Q7 diagnostic criteria from `config/scoring.yaml`.
 
-T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). The scoring connection from T78 is on main. The new rules below are the target for T37, T38, T50 and T79–T83. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
+T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B shipped T26 evidence verification and claimed T27 production fallback. T87–T90 track the Q10 and Q14 implementation. The scoring connection from T78 is on main. The new rules below are the target for T37, T38, T50 and T79–T83. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 
@@ -182,7 +182,7 @@ A score without evidence is just an opinion. Every score must point at **evidenc
 ```
 
 - `score`, `confidence` in [0,1].
-- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Always include `human_control`. Use a concrete string for required review and `null` otherwise (Q12). Code derives `human_control_required` from the final policy and technology. An automated `human_review` recommendation with null control fails validation. Omit a null control on To-Be export to comply with its schema. See section 5.9 for `suggested_ai_tool`.
+- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Always include `human_control`. Use a concrete string for required review and `null` otherwise (Q12). Code derives `human_control_required` from the final policy and technology. An automated `human_review` recommendation with null control fails validation. Omit a null control on To-Be export to comply with its schema. See section 5.9 for `suggested_ai_tool`. A `classic_ml` proposal also carries a Russian `why_not_simpler` grounded in verified input evidence.
 - Numeric evidence: the quote is the value as text (`18`, `0.08`); the verifier compares numbers after normalization (`18` equals `18.0`).
 - Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
 - If the scorer can output a probability distribution over levels (d1-style), keep it: expected value gives `score`, entropy gives `confidence`.
@@ -206,6 +206,16 @@ For each citation: does the field exist, does the quote match the real value or 
 - Otherwise (disagree, a low weight, or invalid output): send the step to the big model with both small-model outputs, their evidence, and the rule baseline. The arbiter must itself return verified evidence. Final = arbiter score; `resolved_by: "arbiter"`.
 - If the arbiter has no verified evidence, or the arbiter disagrees with the rule baseline by ≥ `ESCALATE_THRESHOLD` **and** both small models, flag the step `needs_human_review: true`. Never hide this.
 - Then apply section 4 constraints and record `constraint_applied: true/false`.
+
+### 5.4a Technology and control mismatches: the user decides (decided, Q10)
+
+Two scorers can give close scores but different technologies, or disagree on whether a human control is needed. A number cannot be averaged into a technology, so **the app's user decides**. This matches the brief's scenario where the AI specialist accepts or corrects the recommendations.
+
+- If the scorers' technologies differ, the step carries `technology_options`: every proposed technology with its scorer, reason, and verified evidence (and the arbiter's choice if the arbiter ran for another reason). The flag `needs_user_decision: true` is set. The arbiter is **not** called for a technology mismatch alone (it stays for score disagreements, section 5.4).
+- The UI shows the alternatives side by side. The user picks one, and the pick is stored in the session only. Until the user picks, a **provisional default** is used for the To-Be and KPIs and is shown as "not confirmed": the arbiter's technology if the arbiter ran, otherwise the rules-baseline technology. The effect numbers stay hypotheses either way.
+- Human control: if either scorer or the policy requires a control, the provisional default **keeps the control** (the safer option) and shows both wordings. Differences in wording alone ("Специалист" versus "Руководитель") are not a conflict; the user can choose the wording.
+- Policy still wins over every choice: `manual_only` stays `manual`, and `human_review` always keeps a named `human_control`.
+- The user's choice is logged in the report as a human decision, separate from model output (no hidden substitution of results).
 
 ### 5.5 Final report per step
 
@@ -231,9 +241,10 @@ The score stays the numeric basis (0 = can be automated, 1 = human only) and is 
 | `ai_tool` | Можно сделать с помощью ИИ-инструмента | routine text work that an AI tool can finish alone |
 | `ai_with_human_review` | ИИ-инструмент + проверка человеком | document check where an employee confirms the result |
 | `human_with_support` | Решает человек, ИИ или скрипт готовит данные | expert judgment where a tool prepares a summary |
+| `ml_model` | Нужна ML-модель (крайняя мера, самый сложный вариант) | large, repetitive workload where simpler options are insufficient |
 | `human` | Требует внимания человека | approvals and expert decisions |
 
-**Deterministic mapping (code, Agent A; the bands live in `config/scoring.yaml` under `verdicts`).** The inputs are the final score band and the technology family. Families: *script* = `rules_api`, `rpa`, `template_automation`; *AI* = `classic_ml`, `ocr_llm_human_review`, `llm_assistant`; *human* = `manual`; *none* = keep the current step. A no-change recommendation alone does not establish that the step is already automated (Q13).
+**Deterministic mapping (code, Agent A; the bands live in `config/scoring.yaml` under `verdicts`).** The inputs are the final score band and the technology family. Families: *script* = `rules_api`, `rpa`, `template_automation`; *AI* = `ocr_llm_human_review`, `llm_assistant`; *ML* = `classic_ml`; *human* = `manual`; *none* = keep the current step. A no-change recommendation alone does not establish that the step is already automated (Q13).
 
 | Final score | Script family | AI family | Human family |
 |---|---|---|---|
@@ -248,7 +259,7 @@ Illustration on the public data (not gold labels, see `eval/sanity_expectations.
 
 Technology rules still hold: default per `action_type` in `scoring.yaml` (`technology_prior`), LLM-based technologies only where rules cannot do the job, `manual_only` becomes `manual`, and no significant problems is a valid result when the diagnostic evidence supports it (P09). Manual-only steps may still have organizational issues.
 
-**Classic ML (Q14).** Recommend `classic_ml` only when the input supports both a large workload and a repetitive task. State what establishes each condition. If either is unsupported, leave classic ML out of the recommendation. Treat it as the highest-cost and hardest-to-implement option in this project's technology rubric. Show that label whenever the technology is presented.
+**Classic ML (Q14).** It is a last resort for a large, repetitive workload. The scorer explains why rules, API, RPA, templates and LLMs are insufficient and grounds the explanation in verified input evidence. Code requires an eligible policy, a configured heavy-time or high-error signal, the configured monthly volume, and the explanation with verified supporting citations. The volume of 1000 is a provisional assumption pending confirmation. The rules baseline never recommends ML. If a gate fails, show the reason and use the simpler technology prior, subject to policy. Use `ml_model` below the highest score band and `human` in the highest band. Disclose implementation cost and label the availability of suitable training data as an assumption.
 
 ### 5.8 Problem signals (deterministic, owned by Agent A)
 
@@ -256,7 +267,7 @@ The brief requires findings grounded in input data and visible reasons. Keep det
 
 ### 5.9 Which AI tool to suggest (decided, Q9: the scorers suggest)
 
-An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. The catalog covers the LLM-based technologies (Q14). The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
+An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. The catalog covers the LLM-based technologies (Q14). Classic ML never gets a catalog tool suggestion. The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
 
 - **The scorers choose.** The catalog in `config/ai_tools.yaml` (ids, profiles, best-for text) is included in the scorer prompt. Each scorer returns `suggested_ai_tool: {id, reason}` or `null`, with a one-sentence Russian reason that refers to the step's fields.
 - **Code validates.** The `id` must exist in the catalog, and the field must be `null` for any verdict without AI (`script`, `script_with_human_check`, `human`). An invalid id is dropped and logged.

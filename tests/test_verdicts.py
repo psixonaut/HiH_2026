@@ -14,7 +14,9 @@ from src.to_be.comparison import ProcessSnapshot
     ("rpa", 0.25, "script_with_human_check"),
     ("llm_assistant", 0.24, "ai_tool"),
     ("ocr_llm_human_review", 0.25, "ai_with_human_review"),
-    ("classic_ml", 0.50, "human_with_support"),
+    ("llm_assistant", 0.50, "human_with_support"),
+    ("classic_ml", 0.50, "ml_model"),
+    ("classic_ml", 0.75, "human"),
     ("manual", 0.75, "human"),
     ("none", 0.10, None),
 ])
