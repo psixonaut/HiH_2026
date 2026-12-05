@@ -100,7 +100,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T54] [P1] KPI dashboard: cards for active / waiting / cycle / monthly hours / monthly cost, As-Is vs To-Be deltas with arrows and units, a "how it is calculated" popover per KPI showing the published formula with the current numbers, rounding as in CALCULATION_RULES.md | A (Codex) | done
 - [T55] [P0] Facts / proposals / assumptions: visible badges distinguish source values, scorer recommendations and editable scenario inputs | A (Codex) | done
 - [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done
-- [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A | todo
+- [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A (Codex) | doing
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A | todo
 - [T59] [P1] "Data and assumptions" panel per recommendation: input fields, threshold comparisons, effect hypothesis and methodology link | A (Codex) | done
 - [T60] [P1] Scoring progress, separate unconfigured and failed states, model-health disclosure and fallback label (live verification under T37) | A (Codex) | done
