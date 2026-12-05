@@ -606,6 +606,29 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
   .example-action { grid-column: 2 / -1; }
 }
 
+#variant-panel { margin-block-end: 1.25rem; padding: 1rem; }
+#variant-panel > summary { color: var(--focus); font-weight: 750; cursor: pointer; }
+#variant-form { grid-template-columns: minmax(0, 1fr) max-content; align-items: end; }
+#variant-form label { grid-column: 1 / -1; }
+#variant-form input { min-width: 0; padding: .5rem; }
+#variant-status { margin-block: .6rem; }
+#variant-comparison { border-collapse: collapse; }
+#variant-comparison caption { text-align: start; font-weight: 750; margin-block-end: .4rem; }
+#variant-comparison :is(th, td) { min-width: 8rem; padding: .45rem; border-bottom: 1px solid var(--border); text-align: start; overflow-wrap: anywhere; }
+#variant-comparison td { font-variant-numeric: tabular-nums; }
+#variant-sensitivity-control { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-block: .8rem .35rem; }
+#variant-sensitivity { max-width: 100%; font: inherit; }
+#variant-chart { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: .7rem; margin-block-start: .65rem; }
+#variant-chart dl { display: grid; grid-template-columns: minmax(3rem, auto) minmax(0, 1fr); align-items: start; gap: .4rem .8rem; }
+#variant-chart dd { margin: 0; }
+.sensitivity-bar { position: relative; display: block; height: .6rem; margin-block: .2rem .4rem; background: var(--soft); }
+.sensitivity-bar::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; width: 1px; background: var(--muted); }
+.sensitivity-bar > span { position: absolute; inset-block: 0; width: var(--sensitivity-width); inset-inline-start: 50%; background: var(--focus); }
+.sensitivity-bar > span[data-direction="negative"] { inset-inline: auto 50%; background: var(--ribbon-orange); }
+@media (max-width: 34rem) {
+  #variant-form { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media print {
   @page { margin: 15mm; }
   :root { background: white; color: black; }
@@ -621,7 +644,7 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
   .header-link, .process-nav, .source-panel, #process-examples, #diagnostics details,
   .graph-controls, #comparison-view-control, .score-filters, #score-filter-empty,
   #model-panel, #score-health, #score-baseline, #scenario-panel, #workbench-glossary,
-  button, .timing-overlay, #demo-guide, #report-export { display: none !important; }
+  button, .timing-overlay, #demo-guide, #report-export, #variant-panel { display: none !important; }
   .process-graph, .kpi-scroll { display: block; overflow: visible; }
   .process-step { background: white; margin-block-end: .6rem; break-inside: avoid; }
   .process-step[data-next-step]::after { display: none; }

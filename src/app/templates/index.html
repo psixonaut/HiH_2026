@@ -212,6 +212,26 @@
         <ul id="scenario-issues" class="issues" role="alert" hidden></ul>
       </div>
     </section>
+    <details class="panel" id="variant-panel" hidden>
+      <summary data-label="variantTitle"></summary>
+      <form id="variant-form">
+        <label for="variant-name" data-label="variantName"></label>
+        <input id="variant-name" type="text" required>
+        <button type="submit" data-label="variantSave" disabled></button>
+      </form>
+      <p id="variant-status" role="status" data-label="variantApplyFirst"></p>
+      <div id="variant-summary" hidden>
+        <div class="kpi-scroll" tabindex="0" aria-labelledby="variant-comparison-title">
+          <table id="variant-comparison"><caption id="variant-comparison-title" data-label="variantComparison"></caption></table>
+        </div>
+        <label id="variant-sensitivity-control" for="variant-sensitivity">
+          <span data-label="variantSensitivity"></span>
+          <select id="variant-sensitivity"></select>
+        </label>
+        <p data-label="variantSensitivityNote"></p>
+        <div id="variant-chart" aria-live="polite"></div>
+      </div>
+    </details>
   </main>
 </body>
 </html>

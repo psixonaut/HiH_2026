@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T62 scenario variants and sensitivity)
+
+- Added an optional tab-local comparison of named applied scenarios. A separate endpoint recalculates gross labor savings while varying monthly volume or the hourly rate independently. It uses the existing KPI formulas and As-Is snapshot.
+- The API verified the P001 sensitivity reference and saved snapshot. Edge compared two named variants and confirmed that Reset leaves their saved comparison available. All 283 tests passed.
+
 ## 2026-12-05, Agent A (T73 optional English workbench)
 
 - Added a complete English catalog, localized validation and reporting UI, and language links that open an independent tab. Russian remains the default. Uploaded text and scorer-provided explanations retain their source language.
