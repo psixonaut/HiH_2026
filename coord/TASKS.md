@@ -60,6 +60,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
 - [T98] [P0] Merge the approved Q16 and Q17 rules and reconcile their task IDs | A (Codex) | done
+- [T103] [P0] Prepare app-level offline recovery for a configured scorer failure | A (Codex) | doing
 - [T96] [P0] Validate final report citations against the As-Is snapshot at the app boundary | A (Codex) | done
 - [T50] [P0] AI-tool suggestion, part A: validate proposals against the catalog, suppress ineligible suggestions, disclose the configured fallback and display the disclaimer. Live scorer proposals depend on T83 | A (Codex) | done
 
