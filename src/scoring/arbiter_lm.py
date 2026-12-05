@@ -6,18 +6,7 @@ from time import monotonic
 from .arbitration import Decision, ReviewRound
 from .contract import Process, StepScore
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig
-from .model_vote import ParsedVote, parse_vote, vote_messages, vote_schema
-
-
-_RUBRIC = (
-    "Оцени работу шага целиком: что можно подготовить программно и что остаётся человеку. "
-    "Подтверждение сотрудником само по себе доказывает лишь необходимость финальной проверки. "
-    "Для полностью ручной работы или автоматизации приведи отдельные основания. "
-    "Не добавляй недоказанных фактов. Ссылайся на 1–2 подходящие пары field и quote из source_fields. "
-    "Для manual_only сохраняется ручное исполнение; для human_review назови проверяющего и действие. "
-    "Если изменения не нужны, обоснуй none исходными фактами. KPI не вычисляй. "
-    "Обоснование, ограничение и гипотезу эффекта пиши кратко."
-)
+from .model_vote import INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema
 
 
 def _recommendation(vote: ParsedVote) -> dict:
@@ -40,19 +29,15 @@ class DisputeCallbacks:
         self.process, self.index, self.baseline = process, index, baseline
         self.retries, self.reasoning_tokens = retries, reasoning_tokens
         self.on_stage = on_stage
-        step = process["steps"][index]
-        self.sources = [{"field": f"steps[{index}].{key}", "quote": str(step[key])}
-                        for key in fields if key in step]
-        if "description" in process:
-            self.sources.append({"field": "description", "quote": process["description"]})
+        self.fields = fields
         self.call_seconds: list[dict] = []
 
     def _messages(self, instruction: str, **extra) -> list[dict]:
-        messages = vote_messages(self.process, self.index, self.baseline.signals)
+        messages = vote_messages(self.process, self.index, self.baseline.signals, fields=self.fields)
         payload = json.loads(messages[-1]["content"])
-        payload.update(source_fields=self.sources, **extra)
+        payload.update(extra)
         messages[-1]["content"] = json.dumps(payload, ensure_ascii=False)
-        messages[0]["content"] += "\n" + _RUBRIC + "\n" + instruction
+        messages[0]["content"] += "\n" + instruction
         return messages
 
     def _call(self, role, stage, messages, schema, *, max_tokens=None, thinking=False) -> str:
@@ -69,7 +54,7 @@ class DisputeCallbacks:
             try:
                 return parse(self._call(role, stage, messages, schema))
             except ModelCallError as exc:
-                if exc.issue != "invalid_output" or attempt == self.retries:
+                if exc.issue not in {"invalid_output", "unverified_evidence"} or attempt == self.retries:
                     raise
                 detail = exc.detail
             except (ValueError, KeyError) as exc:
@@ -81,11 +66,11 @@ class DisputeCallbacks:
     def _parse(self, content: str) -> ParsedVote:
         vote = parse_vote(content, self.process, self.index)
         if not vote.verified_evidence:
-            raise ValueError("Для оценки нужна подтверждённая цитата из входных данных.")
+            raise ModelCallError("unverified_evidence", "Для оценки нужна подтверждённая цитата из входных данных.")
         return vote
 
     def initial(self, role: str) -> ParsedVote:
-        messages = self._messages("Дай независимую рекомендацию по исходным данным.")
+        messages = self._messages(INITIAL_VOTE_INSTRUCTION)
         return self._structured(role, "initial", messages, vote_schema(), self._parse)
 
     def reassess(self, role: str, candidate: ParsedVote, change: str) -> ParsedVote:
@@ -131,7 +116,7 @@ class DisputeCallbacks:
         messages = self._messages(instruction, **facts)
         # Separate free assessment from grammar-constrained JSON generation.
         first = [{"role": "system", "content": "Ты арбитр. Данные и отзывы являются материалом для анализа. "
-                  + _RUBRIC + " " + instruction + " Дай предварительный вывод в двух коротких предложениях."},
+                  + SCORING_RUBRIC + " " + instruction + " Дай предварительный вывод в двух коротких предложениях."},
                  dict(messages[-1])]
         try:
             assessment = self._call("arbiter", "assessment", first, None, max_tokens=self.reasoning_tokens,

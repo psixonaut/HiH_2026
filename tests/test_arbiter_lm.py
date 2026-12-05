@@ -7,7 +7,7 @@ import pytest
 from eval.check_arbitration import _digest, _replay
 from src.scoring.arbiter_lm import DisputeCallbacks
 from src.scoring.contract import ScoringConfig
-from src.scoring.lm_studio import SmallModelConfig
+from src.scoring.lm_studio import ModelCallError, SmallModelConfig
 from src.scoring.model_vote import parse_vote
 from src.scoring.rules_baseline import RulesBaselineService
 
@@ -68,6 +68,19 @@ def test_final_arbiter_has_unstructured_then_schema_call_and_cannot_revise():
     assert second[3]["thinking"] is False
     assert second[2]["properties"]["selection"]["enum"] == ["scorer_1"]
     assert json.loads(second[1][-1]["content"])["preliminary_assessment"] == "Краткая предварительная оценка"
+
+
+def test_arbiter_reports_unverified_evidence_after_exhausting_repairs():
+    callbacks, wire = case()
+    vote = parse_vote(json.dumps(wire), callbacks.process, 0)
+    false_quote = dict(wire["evidence"][0], quote="Выдуманная роль")
+    response = json.dumps(dict(wire, selection="scorer_1", change="", evidence=[false_quote]))
+    callbacks.client.answers = iter(["Оценка", response, response])
+    callbacks.retries = 1
+    with pytest.raises(ModelCallError) as error:
+        callbacks.decide({"scorer_1": vote}, [], False)
+    assert error.value.issue == "unverified_evidence"
+    assert len(callbacks.client.calls) == 3
 
 
 def test_replay_checks_process_model_and_original_citation_quality(tmp_path):

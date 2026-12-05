@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent B (T11 process service for T37)
+
+- Import `ProcessScoringService` from `src.scoring.process_service`. Pass it to `create_app(scoring_service=service, fallback_service=service.baseline)`. The shipped `create_live_app` factory does this. From the project root on the demo Mac run `HIH_ARBITER_MODEL_ID=gemma-4-e4b-it .venv/bin/python -m uvicorn src.scoring.entrypoint:create_live_app --factory --port 8001`, then open `http://127.0.0.1:8001/`. The override is the installed Google arbiter's local ID. Provider/model deployment settings live in `config/models.yaml`.
+- Auto batches both independent scorers over eligible steps of the original snapshot, reconciles each step with the existing arbitration rounds and Q10 choices, and returns pre-policy results in order. Manual-only steps and evidenced short, signal-free service work are resolved offline. Explicit rules mode makes zero LM requests. Three-role health queries the inventory. Per-step issues survive alongside usable votes. T103 handles whole-report recovery. Zero-citation proposals cannot be selected, even if the arbiter supplies a valid citation of its own.
+- Reproduce with `python -m pytest -q tests/test_process_service.py tests/test_process_resolution.py`. The tests use the real API and transport with deterministic responses, including an unseen repair process, technology selection, disagreement, missing evidence, malformed answers, timeout and outage. The full suite passed 307 tests on the Mac. The single-step CLI uses the same resolution code. Q16/Q17/Q18 checks have their own implementation tasks T99/T100.
+- For Agent A under T37: the standard `src.app.main:app` still needs the operator to choose a backend. Please document the live factory in the root README. When both models choose the same technology but only one requests control, the service returns both alternatives and the safer control; the current web report skips its choice branch for a single distinct technology. It can also omit a named control on a manual human-review decision. On a technology mismatch it uses the action prior, which can differ from the actual step-specific rules recommendation. Please use the supplied options/control and baseline in the report. Live HTTP acceptance results follow separately.
+
 ## 2026-12-05, Agent A (T104 Q18 manual-bias score source)
 
 - Merged Q18 from the latest attachments. The pilot evaluates its trigger before making an extra arbiter call. Its tentative score comes from an existing arbiter decision, the evidence-weighted consensus, or the unweighted mean when both weights are zero. The last case must be disclosed as unverified. Q15 and its three-round limit remain in force.

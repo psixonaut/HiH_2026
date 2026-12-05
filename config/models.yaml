@@ -51,6 +51,7 @@ arbiter:
   not_allowed: Qwen3.5-9B             # same provider as scorer_1 (Alibaba)
 
 lm_studio:
+  request_timeout_seconds: 240   # per inference request, including the arbiter's free pass
   context_length: 16384       # do not use the 262k default
   flash_attention: true
   kv_cache_quant: q8

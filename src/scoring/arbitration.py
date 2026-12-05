@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from .contract import ModelIssue, ModelRole
 from .lm_studio import ModelCallError, SmallRole
 from .model_vote import ParsedVote
 
@@ -29,6 +30,7 @@ class ReviewRound:
     candidate: ParsedVote
     reviews: dict[SmallRole, ParsedVote] = field(default_factory=dict)
     errors: dict[SmallRole, str] = field(default_factory=dict)
+    issues: dict[SmallRole, ModelIssue] = field(default_factory=dict)
 
 
 @dataclass
@@ -41,6 +43,7 @@ class ArbitrationResult:
     selected_proposal: ParsedVote | None = None
     selected_change: str | None = None
     arbiter_assessment: ParsedVote | None = None
+    model_issues: dict[ModelRole, ModelIssue] = field(default_factory=dict)
 
 
 Decide = Callable[[dict[str, ParsedVote], list[ReviewRound], bool], Decision]
@@ -49,11 +52,25 @@ _ROLES: tuple[SmallRole, ...] = ("scorer_1", "scorer_2")
 _CALL_ERRORS = (ModelCallError, ValueError, httpx.HTTPError, OSError, RuntimeError)
 
 
+def _issue(exc: Exception) -> ModelIssue:
+    if isinstance(exc, ModelCallError):
+        return exc.issue
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return "timeout"
+    if isinstance(exc, (OSError, httpx.RequestError)):
+        return "unavailable"
+    return "invalid_output"
+
+
+def _has_evidence(vote: ParsedVote) -> bool:
+    return bool(vote.verified_evidence) and vote.raw_score.evidence_quality > 0
+
+
 def _require_evidence(vote: ParsedVote, step_id: str) -> None:
     if vote.step_id != step_id:
         raise ValueError("Модель ответила для другого шага.")
-    if not vote.verified_evidence or vote.raw_score.evidence_quality <= 0:
-        raise ValueError("У ответа нет подтверждённых цитат.")
+    if not _has_evidence(vote):
+        raise ModelCallError("unverified_evidence", "У ответа нет подтверждённых цитат.")
 
 
 def _adopt(decision: Decision, selected: ParsedVote, change: str | None) -> ParsedVote:
@@ -90,7 +107,11 @@ def run_arbitration(
     if any(v.step_id != step_id for v in initial.values()):
         raise ValueError("Все исходные голоса должны относиться к одному шагу.")
 
-    options = deepcopy(initial)
+    options = {role: vote.model_copy(deep=True) for role, vote in initial.items() if _has_evidence(vote)}
+    issues: dict[ModelRole, ModelIssue] = {role: "unverified_evidence" for role in initial if role not in options}
+    if not options:
+        return ArbitrationResult(None, None, [], error="У исходных предложений нет подтверждённых цитат.",
+                                 needs_human_review=True, model_issues=issues)
     rounds: list[ReviewRound] = []
     failed_reviews = False
     while True:
@@ -122,11 +143,14 @@ def run_arbitration(
                 return ArbitrationResult(
                     final_vote, selected_id, rounds, needs_human_review=failed_reviews,
                     selected_proposal=selected, selected_change=selected_change, arbiter_assessment=decision.vote,
+                    model_issues=issues,
                 )
             if not can_revise or not change:
                 raise ValueError("Арбитр должен выбрать существующее проверенное предложение.")
         except _CALL_ERRORS as exc:
-            return ArbitrationResult(None, None, rounds, error=str(exc), needs_human_review=True)
+            issues["arbiter"] = _issue(exc)
+            return ArbitrationResult(None, None, rounds, error=str(exc), needs_human_review=True,
+                                     model_issues=issues)
 
         candidate_id = f"revision_{len(rounds) + 1}"
         candidate = decision.vote.model_copy(deep=True)
@@ -138,6 +162,8 @@ def run_arbitration(
                 record.reviews[role] = review
             except _CALL_ERRORS as exc:
                 record.errors[role] = str(exc)
+                record.issues[role] = _issue(exc)
+        issues.update(record.issues)
         rounds.append(record)
         failed_reviews = bool(record.errors)
         if not failed_reviews:

@@ -1,5 +1,6 @@
 """Collect independent model votes before arbitration or policy enforcement."""
 
+from collections.abc import Collection
 from pathlib import Path
 from threading import Lock
 
@@ -8,7 +9,7 @@ from yaml import safe_load
 
 from .contract import ContractModel, ModelIssue, ModelStatus, Process, RoleStatus, ScoringConfig
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig, SmallRole, load_small_models
-from .model_vote import ParsedVote, parse_vote, vote_messages, vote_schema
+from .model_vote import INITIAL_VOTE_INSTRUCTION, ParsedVote, parse_vote, vote_messages, vote_schema
 
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config"
@@ -30,17 +31,21 @@ class SmallModelRunners:
         self.models = load_small_models(models_path)
         self.client = client if client is not None else LMStudioClient()
         scoring = safe_load(scoring_path.read_text(encoding="utf-8"))
+        self.fields = TypeAdapter(list[str]).validate_python(scoring["evidence"]["allowed_fields"], strict=True)
         self.retries = TypeAdapter(int).validate_python(scoring["retries_on_invalid_output"], strict=True)
         if self.retries < 0:
             raise ValueError("retries_on_invalid_output must be nonnegative")
         self.schema = vote_schema()
         self._generation_lock = Lock()
 
-    def models_available(self) -> ModelStatus:
+    def models_available(self, *, arbiter: SmallModelConfig | None = None) -> ModelStatus:
         """Check exact IDs in the server inventory; this does not run inference."""
         listings: dict[str, set[str] | ModelCallError] = {}
-        statuses = {}
-        for role, model in self.models.items():
+        statuses = {"arbiter": RoleStatus(state="unchecked")}
+        models: dict[str, SmallModelConfig] = dict(self.models)
+        if arbiter is not None:
+            models["arbiter"] = arbiter
+        for role, model in models.items():
             if model.endpoint not in listings:
                 try:
                     listings[model.endpoint] = set(self.client.list_models(model))
@@ -56,18 +61,26 @@ class SmallModelRunners:
                 status = RoleStatus(state="unavailable", model_name=model.api_id,
                                     detail="Сервер доступен, но точный model_id отсутствует в /v1/models.")
             statuses[role] = status
-        return ModelStatus(**statuses, arbiter=RoleStatus(state="unchecked"))
+        return ModelStatus(**statuses)
 
     def collect(
         self, process: Process, cfg: ScoringConfig, *, step_id: str | None = None,
+        step_ids: Collection[str] | None = None,
     ) -> dict[str, dict[SmallRole, Attempt]]:
         """Run scorer 1 over the selected steps, then scorer 2 over the same As-Is."""
+        if step_id is not None:
+            if step_ids is not None:
+                raise ValueError("Укажите либо step_id, либо step_ids.")
+            step_ids = (step_id,)
+        if isinstance(step_ids, str):
+            raise TypeError("Для одного шага передайте step_id или список из одного идентификатора.")
+        selected = None if step_ids is None else set(step_ids)
         steps = [(index, step["step_id"]) for index, step in enumerate(process["steps"])
-                 if step_id is None or step["step_id"] == step_id]
-        if step_id is not None and not steps:
-            raise ValueError(f"В процессе нет шага с идентификатором {step_id!r}.")
+                 if selected is None or step["step_id"] in selected]
         results: dict[str, dict[SmallRole, Attempt]] = {key: {} for _, key in steps}
-        if cfg.mode == "rules_only":
+        if selected is not None and (missing := selected.difference(results)):
+            raise ValueError(f"В процессе нет шагов с идентификаторами {sorted(missing)!r}.")
+        if cfg.mode == "rules_only" or not steps:
             return results
 
         # A shared runner serves only one generation batch at a time on the Mac.
@@ -88,7 +101,8 @@ class SmallModelRunners:
     def _score_step(
         self, model: SmallModelConfig, process: Process, index: int, signals: list[str],
     ) -> tuple[Attempt, bool]:
-        messages = vote_messages(process, index, signals)
+        messages = vote_messages(process, index, signals, fields=self.fields)
+        messages[0]["content"] += "\n" + INITIAL_VOTE_INSTRUCTION
         instruction = messages[0]["content"]
         for attempt in range(1, self.retries + 2):
             try:

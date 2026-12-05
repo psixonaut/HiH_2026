@@ -117,6 +117,31 @@ def test_single_step_keeps_original_index_and_rules_only_skips_network(process):
         assert attempt.vote.verified_evidence[0].field == "steps[1].automation_policy"
 
 
+def test_subset_scores_only_requested_ids_in_process_order_with_original_citations(process, role_ids):
+    runners, calls = wire(lambda _, data: completion(json.dumps(answer(data))))
+    first, _, last = [step["step_id"] for step in process["steps"]]
+    votes = runners.collect(process, cfg(process), step_ids=[last, first])
+    assert list(votes) == [first, last]
+    assert [(body["model"], data["step_path"]) for body, data in calls] == [
+        (role_ids[role], path) for role in role_ids for path in ("steps[0]", "steps[2]")
+    ]
+    for _, data in calls:
+        assert {"field": data["step_path"] + ".automation_policy",
+                "quote": data["step"]["automation_policy"]} in data["source_fields"]
+        assert all(row["field"] == "description" or row["field"].startswith(data["step_path"] + ".")
+                   for row in data["source_fields"])
+
+
+def test_empty_and_invalid_subsets_make_no_requests(process):
+    runners, calls = wire(lambda *_: pytest.fail("No generation expected"))
+    assert runners.collect(process, cfg(process), step_ids=[]) == {}
+    with pytest.raises(ValueError, match="missing"):
+        runners.collect(process, cfg(process), step_ids=[process["steps"][0]["step_id"], "missing"])
+    with pytest.raises(ValueError, match="step_ids"):
+        runners.collect(process, cfg(process), step_id="missing", step_ids=[])
+    assert not calls
+
+
 @pytest.mark.parametrize("eventual_success", [True, False], ids=["retry-succeeds", "retry-exhausted"])
 def test_malformed_content_retries_only_the_failing_model(process, role_ids, tmp_path, eventual_success):
     params = safe_load(_SCORING_CONFIG.read_text())
@@ -228,3 +253,21 @@ def test_status_checks_exact_ids_listed_by_the_server(role_ids, tmp_path):
     assert status.scorer_1.state == "unavailable"
     assert status.scorer_2.state == "available"
     assert status.arbiter.state == "unchecked"
+
+
+@pytest.mark.parametrize("separate_endpoint", [False, True])
+def test_three_role_status_reads_each_endpoint_once_without_generation(role_ids, separate_endpoint):
+    urls = []
+    def handler(request):
+        assert request.method == "GET"
+        urls.append(str(request.url))
+        return httpx.Response(200, json={"data": [{"id": role_ids["scorer_1"]}, {"id": "test-arbiter"}]})
+
+    runners = SmallModelRunners(client=LMStudioClient(transport=httpx.MockTransport(handler)))
+    small_model = runners.models["scorer_1"]
+    endpoint = "http://arbiter.test/v1" if separate_endpoint else small_model.endpoint
+    arbiter = small_model.model_copy(update={"endpoint": endpoint, "model_id": "test-arbiter"})
+    status = runners.models_available(arbiter=arbiter)
+    assert status.arbiter.state == "available" and status.arbiter.model_name == "test-arbiter"
+    assert status.scorer_1.state == "available" and status.scorer_2.state == "unavailable"
+    assert urls == [f"{url}/models" for url in dict.fromkeys([small_model.endpoint, endpoint])]

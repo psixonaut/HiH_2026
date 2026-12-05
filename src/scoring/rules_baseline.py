@@ -155,8 +155,8 @@ def _step_evidence(
 class RulesBaselineService:
     """Standalone rules backend; the same step results can be reused by model runners."""
 
-    def __init__(self) -> None:
-        self._table = load_baseline_table()
+    def __init__(self, *, table: BaselineTable | None = None) -> None:
+        self._table = load_baseline_table() if table is None else table.model_copy(deep=True)
 
     def get_baseline_table(self) -> BaselineTable:
         return self._table.model_copy(deep=True)
