@@ -1,0 +1,90 @@
+{
+  "process_id": "catalog_revision",
+  "name": "Публикация версии учебного справочника",
+  "monthly_volume": 60,
+  "hourly_cost_rub": 900,
+  "steps": [
+    {
+      "step_id": "read",
+      "name": "Открыть черновик",
+      "role": "Сервис",
+      "action_type": "data_lookup",
+      "processing_min": 0.25,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "next_steps": [
+        "scan"
+      ]
+    },
+    {
+      "step_id": "scan",
+      "name": "Проверить структуру",
+      "role": "Сервис",
+      "action_type": "rule_check",
+      "processing_min": 0.25,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "next_steps": [
+        "map"
+      ]
+    },
+    {
+      "step_id": "map",
+      "name": "Сопоставить разделы",
+      "role": "Сервис",
+      "action_type": "data_lookup",
+      "processing_min": 0.5,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "next_steps": [
+        "stage"
+      ]
+    },
+    {
+      "step_id": "stage",
+      "name": "Сохранить версию",
+      "role": "Сервис",
+      "action_type": "data_entry",
+      "processing_min": 0.5,
+      "waiting_min": 9,
+      "automation_policy": "allow",
+      "next_steps": [
+        "diff"
+      ]
+    },
+    {
+      "step_id": "diff",
+      "name": "Сверить список изменений",
+      "role": "Сервис",
+      "action_type": "rule_check",
+      "processing_min": 1,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "next_steps": [
+        "notify"
+      ]
+    },
+    {
+      "step_id": "notify",
+      "name": "Отправить предварительный перечень",
+      "role": "Сервис",
+      "action_type": "notification",
+      "processing_min": 1.5,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "next_steps": [
+        "review"
+      ]
+    },
+    {
+      "step_id": "review",
+      "name": "Проверить комментарии и утвердить публикацию",
+      "role": "Редактор",
+      "action_type": "document_analysis",
+      "processing_min": 12,
+      "waiting_min": 35,
+      "automation_policy": "human_review",
+      "next_steps": []
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T43)
+
+- Added three synthetic JSON fixtures with 1, 3 and 7 steps. The offline API tests cover a quiet optimized workflow, all-manual policy, a service-heavy workflow with human review, exact KPIs and snapshot reset. All 101 tests passed.
+
 ## 2026-12-05, Agent A (T77 task audit and main handoff)
 
 - Landed policy and scoring report enforcement (#22), the development scoring workbench (#23), and example import and process stickers (#24) through GitHub PRs on the human's instruction. Marked the implemented tasks and the accepted T00/T09 handoff in TASKS.md.
