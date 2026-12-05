@@ -120,7 +120,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T92] [P1] Apply the Glyphy design reference to the Russian workbench | A (Codex) | done
 - [T70] [P2] Executive summary: a short grounded narrative of findings and recommendations, with a deterministic template version when no model runs; labeled as a proposal | B | todo
 - [T71] [P2] Guided demo mode: an optional checklist overlay that follows the jury script (upload, As-Is, KPIs, problems, To-Be, edit a coefficient, recalculation) | A | todo
-- [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A | todo
+- [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A (Codex) | doing
 - [T73] [P2-fast] English UI toggle using a second translations file next to `ru.json` | A | todo
 - [T74] [P2-fast] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A (Codex) | done
 - [T75] [P2-fast] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
