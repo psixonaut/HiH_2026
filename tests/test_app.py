@@ -31,6 +31,20 @@ def test_workbench_examples_are_canonical_processes_and_use_normal_import():
         assert upload.json()["as_is"] == example
 
 
+def test_about_shows_active_thresholds_and_discloses_development_mode(monkeypatch):
+    from src.report import diagnostics
+
+    monkeypatch.setattr(diagnostics, "_THRESHOLDS", {
+        "processing_min": 42.5, "waiting_min": 6, "error_rate": 0.125,
+    })
+    response = client.get("/about")
+    assert response.status_code == 200
+    for criterion in ("Активное время ≥ 42,5 мин", "Ожидание ≥ 6 мин", "Доля ошибок ≥ 12,5 %"):
+        assert criterion in response.text
+    assert "rules_fallback" in response.text
+    assert 'href="/about"' in client.get("/").text
+
+
 def test_p01_upload_stores_an_isolated_validated_snapshot():
     process = load_example_processes()["P001"]
     response = client.post("/api/processes", json=process)

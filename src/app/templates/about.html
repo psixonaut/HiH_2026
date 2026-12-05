@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $appName</title>
+  <link rel="stylesheet" href="/static/workbench.css">
+</head>
+<body>
+  <header class="topbar"><div class="shell brand">
+    <span>$appName</span>
+    <a class="header-link" href="/">$workbench</a>
+  </div></header>
+  <main class="shell methodology">
+    <h1>$title</h1>
+    <article class="panel methodology-sheet">
+      <section>
+        <h2>$signalsTitle</h2>
+        <p>$signalsText</p>
+        <ul class="methodology-thresholds">
+          <li class="sticker diagnostic-flag">$processing_min</li>
+          <li class="sticker diagnostic-flag">$waiting_min</li>
+          <li class="sticker diagnostic-flag">$error_rate</li>
+        </ul>
+        <p>$signalsNote</p>
+      </section>
+      <section>
+        <h2>$scoreTitle</h2>
+        <p>$scoreText</p>
+        <p>$policyText</p>
+      </section>
+      <section>
+        <h2>$kpiTitle</h2>
+        <p>$kpiText</p>
+        <p>$assumptionText</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

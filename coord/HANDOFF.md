@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T25)
+
+- Added the Russian About page with the active thresholds from diagnostics.json, the signal rule, development scoring and KPI methodology. All 99 tests passed. Edge verified the new tab preserves the loaded workbench and the page has no horizontal overflow from 320 to 1,366 pixels.
+
 ## 2026-12-05, Agent A (T43)
 
 - Added three synthetic JSON fixtures with 1, 3 and 7 steps. The offline API tests cover a quiet optimized workflow, all-manual policy, a service-heavy workflow with human review, exact KPIs and snapshot reset. All 101 tests passed.
