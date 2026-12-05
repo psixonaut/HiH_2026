@@ -173,6 +173,8 @@ A score without evidence is just an opinion. Every score must point at **evidenc
     {"field": "steps[1].description", "quote": "<exact substring of the input text>", "supports": "human-needed"}
   ],
   "recommended_technology": "ocr_llm_human_review",
+  "software_task": "<short phrase, Russian, or null>",
+  "human_task": "<short phrase, Russian, or null>",
   "limitation": "<one sentence, Russian>",
   "effect_hypothesis": "<one sentence, Russian, framed as a hypothesis>",
   "suggested_ai_tool": {"id": "glm", "reason": "<one sentence, Russian>"},
@@ -182,6 +184,7 @@ A score without evidence is just an opinion. Every score must point at **evidenc
 ```
 
 - `score`, `confidence` in [0,1].
+- `software_task` and `human_task` describe who does each part of the proposed work. Each is a short Russian phrase or `null`. At least one must describe a task. These fields drive the coherence check in section 5.2a.
 - `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Always include `human_control`. Use a concrete string for required review and `null` otherwise (Q12). Code derives `human_control_required` from the final policy and technology. An automated `human_review` recommendation with null control fails validation. Omit a null control on To-Be export to comply with its schema. See section 5.9 for `suggested_ai_tool`. A `classic_ml` proposal also carries a Russian `why_not_simpler` grounded in verified input evidence.
 - Numeric evidence: the quote is the value as text (`18`, `0.08`); the verifier compares numbers after normalization (`18` equals `18.0`).
 - Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
@@ -194,6 +197,12 @@ For each citation: does the field exist, does the quote match the real value or 
 - `evidence_quality = verified citations / total citations` (0 if none given).
 - Unverified citations are dropped and logged. They never count.
 - A scorer with **zero verified evidence** gets weight 0 for that step.
+
+### 5.2a Score and task coherence (decided, Q17)
+
+The scorer's numeric result must agree with the work described in its structured output. A score below `coherence_check.low_score` (0.25) conflicts with an absent `software_task`. A score at or above `coherence_check.high_score` (0.75) conflicts with an absent `human_task`. An output with both tasks absent is invalid and follows the ordinary invalid-output retry path.
+
+On a conflict, the same scorer gets one independent correction call. Ask it to reconcile its score with the software and human tasks. If the conflict persists, set that vote's weight to zero, record `coherence_conflict: true`, and send the step through the arbitration rules. Q10 still governs technology disagreements. Apply the check to model votes. Steps resolved in code for `manual_only` or already-automated work skip the model call and this check. Read the thresholds and retry limit from `config/scoring.yaml`.
 
 ### 5.3 Rule baseline (third, non-LLM signal)
 
@@ -219,9 +228,25 @@ Two scorers can give close scores but different technologies, or disagree on whe
 - Policy still wins over every choice: `manual_only` stays `manual`, and `human_review` always keeps a named `human_control`.
 - The user's choice is logged in the report as a human decision, separate from model output (no hidden substitution of results).
 
+### 5.4b Manual-bias check on `human_review` steps (decided, Q16 pilot)
+
+Run one additional arbiter check when the pilot is enabled and all of the following hold:
+
+1. The input policy is `human_review`.
+2. Both scorers proposed `manual`.
+3. The tentative arbiter score is at least 0.75.
+4. An assisted alternative has verified evidence.
+5. The absolute gap between the tentative arbiter score and the rules score is at least 0.40.
+
+Ask the arbiter which input fact justifies doing the preparation manually. Require a verified citation. A supported manual decision can stand. An unsupported decision or a proposed change to the work split follows Q15's review path, with Q10 technology choices presented to the user. Log whether the check triggered and its outcome per step. T35 reports frequency and outcomes. Keep the extra check to one call per step. The feature is switchable in `config/scoring.yaml` and failure must allow scoring and the demo to continue.
+
+If the arbiter is unavailable, skip the check. When a supported score gap of at least 0.40 and a reason for selecting manual work are available, disclose that the rules baseline suggests more automation potential and give the reason. Q18 tracks the routing of an ordinary consensus and the score source for this note when the arbiter is unavailable.
+
 ### 5.5 Final report per step
 
 Final score, `resolved_by`, all raw scores, verified evidence (shown in the UI as highlighted input fields), rule baseline, rationale, policy, nullable `human_control`, and the flags above. Include the relevant input signals, the recommended technology or decision to keep the step, the justification and risks, and the assumptions behind any proposed effect. Include the deterministic verdict, `already_automated`, `human_control_required`, and the tool suggestion with its source when applicable.
+
+Include `coherence_conflict` and the `manual_bias_check` result when the scoring service provides them. Carry the scored work split and its verified justification through the report.
 
 ### 5.6 Rules baseline governance
 

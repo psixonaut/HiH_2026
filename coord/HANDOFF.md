@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T98 Q16 and Q17 rules)
+
+- Merged the five supplied rule updates. Q16 is an optional one-call manual-bias pilot for qualifying human-review steps. Q17 gives a scorer one independent correction for a score/task conflict, then gives the vote zero weight and records the conflict if it persists. The existing Q15 three-round cap and Q10 user choice still apply. Q6 now records all eight verdicts.
+- T99 and T100 cover scorer implementation, T101 covers the workbench, and T102 covers evaluation. The new YAML settings and sanity expectations document the approved behavior. Runtime scoring and the shared contract remain as shipped. The UI can consume the flags and supporting reason once the shared response is agreed.
+- Q18 asks whether manual consensus should be routed for a tentative arbiter score and which score supports the baseline-gap note if the arbiter is unavailable. The merge preserves the current arbitration rules, baseline values, model plan and task statuses. All 284 tests passed. Compared both YAML files with the attachments and confirmed their new keys match exactly.
+
 ## 2026-12-05, Agent A (T97 final P1 and P2 verification)
 
 - The live editor waits until the debounce fires before reading or validating the draft. Apply opens the step containing the first invalid field. Reconciled T29 as complete after verifying that the existing evidence suite covers invented quotes, missing fields and translated quotes.

@@ -59,6 +59,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
+- [T98] [P0] Merge the approved Q16 and Q17 rules and reconcile their task IDs | A (Codex) | done
 - [T96] [P0] Validate final report citations against the As-Is snapshot at the app boundary | A (Codex) | done
 - [T50] [P0] AI-tool suggestion, part A: validate proposals against the catalog, suppress ineligible suggestions, disclose the configured fallback and display the disclaimer. Live scorer proposals depend on T83 | A (Codex) | done
 
@@ -78,6 +79,13 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T87] [P0] Technology mismatch handling: aggregation returns `technology_options` (each with scorer, reason, evidence) and `needs_user_decision`; no arbiter call for a technology mismatch alone; provisional default = arbiter if it ran, else rules baseline; control mismatch keeps the control | B | todo
 - [T88] [P0] Show verified technology alternatives, disclose the provisional default and record the user's choice in the session report. Live scorer integration remains T87/T37 | A (Codex) | done
 - [T90] [P0] Scorer prompts: return `why_not_simpler` only when proposing `classic_ml`, and explain that it is a last resort | B | todo
+
+## Decisions Q16 and Q17
+
+- [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B | todo
+- [T100] [P1] Implement the optional manual-bias pilot with one extra arbiter check, verified evidence, recorded outcomes and Q15 handling. Resolve Q18 routing before adding calls for ordinary consensus (Q16) | B | todo
+- [T101] [P1] Show the coherence flag, manual-bias result and evidenced baseline-gap note in the workbench using the approved scoring response (depends on T99/T100 and the shared contract) | A | todo
+- [T102] [P1] Extend T35 to report how often the coherence and manual-bias checks trigger and their outcomes | B | todo
 
 ## Deliverables and demo readiness (from the official brief)
 - [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | done
@@ -146,3 +154,4 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 
 - The supplied UX backlog also used T51. The existing T51 remains the completed sample-import and process-sticker work. Its new input controls are tracked in T76. The new verdict tasks and scorer changes from the attached list use T81–T83 to preserve the original T76–T78.
 - The Q13 attachment extends the existing verdict and badge tasks under T93. T76–T78 and T81–T84 retain their repo meanings and current statuses.
+- The Q16/Q17 attachment reused T85–T88. Its new work maps to T99–T102 in the same order. The existing T85–T88 keep their meanings and statuses.
