@@ -1,0 +1,39 @@
+# Which AI tool to suggest when a step is worth AI-fying (technology is LLM-based).
+# Tool descriptions come from the human (the three tools available at the bank); NOT verified by the agents.
+# Mapping is deterministic code reading this table (Agent A). Everything here is a SUGGESTION, shown as a
+# hypothesis in the UI. It is not an integration and no real data is ever sent anywhere.
+# Names are display strings only; rename freely (see coord/QUESTIONS.md #9 about naming bank tools in a public demo).
+enabled: true
+
+tools:
+  qwen3:
+    display_name: "Qwen 3"
+    profile: "deep research"          # per the human: model for deep research
+    best_for: "multi-source analysis, long reasoning, preparing a well-argued input for a human decision"
+  deepseek:
+    display_name: "DeepSeek"
+    profile: "everyday tasks"         # per the human: model for ordinary tasks
+    best_for: "routine text work, short drafts, simple extraction and reformulation"
+  glm:
+    display_name: "GLM"
+    profile: "multifunctional"        # per the human: multifunctional model
+    best_for: "mixed workflows: document extraction plus checks plus drafting in one chain"
+
+# Only consulted when the final technology is one of these. Never for manual, none, rules_api, rpa,
+# classic_ml, template_automation. Never for manual_only steps (technology is forced to manual in code).
+applies_to_technologies: [ocr_llm_human_review, llm_assistant]
+
+rules:                              # first match wins; proposed, human to confirm
+  - when: {technology: ocr_llm_human_review}
+    tool: glm
+    reason: "Document extraction followed by checks is a multi-step workflow; a multifunctional tool fits."
+  - when: {technology: llm_assistant, action_type: [reporting, notification, data_entry, other]}
+    tool: deepseek
+    reason: "Routine text work where an everyday-task model is enough."
+  - when: {technology: llm_assistant, action_type: [expert_judgment, document_analysis, data_lookup]}
+    tool: qwen3
+    reason: "Needs deeper analysis or research to prepare an input; a human still decides."
+default_tool: glm                   # LLM-based technology but no rule matched
+
+# Text the UI must always show next to the suggestion.
+disclaimer_ru: "Рекомендация носит предположительный характер; интеграция не выполняется; перед использованием проверьте требования к данным и согласованию."

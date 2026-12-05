@@ -11,7 +11,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T38 tracks the proposed diagnostic rules in `config/scoring.yaml`.
 
-T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
+Agent B has delivered T00 (the scoring contract) and T09 (the mock scorer) for review and has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 
@@ -232,13 +232,13 @@ The brief requires findings grounded in input data and visible reasons. Keep det
 
 ### 5.9 Which AI tool to suggest (deterministic, Agent A)
 
-For a step whose final technology is LLM-based (`ocr_llm_human_review` or `llm_assistant`), the proposed deterministic lookup uses one of three human-supplied profiles: deep research, everyday tasks and multifunctional work. The profiles are unverified. Approval to publish tool names remains open in `coord/QUESTIONS.md` #9.
+For a step whose final technology is LLM-based (`ocr_llm_human_review` or `llm_assistant`), the app suggests a fitting tool from three profiles supplied by the human: **Qwen 3** for deep research, **DeepSeek** for everyday tasks, and **GLM** for multifunctional work. The profiles are unverified. Approval to name them publicly is open in `coord/QUESTIONS.md` #9.
 
 - Use the first matching rule in `config/ai_tools.yaml` after technology and policy are final. Use the step's `action_type` and final technology as evidence for the choice.
 - Skip suggestions for `manual`, `none`, `rules_api`, `rpa`, `classic_ml`, and `template_automation`, and for every `manual_only` step. A suggestion on a `human_review` step requires `human_control`.
 - Label the suggestion as a hypothesis and display the reason and disclaimer from the configuration. The lookup is local. It requires no bank connection or data transfer. Keep descriptions within the supplied profiles.
 - Show the suggestion in the UI and project report or export. The published `to_be.schema.json` disallows additional properties, so keep the suggestion out of To-Be scenario files.
-- Cover document extraction and routine drafting in the fixture tests. A step without a tool suggestion is valid.
+- The proposed fixture choices give GLM for P001 s2 and DeepSeek for P002 s3. Qwen 3 has no matching example under those choices. A step without a tool suggestion is valid.
 
 Thresholds and weights are **hypotheses**, not calibrated values. Keep them in config, document them, and show them in the app.
 
