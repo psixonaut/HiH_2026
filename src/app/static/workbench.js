@@ -700,6 +700,8 @@ function renderScores(steps, report, openStep = null) {
     if (score.constraint_applied) details.append(element("p", labels.scoreConstraint));
     if (score.fallback_reason) details.append(element("p", score.fallback_reason));
     details.append(renderScoreData(steps[index], score));
+    const risks = renderRiskChecks(steps[index]);
+    if (risks) details.append(risks);
     const showVotes = element("button", labels.modelPanelShowStep);
     showVotes.type = "button";
     showVotes.className = "secondary-button";
@@ -719,6 +721,27 @@ function renderScores(steps, report, openStep = null) {
   }
   filterScores();
   byId("score-results").hidden = false;
+}
+
+function renderRiskChecks(step) {
+  const signals = Object.hasOwn(activeProcess.diagnostics.signals_by_step, step.step_id)
+    ? activeProcess.diagnostics.signals_by_step[step.step_id] : [];
+  const checks = signals.filter(signal => Object.hasOwn(labels.riskChecks, signal))
+    .map(signal => [labels.signalLabels[signal], labels.riskChecks[signal]]);
+  if (step.automation_policy === "human_review") {
+    checks.push([labels.policies.human_review, labels.riskChecks.human_review]);
+  }
+  if (!checks.length) return null;
+  const section = document.createElement("details");
+  section.className = "risk-checks";
+  const list = document.createElement("ul");
+  for (const [heading, text] of checks) {
+    const item = document.createElement("li");
+    item.append(element("strong", heading), " · ", text);
+    list.append(item);
+  }
+  section.append(element("summary", labels.riskTitle), list);
+  return section;
 }
 
 function renderTechnologyOptions(score, revision) {
