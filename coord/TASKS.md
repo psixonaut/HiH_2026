@@ -62,7 +62,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A | todo
 - [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A | todo
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A | todo
-- [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A | todo
+- [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | doing
 - [T45] [P0] Demo script rehearsal exactly as the jury runs it (unknown JSON, As-Is, KPIs, problems, To-Be, edit coefficient, recalculation, validation example) | A+B | todo
 - [T46] [P0] Presentation | Human | todo
 - [T47] [P0] Screencast, video 1 to 2 minutes | Human | todo
