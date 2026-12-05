@@ -117,6 +117,10 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .step-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .55rem; margin-top: .65rem; }
 .time-block { display: flex; flex-wrap: wrap; column-gap: .7rem; row-gap: .2rem; background: #f3f1e9; padding: .5rem .65rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .time-block + .time-block { background: var(--tint); }
+.time-block { align-items: center; }
+.source-fact { background: var(--sticker-blue); }
+.source-proposal { background: var(--sticker-yellow); }
+.source-assumption { background: var(--tint); }
 .score-panel { margin-bottom: 1.25rem; }
 .score-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; }
 .score-content { padding: 1rem 1.5rem; overflow-wrap: anywhere; }
@@ -142,6 +146,7 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .step-scores dt { font-weight: 700; }
 .step-scores dd { margin: 0; line-height: 1.4; }
 .score-proposal { background: var(--tint); padding: .75rem; }
+.score-proposal dl { margin-bottom: 0; }
 .review-notice { color: #7d221a; font-weight: 700; margin-top: .65rem; }
 .step-scores details details, .step-scores button { margin-top: .65rem; }
 .kpi-panel { margin-bottom: 1.25rem; }

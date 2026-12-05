@@ -1,6 +1,9 @@
 {
   "appName": "Архитектор процессов",
   "workbench": "Анализ процесса",
+  "factBadge": "Факт",
+  "proposalBadge": "Предложение",
+  "assumptionBadge": "Допущение",
   "aboutLink": "Методика (в новой вкладке)",
   "about": {
     "title": "Методика анализа",

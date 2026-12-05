@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T55 submission provenance)
+
+- Added distinct labels for As-Is facts, scoring proposals and To-Be assumptions. Checked the tags in Edge alongside live Q7 diagnostics, verdicts, the development tool fallback and scenario export.
+- Final verification for this batch is 129 tests. Agent B's production scorer and T83 proposals remain pending. T37/T45 will verify the real fallback and complete the production rehearsal. Q13 still controls the unresolved no-change verdict.
+
 ## 2026-12-05, Agent A (T50 tool suggestion handling)
 
 - Added the app-side catalog check and fallback for eligible LLM verdicts, explicit suggestion source, localized reason, and the team-assumption disclaimer. Classic ML and non-AI results carry no catalog suggestion. The report consumes `suggested_ai_tool` once T83 adds it to the scorer contract.
