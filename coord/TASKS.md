@@ -147,6 +147,8 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
 - T45 was rehearsed successfully in Edge with the development backend. T95 covered the production offline factory in a browser with fresh input and P001–P003. T37/T45 still need the live-model rehearsal. T74 adds a reusable offline screenshot runner. T75 has local responsive checks and still needs a print pass.
 
+- T11 now has a measured six-step P001 live CLI run on the M3 Air (see HANDOFF). The importable process service and the T37 live web check remain open.
+
 ## References in earlier handoff notes
 
 - Former T38 reconciled task status and handed off the core in `ff7830b`. Former T40 installed the revised project instructions in `ab289ab`. Former T41 aligned project rules with the Alfa-Bank brief in `4dc5171`. All three are complete.
