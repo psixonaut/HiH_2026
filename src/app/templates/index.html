@@ -45,9 +45,11 @@
               </div>
             </div>
             <p id="process-name" tabindex="-1"></p>
+            <p id="process-description" data-input-field="description" tabindex="-1" hidden></p>
           </header>
           <div id="diagnostics" hidden>
             <p id="diagnostics-status" role="status"></p>
+            <p id="evidence-legend" data-label="evidenceLegend" hidden></p>
             <details>
               <summary data-label="diagnosticsTitle"></summary>
               <p data-label="diagnosticsMethod"></p>
@@ -72,13 +74,28 @@
         <button type="button" id="run-scoring" data-label="runScoring"></button>
       </header>
       <div class="score-content">
-        <p class="mock-notice" data-label="developmentMock"></p>
+        <p class="mock-notice" id="mock-notice" data-label="developmentMock" hidden></p>
         <p id="score-status" role="status"></p>
+        <details id="score-health">
+          <summary data-label="modelHealth"></summary>
+          <p id="score-health-empty" data-label="scoringDataMissing"></p>
+          <ul id="score-health-roles" hidden></ul>
+        </details>
+        <details id="score-baseline">
+          <summary data-label="baselineTitle"></summary>
+          <p id="score-baseline-empty" data-label="scoringDataMissing"></p>
+          <div id="score-baseline-content" hidden>
+            <p id="score-baseline-date"></p>
+            <p id="score-baseline-service"></p>
+            <div class="kpi-scroll"><table id="score-baseline-table"></table></div>
+          </div>
+        </details>
         <div id="score-results" hidden>
-          <details id="score-health">
-            <summary data-label="simulatedHealth"></summary>
-            <ul id="score-health-roles"></ul>
-          </details>
+          <div class="score-filters">
+            <label><span data-label="scoreFilterPolicy"></span><select id="score-filter-policy"></select></label>
+            <label><span data-label="scoreFilterProblem"></span><select id="score-filter-problem"></select></label>
+          </div>
+          <p id="score-filter-empty" role="status" data-label="scoreFilterEmpty" hidden></p>
           <ol id="step-scores" class="step-scores"></ol>
         </div>
       </div>

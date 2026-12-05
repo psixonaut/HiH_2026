@@ -15,6 +15,7 @@ const examplesToggle = byId("toggle-examples");
 let activeProcess;
 let currentScenario;
 let openingProcess = false;
+let metadataRequest = 0;
 const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
 const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 2});
 const plural = new Intl.PluralRules("ru-RU");
@@ -42,6 +43,9 @@ function renderProcess(process, toBe) {
   byId("process-length").textContent = stepsCount(process.steps.length);
   byId("process-origin").hidden = !activeProcess.fromExample;
   byId("graph-panel").hidden = false;
+  const description = byId("process-description");
+  description.textContent = process.description ?? "";
+  description.hidden = !process.description;
   graph.replaceChildren(...process.steps.map((step, index) => {
     const node = document.createElement("li");
     node.className = "process-step";
@@ -54,18 +58,26 @@ function renderProcess(process, toBe) {
     position.className = "sticker step-position";
     position.setAttribute("aria-hidden", "true");
     const heading = element("h3", step.name);
-    const role = element("p", step.role);
+    const source = `steps[${index}]`;
+    const role = inputField("span", step.role, `${source}.role`);
+    const action = inputField("span", labels.actionTypes[step.action_type], `${source}.action_type`);
     const errorRate = step.error_rate == null ? labels.unavailable : percent.format(step.error_rate);
-    const facts = element("p", `${labels.errorRate} ${errorRate}`);
+    const facts = document.createElement("p");
     facts.className = "step-facts";
-    const policy = element("span", labels.policies[step.automation_policy]);
+    facts.append(role, action);
+    const policy = inputField("span", labels.policies[step.automation_policy], `${source}.automation_policy`);
     if (step.automation_policy !== "allow") policy.className = `sticker policy-${step.automation_policy}`;
-    facts.prepend(policy);
+    const error = inputField("span", `${labels.errorRate} ${errorRate}`, step.error_rate == null ? null : `${source}.error_rate`);
+    const policyFacts = document.createElement("p");
+    policyFacts.className = "step-facts";
+    policyFacts.append(policy, error);
     const times = document.createElement("div");
     times.className = "step-times";
-    times.append(stepTimes(labels.asIs, step));
+    times.append(stepTimes(labels.asIs, step, source));
     if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
-    node.append(position, heading, role, facts, times);
+    node.append(position, heading, facts);
+    if (step.description) node.append(inputField("p", step.description, `${source}.description`));
+    node.append(policyFacts, times);
     const flags = activeProcess.diagnostics.signals_by_step;
     const fields = Object.hasOwn(flags, step.step_id) ? flags[step.step_id] : [];
     const diagnostics = document.createElement("div");
@@ -81,6 +93,31 @@ function renderProcess(process, toBe) {
     return node;
   }));
   graph.hidden = false;
+  applyEvidenceHighlights();
+}
+
+function inputField(tag, text, field) {
+  const node = element(tag, text);
+  if (field) {
+    node.dataset.inputField = field;
+    node.id = evidenceTarget(field);
+    node.tabIndex = -1;
+  }
+  return node;
+}
+
+function evidenceTarget(field) {
+  return field === "description" ? "process-description" : `input-${field}`;
+}
+
+function applyEvidenceHighlights() {
+  let highlighted = false;
+  for (const field of document.querySelectorAll("[data-input-field]")) {
+    const cited = !field.hidden && activeProcess.evidenceFields.has(field.dataset.inputField);
+    field.classList.toggle("evidence-highlight", cited);
+    highlighted ||= cited;
+  }
+  byId("evidence-legend").hidden = !highlighted;
 }
 
 function diagnosticValue(field, value) {
@@ -98,13 +135,13 @@ function renderDiagnostics(diagnostics) {
   byId("diagnostics").hidden = false;
 }
 
-function stepTimes(title, step) {
+function stepTimes(title, step, source) {
   const block = document.createElement("div");
   block.className = "time-block";
   block.append(
     element("strong", title),
-    element("span", `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`),
-    element("span", `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`),
+    inputField("span", `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`, source && `${source}.processing_min`),
+    inputField("span", `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`, source && `${source}.waiting_min`),
   );
   return block;
 }
@@ -211,7 +248,7 @@ async function openProcess(readBody, fromExample = false) {
       status.textContent = labels.uploadFailed;
       return;
     }
-    activeProcess = {...data, fromExample};
+    activeProcess = {...data, fromExample, evidenceFields: new Set()};
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
@@ -220,6 +257,8 @@ async function openProcess(readBody, fromExample = false) {
     byId("step-scores").replaceChildren();
     scoreButton.disabled = false;
     byId("score-panel").hidden = false;
+    renderScoringMetadata({});
+    loadScoringMetadata(activeProcess, true);
     currentScenario = emptyScenario();
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";
@@ -250,6 +289,8 @@ scoreButton.addEventListener("click", async () => {
   const status = byId("score-status");
   scoreButton.disabled = true;
   byId("score-results").hidden = true;
+  process.evidenceFields.clear();
+  applyEvidenceHighlights();
   status.textContent = labels.scoringRunning;
   try {
     const response = await fetch("/api/score", {
@@ -263,21 +304,87 @@ scoreButton.addEventListener("click", async () => {
       status.textContent = labels.scoringFailed;
       return;
     }
+    if (data.backend === "unconfigured") {
+      status.textContent = labels.scoringUnconfigured;
+      return;
+    }
+    byId("mock-notice").hidden = data.backend !== "development_mock";
+    process.evidenceFields = new Set(data.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
+    applyEvidenceHighlights();
     renderScores(process.as_is.steps, data);
     status.textContent = labels.scoringReady;
   } catch {
     if (activeProcess === process) status.textContent = labels.scoringFailed;
   } finally {
-    if (activeProcess === process) scoreButton.disabled = false;
+    if (activeProcess === process) {
+      scoreButton.disabled = false;
+      loadScoringMetadata(process, false);
+    }
   }
 });
 
+async function loadScoringMetadata(process, showEmptyStatus) {
+  const request = ++metadataRequest;
+  try {
+    const response = await fetch("/api/score/status");
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (activeProcess !== process || request !== metadataRequest) return;
+    renderScoringMetadata(data);
+    if (showEmptyStatus && data.backend === "unconfigured" && !scoreButton.disabled) {
+      byId("score-status").textContent = labels.scoringUnconfigured;
+    }
+  } catch {
+    if (activeProcess === process && request === metadataRequest) {
+      byId("score-health-empty").textContent = labels.scoringHealthFailed;
+    }
+  }
+}
+
+function renderScoringMetadata({backend, model_status, baseline}) {
+  const mock = backend === "development_mock";
+  byId("mock-notice").hidden = !mock;
+  byId("score-health").querySelector("summary").textContent = mock ? labels.simulatedHealth : labels.modelHealth;
+  const roles = byId("score-health-roles");
+  roles.replaceChildren(...Object.entries(model_status ?? {}).map(([role, status]) => element("li", [
+    labels.modelRoles[role], labels.modelStates[status.state], status.model_name, status.detail,
+  ].filter(Boolean).join(" · "))));
+  roles.hidden = !model_status;
+  byId("score-health-empty").hidden = Boolean(model_status);
+  byId("score-health-empty").textContent = labels.scoringDataMissing;
+  byId("score-baseline").querySelector("summary").textContent = mock ? labels.baselineMockTitle : labels.baselineTitle;
+  byId("score-baseline-empty").hidden = Boolean(baseline);
+  byId("score-baseline-content").hidden = !baseline;
+  if (!baseline) return;
+  const changed = new Intl.DateTimeFormat("ru-RU", {dateStyle: "medium", timeZone: "UTC"});
+  byId("score-baseline-date").textContent = labels.baselineDate.replace("{date}", changed.format(new Date(baseline.last_changed)));
+  const serviceRule = byId("score-baseline-service");
+  serviceRule.hidden = !baseline.already_automated_roles.length;
+  serviceRule.textContent = labels.baselineService
+    .replace("{roles}", baseline.already_automated_roles.join(", "))
+    .replace("{minutes}", formatNumber(baseline.max_processing_min));
+  const table = byId("score-baseline-table");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  for (const text of [labels.actionType, labels.baselineScore, labels.technology]) {
+    const cell = element("th", text);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [action, entry] of Object.entries(baseline.by_action_type)) {
+    const name = element("th", labels.actionTypes[action] ?? action);
+    name.scope = "row";
+    body.insertRow().append(name, element("td", formatNumber(entry.score)),
+      element("td", labels.technologies[entry.recommended_technology]));
+  }
+}
+
 function renderScores(steps, report) {
-  byId("score-health-roles").replaceChildren(...Object.entries(report.simulated_model_status).map(
-    ([role, status]) => element("li", `${labels.modelRoles[role]} · ${labels.modelStates[status.state]}`),
-  ));
   byId("step-scores").replaceChildren(...report.steps.map((score, index) => {
     const item = document.createElement("li");
+    item.dataset.policy = steps[index].automation_policy;
+    item.dataset.signals = score.signals.length ? "yes" : "no";
     const details = document.createElement("details");
     details.append(element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`));
     const provenance = element("p", labels.scoreResolution[score.resolved_by]);
@@ -290,27 +397,28 @@ function renderScores(steps, report) {
     }
     details.append(scoreFields([
       [labels.scoreFinding, score.finding],
-      [labels.scoreSignals, score.signals.map(signal => labels.diagnosticLabels[signal]).join(", ")],
       [labels.rawScore, formatNumber(score.score)],
       [labels.finalScore, `${formatNumber(score.final_score)} · ${labels.scoreScale}`],
       [labels.scoreBaseline, formatNumber(score.rules_baseline)],
     ]));
+    const technology = score.recommended_technology;
+    const rationaleLabel = {
+      manual: labels.scoreKeepReason, none: labels.scoreKeepReason, rules_api: labels.scoreRulesReason,
+    }[technology] ?? labels.rationale;
     const proposal = scoreFields([
       [labels.technology, labels.technologies[score.recommended_technology]],
-      [labels.rationale, score.rationale],
+      [rationaleLabel, score.rationale],
       [labels.scoreLimitation, score.limitation],
       [labels.human_control, score.human_control],
     ]);
     proposal.className = "score-proposal";
-    details.append(proposal, scoreFields([[labels.scoreEffect, score.effect_hypothesis]]));
+    details.append(proposal);
     if (score.constraint_applied) details.append(element("p", labels.scoreConstraint));
     if (score.fallback_reason) details.append(element("p", score.fallback_reason));
-    const evidence = document.createElement("details");
-    const quotes = document.createElement("ul");
-    quotes.append(...score.verified_evidence.map(citation => element("li", `${citation.field} · «${citation.quote}»`)));
-    evidence.append(element("summary", labels.scoreEvidence), quotes);
-    details.append(evidence);
-    if (Object.keys(score.raw_scores).length) details.append(renderSimulatedVotes(score.raw_scores));
+    details.append(renderScoreData(steps[index], score));
+    if (Object.keys(score.raw_scores).length) {
+      details.append(renderModelVotes(score.raw_scores, report.backend === "development_mock"));
+    }
     const useSuggestion = element("button", labels.useSuggestion);
     useSuggestion.type = "button";
     useSuggestion.className = "secondary-button";
@@ -319,7 +427,59 @@ function renderScores(steps, report) {
     item.append(details);
     return item;
   }));
+  byId("score-filter-policy").value = "";
+  byId("score-filter-problem").value = "";
+  filterScores();
   byId("score-results").hidden = false;
+}
+
+function renderScoreData(step, score) {
+  const data = document.createElement("details");
+  data.open = true;
+  data.append(element("summary", labels.scoreDataTitle));
+  const thresholds = activeProcess.diagnostics.thresholds;
+  const signals = score.signals.map(field => Object.hasOwn(thresholds, field) && Object.hasOwn(step, field)
+    ? `${labels.diagnosticLabels[field]} · ${diagnosticValue(field, step[field])} ≥ ${diagnosticValue(field, thresholds[field])}`
+    : labels.diagnosticLabels[field] ?? field);
+  if (signals.length) data.append(scoreFields([[labels.scoreSignals, signals.join("; ")]]));
+  const evidence = document.createElement("ul");
+  evidence.append(...score.verified_evidence.map(citation => {
+    const line = element("li", `${citation.field} · «${citation.quote}»`);
+    const target = evidenceTarget(citation.field);
+    if (byId(target) && !byId(target).hidden) {
+      const link = element("a", labels.evidenceLink);
+      link.href = `#${encodeURIComponent(target)}`;
+      line.append(" ", link);
+    }
+    return line;
+  }));
+  const method = element("a", labels.scoreMethodLink);
+  method.href = "/about";
+  method.target = "_blank";
+  method.rel = "noopener";
+  data.append(element("p", labels.scoreEvidence), evidence,
+    scoreFields([[labels.scoreEffect, score.effect_hypothesis]]), method);
+  return data;
+}
+
+const scorePolicy = byId("score-filter-policy");
+const scoreProblem = byId("score-filter-problem");
+scorePolicy.add(new Option(labels.scoreFilterAll, ""));
+for (const [policy, text] of Object.entries(labels.policies)) scorePolicy.add(new Option(text, policy));
+for (const [key, text] of [["", labels.scoreFilterAll], ["yes", labels.scoreFilterSignals], ["no", labels.scoreFilterNoSignals]]) {
+  scoreProblem.add(new Option(text, key));
+}
+scorePolicy.addEventListener("change", filterScores);
+scoreProblem.addEventListener("change", filterScores);
+
+function filterScores() {
+  let visible = false;
+  for (const item of byId("step-scores").children) {
+    item.hidden = Boolean((scorePolicy.value && item.dataset.policy !== scorePolicy.value)
+      || (scoreProblem.value && item.dataset.signals !== scoreProblem.value));
+    visible ||= !item.hidden;
+  }
+  byId("score-filter-empty").hidden = visible;
 }
 
 function scoreFields(pairs) {
@@ -330,13 +490,13 @@ function scoreFields(pairs) {
   return list;
 }
 
-function renderSimulatedVotes(rawScores) {
+function renderModelVotes(rawScores, mock) {
   const disclosure = document.createElement("details");
   const votes = document.createElement("ul");
   votes.append(...Object.entries(rawScores).map(([role, vote]) => element(
     "li", `${labels.modelRoles[role]} · ${formatNumber(vote.score)} · ${labels.technologies[vote.recommended_technology]}`,
   )));
-  disclosure.append(element("summary", labels.simulatedVotes), votes);
+  disclosure.append(element("summary", mock ? labels.simulatedVotes : labels.modelVotes), votes);
   return disclosure;
 }
 

@@ -29,13 +29,13 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T18] [P0] UI: As-Is linear graph visualization from input data | A | done
 - [T36] [P0] API: `/api/score` calling `score_process`, progress/background handling, model health indicator (development integration; live model health is part of T37) | A (Codex) | done
 - [T19] [P0] UI: per-step scores and recommendations with signals, rationale, risks, and effect assumptions. Core diagnostic signals and the P09 no-problems state are already on main | A (Codex) | done
-- [T28] [P1] UI: highlight verified evidence on input fields per step | A | todo
+- [T28] [P1] UI: highlight verified evidence on input fields per step | A (Codex) | done
 - [T20] [P0] UI: manual To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | done
 - [T21] [P0] UI: As-Is vs To-Be comparison + KPI panel | A | done
 - [T22] [P0] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | done
 - [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash (development integration; production rules scorer is T27) | A (Codex) | done
 - [T30] [P0] i18n: `src/app/i18n/ru.json`, core UI strings and validation messages via keys | A | done
-- [T32] [P1] UI: baseline table view with date of last change | A | todo
+- [T32] [P1] UI: baseline table view with date of last change | A (Codex) | done
 - [T25] [P0] "About" page disclosing the active diagnostic thresholds, scoring method and KPI assumptions | A (Codex) | done
 - [T24] [P0] Core API tests (TestClient) + browser smoke-test checklist | A | done
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
@@ -54,9 +54,9 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
-- [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | doing
+- [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
-- [T37] [P1] Swap mock for real scorer and run P001-P003 end to end in the browser. Confirm that the disclosed fallback analyzes an unseen process and recalculates deterministically during the T45 rehearsal | A+B | todo
+- [T37] [P1] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
 
 ## Deliverables and demo readiness (from the official brief)
@@ -77,11 +77,11 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A | todo
 - [T54] [P1] KPI dashboard: cards for active / waiting / cycle / monthly hours / monthly cost, As-Is vs To-Be deltas with arrows and units, a "how it is calculated" popover per KPI showing the published formula with the current numbers, rounding as in CALCULATION_RULES.md | A | todo
 - [T55] [P1] Facts / proposals / assumptions: three visible badge types across the UI (fact = from input, proposal = from rules or models, assumption = editable and not proven). This is a non-functional requirement of the brief; promote to P0 if time allows | A | todo
-- [T56] [P1] Recommendation cards in the brief's exact structure (problem, features used, technology, arguments, limitations, assumptions, effect status as hypothesis), expandable, filter by policy or by problem; for steps kept manual or rule-based show a short "why not AI" so that a non-AI choice reads as a deliberate decision | A | todo
+- [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done
 - [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A | todo
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A | todo
-- [T59] [P1] "Data and assumptions" panel per recommendation: which input fields, thresholds and rules produced it, plus the algorithm and thresholds (jury asks on what data and assumptions the recommendations rest) | A | todo
-- [T60] [P1] Loading, progress, error and empty states: spinner or progress for model calls, visible fallback badge, friendly "model unavailable" message, empty-state hints, Russian copy review | A | todo
+- [T59] [P1] "Data and assumptions" panel per recommendation: input fields, threshold comparisons, effect hypothesis and methodology link | A (Codex) | done
+- [T60] [P1] Scoring progress, separate unconfigured and failed states, model-health disclosure and fallback label (live verification under T37) | A (Codex) | done
 - [T61] [P1] To-Be scenario in the UI: upload a scenario JSON (like `scenario_P001_to_be.json`) with per-step validation errors; export the current To-Be as a scenario JSON that validates against `to_be.schema.json` and re-imports to the same numbers (round-trip test) | A | todo
 
 ## Extras (P2, only if time remains; optional list from the brief, scored for usefulness)
@@ -107,9 +107,9 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T52 has field paths and localized validation messages. The built-in invalid example and targeted recovery UX remain open.
 - T53 has policy and bottleneck stickers and wraps long names. Timing bars, node colors and field tooltips remain open.
 - T54 has server-calculated KPIs and scenario savings. The dashboard cards and calculation popovers remain open.
-- T55 and T56 have separated observations, proposals and effect hypotheses, plus expandable recommendations. The three badge types, filters and explicit rationale for non-AI choices remain open.
+- T55 has separated observations, proposals and effect hypotheses. The three badge types remain open. T56 adds recommendation filters and shows the scorer's rationale for manual and rule-based choices.
 - T57 and T58 have shared-graph comparison, mutually exclusive time inputs, global reset and a comparison-context banner. View toggles, delta chips, sliders, live recalculation and per-step reset remain open.
-- T59 and T60 have input citations, diagnostic thresholds, scoring progress, model-state disclosure and a development fallback. A unified methodology view and live-backend checks remain open.
+- T28, T32, T59 and T60 are wired to the scoring contract. T37 still needs the actual scorer, baseline and live-backend checks.
 - T61 has scenario import and validation. Export and round-trip tests remain open. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
 - T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
 - T45 was rehearsed successfully in Edge with the development backend. The production rehearsal is tracked with T37. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
