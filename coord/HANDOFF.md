@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T52 validation recovery)
+
+- Added «Показать ошибку JSON» to the upload panel. The example uses the normal upload API and shows the returned syntax location. Process and scenario errors show an exact JSON path with a human-readable step or override number where applicable. Syntax and graph errors give a corrective action.
+- Edge at 320 and 1366 px verified keyboard activation, the API's 422 response, recovery by loading P001 and detection of a broken step link without losing the open process. All 280 tests passed.
+
 ## 2026-12-05, Agent A (T49 third-party notices)
 
 - Added [third-party notices](../THIRD_PARTY_NOTICES.md) for the bundled Golos Text font, separately installed Python packages and LM Studio, and proposed model artifacts. Verified direct dependency license metadata and the upstream model sources. The workbench uses its own project identity. The optional d1-2B idea has no selected artifact.

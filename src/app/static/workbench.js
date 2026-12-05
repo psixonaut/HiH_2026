@@ -31,9 +31,25 @@ const stepsCount = count => labels.stepsCount[plural.select(count)].replace("{co
 
 function renderIssues(details, target = issues) {
   target.replaceChildren(...details.map(issue => {
-    const item = document.createElement("li");
-    const path = issue.path.length ? `${issue.path.join(" / ")} — ` : "";
-    item.textContent = path + issue.message;
+    const item = element("li", issue.message);
+    if (issue.path.length) {
+      const [section, index] = issue.path;
+      const heading = section === "steps" ? labels.validationStep : labels.validationOverride;
+      const numbered = ["steps", "step_overrides"].includes(section) && Number.isInteger(index);
+      const pointer = issue.path.map((part, position) => Number.isInteger(part)
+        ? `[${part}]` : `${position ? "." : ""}${part}`).join("");
+      const location = document.createElement("div");
+      location.className = "issue-location";
+      if (numbered) location.append(`${heading.replace("{number}", index + 1)} · `);
+      location.append(element("code", pointer));
+      item.prepend(location);
+    }
+    const hint = labels.validationHints[issue.code];
+    if (hint) {
+      const recovery = element("p", hint);
+      recovery.className = "issue-recovery";
+      item.append(recovery);
+    }
     return item;
   }));
   target.hidden = !details.length;
@@ -247,6 +263,8 @@ function showExamples(visible) {
 }
 
 examplesToggle.addEventListener("click", () => showExamples(examplesPanel.hidden));
+byId("invalid-example").addEventListener("click", () =>
+  openProcess(() => '{\n  "steps": [\n}', {validationDemo: true}));
 
 async function loadExamples() {
   const status = byId("examples-status");
@@ -270,7 +288,7 @@ async function loadExamples() {
       const action = element("span", labels.openExample);
       action.className = "example-action";
       button.append(ticket, name, count, action);
-      button.addEventListener("click", () => openProcess(() => JSON.stringify(example), true));
+      button.addEventListener("click", () => openProcess(() => JSON.stringify(example), {fromExample: true}));
       row.append(button);
       return row;
     }));
@@ -280,7 +298,7 @@ async function loadExamples() {
   }
 }
 
-async function openProcess(readBody, fromExample = false) {
+async function openProcess(readBody, {fromExample = false, validationDemo = false} = {}) {
   if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
   openingProcess = true;
   const status = byId("upload-status");
@@ -296,7 +314,7 @@ async function openProcess(readBody, fromExample = false) {
     const data = await response.json();
     if (!response.ok) {
       renderIssues(data.issues ?? []);
-      status.textContent = labels.uploadFailed;
+      status.textContent = validationDemo && response.status === 422 ? labels.invalidExampleRejected : labels.uploadFailed;
       return;
     }
     activeProcess = {...data, fromExample, evidenceFields: new Set()};

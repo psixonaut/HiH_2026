@@ -150,9 +150,13 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 ::selection { background: var(--sticker-yellow); color: var(--ink); }
 #upload-status:not(:empty) { margin-top: .9rem; }
-#toggle-examples { margin-top: 1rem; }
+#invalid-example, #toggle-examples { margin-top: .75rem; }
 #issues, .issues { color: var(--error); padding-left: 1.2rem; overflow-wrap: anywhere; }
+#issues li + li, .issues li + li { margin-block-start: .55rem; }
 .source-panel #issues { color: var(--sticker-salmon); }
+.issue-location { font-size: .875rem; font-weight: 700; }
+.issue-recovery { margin: .25rem 0 0; color: var(--muted); }
+.source-panel .issue-recovery { color: var(--canvas); }
 .panel-heading {
   padding: 1.15rem 1.5rem;
   background: var(--soft);
