@@ -54,6 +54,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
+- [T84] [P0] Merge the supplied rules, configurations and task decisions into the repository | A (Codex) | doing
 - [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P1] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
