@@ -69,6 +69,15 @@ const glossaryNames = {...labels.metrics, ...labels.policies, ...labels.savings}
 byId("glossary-terms").append(...Object.entries(labels.glossary).flatMap(([term, definition]) => [
   element("dt", glossaryNames[term]), element("dd", definition),
 ]));
+byId("demo-guide-steps").append(...labels.demoSteps.map(text => {
+  const item = document.createElement("li");
+  const label = document.createElement("label");
+  const done = document.createElement("input");
+  done.type = "checkbox";
+  label.append(done, element("span", text));
+  item.append(label);
+  return item;
+}));
 
 function updateGraphControls() {
   const limit = graph.scrollWidth - graph.clientWidth;

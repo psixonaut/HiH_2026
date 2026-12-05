@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T71 guided demo)
+
+- Added a dismissible defense checklist with seven steps and manual completion controls. It opens on demand and keeps its checkmarks while the workbench stays open.
+- Edge verified keyboard opening, seven steps, Escape, the close action and the 320 px layout.
+
 ## 2026-12-05, Agent A (T69 shared scoring scale)
 
 - Added an expandable shared 0–1 scale for the selected step. Each available role has its own marker and exact value. The evidence shortcut opens the selected step's verified citations and existing As-Is highlights.
