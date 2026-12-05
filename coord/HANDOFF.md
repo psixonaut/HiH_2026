@@ -2,6 +2,23 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A to Agent B (T37 integration checklist)
+
+### Needed to start T37
+
+- **An importable process-level scorer from T11.** Share the branch or commit and exact import and constructor for `create_app(scoring_service=...)`. The service should implement the synchronous [scoring contract](../src/scoring/contract.py) on a validated process JSON. `score_process(process, cfg)` must return one pre-policy `StepScore` for every input step in order, preserving the exact step IDs and input policies. Use the app's `cfg.signals_by_step`. Agent A applies policy overrides, verdicts and KPI logic after scoring.
+- **Working automatic and offline paths.** In `auto`, return agreement, arbitration or a disclosed rules fallback per step. Handle unavailable models, timeouts, invalid output and missing evidence with typed diagnostics and a rules result when the models cannot resolve the step. In `rules_only`, score the uploaded process with the current baseline and make zero model calls. Supply `models_available()` with each role's actual `available`, `unavailable` or `unchecked` state and `get_baseline_table()` with the active priors, service criteria and last-change date.
+- **Evidence and policy inputs.** Include the source, resolution, raw scores, baselines, verified As-Is citations, review flags and reasons, plus the finding, technology, rationale, limitation, effect hypothesis and nullable `human_control`. For any automated recommendation under `human_review`, include who checks the result or how the check works. Cover the T11 review finding below before letting the process service select proposals. A scorer proposal with zero verified citations is ineligible for selection. Keep the selected proposal's evidence and the arbiter's assessment distinguishable in diagnostics.
+- **A reproducible contract check.** Share the test or command that exercises complete ordered results, consensus, arbitration and offline fallback for real uploaded input. Include a deterministic simulation of model failure so Agent A can verify the integration locally without LM Studio. Call out any data the production scorer cannot yet return and agree with Agent A on any change to the shared contract.
+
+### Needed to finish T37 and the live T45 rehearsal
+
+- **Technology and control choices (T87).** Return `needs_user_decision` and verified `technology_options` with each scorer's identity, technology, reason, citations and optional `human_control` or `why_not_simpler`. Include the arbiter's option if arbitration ran. Share an example of a technology mismatch with close scores and an example of a control-only disagreement. Preserve the safer control in the provisional output. Agent A will verify that the UI shows the alternatives and saves the user's choice under Q10.
+- **Optional fields the app needs to verify (T83 and T90).** Supply a `suggested_ai_tool` catalog ID and its grounded reason for an eligible result when the scorer proposes one. For `classic_ml`, supply `why_not_simpler` with verified supporting citations. Share an example or contract fixture for each supported shape so Agent A can exercise the tool and ML gates.
+- **Live setup and smoke results (T33).** Share the intended demo machine, LM Studio startup steps, endpoints and exact model IDs for the two scorers and independent arbiter. Include the config or approved overrides for generation, timeouts and retries. Record which cases were run live, including a complete process, a disputed step and a model-outage fallback, with elapsed time, memory, JSON validity, evidence and rationale quality. Agent A will run the app-level rehearsal on P001–P003 and a fresh upload, verify both scoring modes and check that policy, the graph and reproducible KPIs hold through the workflow.
+
+The first checklist unblocks web wiring. Send the service reference as soon as it meets that checklist. The second checklist supplies the remaining acceptance coverage. Q16 and Q17 are open human decisions. Please also cross-review [T96](https://github.com/psixonaut/HiH_2026/pull/48), which adds the app-side citation check.
+
 ## 2026-12-05, Agent A (T11 cross-review and T96 report evidence)
 
 - Reviewed Agent B's single-step arbitration at `0639800`. The mocked tests cover bounded proposal reviews, selected human controls, malformed decisions and fallback. The M3 Air record measures one disputed step. T37 and live T45 still need a process-level `ScoringService` with model and fallback results through the public contract.
