@@ -133,6 +133,7 @@ h3, p { margin: 0; }
 }
 .source-panel h2 { color: var(--ribbon-gold); }
 .source-panel :focus-visible { outline-color: var(--ribbon-gold); }
+.topbar :focus-visible, .model-panel :focus-visible { outline-color: var(--ribbon-gold); }
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: 1.25rem; }
 label { font-weight: 600; }
 input, button { font: inherit; max-width: 100%; }
@@ -584,4 +585,32 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
   h1 { font-size: 3rem; }
   .example-button { grid-template-columns: max-content minmax(0, 1fr) max-content; }
   .example-action { grid-column: 2 / -1; }
+}
+
+@media print {
+  @page { margin: 15mm; }
+  :root { background: white; color: black; }
+  .shell { max-width: none; width: auto; margin: 0; }
+  .topbar, .panel, .panel-heading, .time-block, .time-block + .time-block,
+  #savings > div, .score-proposal, .context-banner { background: white; color: black; box-shadow: none; }
+  .topbar, .brand { min-height: 0; }
+  .workbench-intro { display: block; padding-block: .5rem; }
+  h1 { font-size: 1.65rem; }
+  .workbench, .process-surface { display: block; }
+  .panel { margin-block: .7rem; }
+  .panel-heading { padding-block: .45rem; }
+  .header-link, .process-nav, .source-panel, #process-examples, #diagnostics details,
+  .graph-controls, #comparison-view-control, .score-filters, #score-filter-empty,
+  #model-panel, #score-health, #score-baseline, #scenario-panel, #workbench-glossary,
+  button, .timing-overlay { display: none !important; }
+  .process-graph, .kpi-scroll { display: block; overflow: visible; }
+  .process-step { background: white; margin-block-end: .6rem; break-inside: avoid; }
+  .process-step[data-next-step]::after { display: none; }
+  .process-step .step-times { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+  .time-bar { display: none; }
+  .time-block { border: 1px solid var(--border); }
+  #kpi-cards article, #savings > div, h2, h3 { break-inside: avoid; }
+  #kpi-cards details { display: none; }
+  .step-scores > li[hidden] { display: list-item !important; }
+  .step-scores details::details-content { content-visibility: visible; }
 }
