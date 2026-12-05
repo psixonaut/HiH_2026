@@ -5,9 +5,13 @@
 status: proposed
 # Design rule: scorer_1, scorer_2 and arbiter come from THREE DIFFERENT providers
 # (Alibaba / Liquid AI / Google) to reduce correlated bias. Keep this when swapping models.
+# Set model_id on a role if its exact GET /v1/models ID differs from name.
+# For the first Mac test use GGUF (Q3), non-thinking presets for the scorers, and
+# LM Studio JIT with "Only Keep Last JIT Loaded Model" for sequential inference.
 
 scorer_1:
-  name: Qwen3.5-4B            # MLX 4-bit via LM Studio (~3.5 GB)
+  name: Qwen3.5-4B
+  provider: alibaba
   endpoint: http://localhost:1234/v1   # OpenAI-compatible server
   temperature: 0.0
   seed: 42
@@ -16,6 +20,7 @@ scorer_1:
 
 scorer_2:
   name: LFM3-1.7B             # ~2.25 GB, fast, strong at following output schemas
+  provider: liquid_ai
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 43
@@ -25,6 +30,7 @@ scorer_2:
 
 arbiter:
   name: Gemma 4 12B           # Google; ~6.7 GB at 4-bit, loaded on demand, only for disputed steps
+  provider: google
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 44

@@ -1,0 +1,230 @@
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import httpx
+import pytest
+from yaml import safe_dump, safe_load
+
+from src.analysis.diagnostics import diagnose_process
+from src.scoring.contract import ScoringConfig
+from src.scoring.lm_studio import LMStudioClient, load_small_models
+from src.scoring.small_runners import SmallModelRunners
+
+
+_FIXTURE = Path(__file__).parent / "fixtures" / "physical_inventory.json"
+_SCORING_CONFIG = Path(__file__).resolve().parents[1] / "config" / "scoring.yaml"
+
+
+@pytest.fixture
+def process():
+    return json.loads(_FIXTURE.read_text())
+
+
+@pytest.fixture
+def role_ids():
+    return {role: model.api_id for role, model in load_small_models().items()}
+
+
+def cfg(process, mode="auto"):
+    return ScoringConfig(mode=mode, signals_by_step=diagnose_process(process).signals_by_step)
+
+
+def answer(step_data, *, score=0.9, rationale="Решение принимает ответственный сотрудник."):
+    step = step_data["step"]
+    return {
+        "step_id": step["step_id"],
+        "score": score,
+        "confidence": 0.8,
+        "recommended_technology": "manual",
+        "rationale": rationale,
+        "limitation": "Проверка остаётся ручной.",
+        "effect_hypothesis": "Предполагаем сохранить порядок работы.",
+        "evidence": [{
+            "field": f"{step_data['step_path']}.automation_policy",
+            "quote": step["automation_policy"], "supports": "human-needed",
+        }],
+        "human_control": None,
+        "suggested_ai_tool": None,
+        "why_not_simpler": None,
+    }
+
+
+def completion(content):
+    return httpx.Response(200, json={
+        "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": content}}],
+    })
+
+
+def wire(respond, **runner_options):
+    calls = []
+
+    def handler(request):
+        assert request.method == "POST"
+        assert request.url.path.endswith("/chat/completions")
+        body = json.loads(request.content)
+        user_data = json.loads(next(m["content"] for m in body["messages"] if m["role"] == "user"))
+        calls.append((body, user_data))
+        return respond(body, user_data)
+
+    client = LMStudioClient(transport=httpx.MockTransport(handler))
+    return SmallModelRunners(client=client, **runner_options), calls
+
+
+def test_each_model_scores_every_step_independently_in_one_pass(process, role_ids):
+    before = deepcopy(process)
+    marker = "Контрольная фраза только первого оценщика."
+
+    def reply(body, data):
+        if body["model"] == role_ids["scorer_1"]:
+            vote = answer(data, score=0.86, rationale=marker)
+        else:
+            assert marker not in str(body["messages"])
+            vote = answer(data, score=0.92)
+        return completion(json.dumps(vote, ensure_ascii=False))
+
+    runners, calls = wire(reply)
+    votes = runners.collect(process, cfg(process))
+    ids = [step["step_id"] for step in process["steps"]]
+    assert list(votes) == ids
+    assert [(body["model"], data["step"]["step_id"]) for body, data in calls] == [
+        (role_ids[role], step_id) for role in ("scorer_1", "scorer_2") for step_id in ids
+    ]
+    n = len(ids)
+    assert [data for _, data in calls[:n]] == [data for _, data in calls[n:]]
+    for i, step_id in enumerate(ids):
+        for role, score in (("scorer_1", 0.86), ("scorer_2", 0.92)):
+            outcome = votes[step_id][role]
+            assert outcome.attempts == 1 and outcome.issue is None
+            assert outcome.vote.raw_score.score == score
+            assert outcome.vote.raw_score.evidence_quality == 1
+            assert outcome.vote.verified_evidence[0].field == f"steps[{i}].automation_policy"
+    assert process == before
+
+
+def test_single_step_keeps_original_index_and_rules_only_skips_network(process):
+    def reply(body, data):
+        return completion(json.dumps(answer(data)))
+
+    runners, calls = wire(reply)
+    step_id = process["steps"][1]["step_id"]
+    assert runners.collect(process, cfg(process, "rules_only"), step_id=step_id) == {step_id: {}}
+    assert not calls
+    votes = runners.collect(process, cfg(process), step_id=step_id)
+    assert list(votes) == [step_id]
+    assert [data["step_path"] for _, data in calls] == ["steps[1]", "steps[1]"]
+    for attempt in votes[step_id].values():
+        assert attempt.vote.verified_evidence[0].field == "steps[1].automation_policy"
+
+
+@pytest.mark.parametrize("eventual_success", [True, False], ids=["retry-succeeds", "retry-exhausted"])
+def test_malformed_content_retries_only_the_failing_model(process, role_ids, tmp_path, eventual_success):
+    params = safe_load(_SCORING_CONFIG.read_text())
+    params["retries_on_invalid_output"] = 1
+    scoring_path = tmp_path / "scoring.yaml"
+    scoring_path.write_text(safe_dump(params))
+    first_attempts = 0
+
+    def reply(body, data):
+        nonlocal first_attempts
+        if body["model"] == role_ids["scorer_1"]:
+            first_attempts += 1
+            if first_attempts == 1 or not eventual_success:
+                return completion('{"step_id":')
+        return completion(json.dumps(answer(data)))
+
+    runners, calls = wire(reply, scoring_path=scoring_path)
+    step_id = process["steps"][0]["step_id"]
+    votes = runners.collect(process, cfg(process), step_id=step_id)[step_id]
+    first = votes["scorer_1"]
+    assert first.attempts == 2 and len(calls) == 3
+    assert calls[0][0]["messages"] != calls[1][0]["messages"]
+    assert calls[0][1] == calls[1][1]
+    if eventual_success:
+        assert first.vote and first.issue is None
+    else:
+        assert first.vote is None and first.issue == "invalid_output"
+    second = votes["scorer_2"]
+    assert second.attempts == 1 and second.vote and second.issue is None
+
+
+def test_unavailable_first_model_does_not_block_second_model_or_later_runs(process, role_ids):
+    first_offline = True
+
+    def reply(body, data):
+        if first_offline and body["model"] == role_ids["scorer_1"]:
+            raise httpx.ConnectError("model server offline")
+        return completion(json.dumps(answer(data)))
+
+    runners, calls = wire(reply)
+    votes = runners.collect(process, cfg(process))
+    for i, row in enumerate(votes.values()):
+        assert row["scorer_1"].issue == "unavailable"
+        assert row["scorer_1"].attempts == (1 if i == 0 else 0)
+        assert row["scorer_1"].vote is None
+        assert row["scorer_2"].issue is None and row["scorer_2"].vote
+    assert len(calls) == 1 + len(process["steps"])
+
+    first_offline = False
+    first_id = process["steps"][0]["step_id"]
+    again = runners.collect(process, cfg(process), step_id=first_id)
+    assert again[first_id]["scorer_1"].issue is None and again[first_id]["scorer_1"].vote
+
+
+@pytest.mark.parametrize(("http_status", "issue"), [(413, "unavailable"), (408, "timeout")])
+def test_error_on_one_step_allows_the_same_model_to_score_the_next(process, role_ids, http_status, issue):
+    first, second = [step["step_id"] for step in process["steps"][:2]]
+
+    def reply(body, data):
+        if body["model"] == role_ids["scorer_1"] and data["step"]["step_id"] == first:
+            return httpx.Response(http_status)
+        return completion(json.dumps(answer(data)))
+
+    runners, _ = wire(reply)
+    votes = runners.collect(process, cfg(process))
+    assert votes[first]["scorer_1"].issue == issue
+    assert votes[first]["scorer_1"].attempts == 1
+    assert votes[second]["scorer_1"].issue is None and votes[second]["scorer_1"].vote
+    assert all(roles["scorer_2"].issue is None for roles in votes.values())
+
+
+def test_unverified_quote_has_zero_weight_without_poisoning_the_other_vote(process, role_ids):
+    def reply(body, data):
+        vote = answer(data)
+        if body["model"] == role_ids["scorer_1"]:
+            vote["evidence"][0]["quote"] = "allow"
+        return completion(json.dumps(vote))
+
+    runners, calls = wire(reply)
+    step_id = process["steps"][-1]["step_id"]
+    outcomes = runners.collect(process, cfg(process), step_id=step_id)[step_id]
+    unverified = outcomes["scorer_1"]
+    assert unverified.issue == "unverified_evidence" and unverified.attempts == 1
+    assert unverified.vote.raw_score.evidence_quality == 0
+    assert unverified.vote.verified_evidence == []
+    assert outcomes["scorer_2"].vote.raw_score.evidence_quality == 1
+    assert len(calls) == 2
+
+
+def test_status_checks_exact_ids_listed_by_the_server(role_ids, tmp_path):
+    models_config = safe_load(_SCORING_CONFIG.with_name("models.yaml").read_text())
+    for role in role_ids:
+        models_config[role]["endpoint"] = "http://lm-studio.test/v1"
+    models_path = tmp_path / "models.yaml"
+    models_path.write_text(safe_dump(models_config))
+    paths = []
+
+    def handler(request):
+        assert request.method == "GET"
+        paths.append(request.url.path)
+        return httpx.Response(200, json={"data": [
+            {"id": role_ids["scorer_1"] + "-similar"},
+            {"id": role_ids["scorer_2"]},
+        ]})
+
+    client = LMStudioClient(transport=httpx.MockTransport(handler))
+    status = SmallModelRunners(client=client, models_path=models_path).models_available()
+    assert paths == ["/v1/models"]
+    assert status.scorer_1.state == "unavailable"
+    assert status.scorer_2.state == "available"
+    assert status.arbiter.state == "unchecked"

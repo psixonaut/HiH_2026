@@ -2,6 +2,14 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (T10 independent LM Studio scorers)
+
+- Run `python -m eval.check_runners --status` to check the exact IDs listed by each configured server. Run `python -m eval.check_runners --process case_files/processes/P001.json --step s2` for two independent votes on that step. Omit `--step` to cover the full process. If local IDs differ from the display names, pass a copy of the config with per-role `model_id` using `--models path/to/models.yaml`. The output includes model IDs, generation settings, attempt counts, verified votes and typed errors. Exit 1 indicates an unavailable scorer or an unusable answer.
+- `SmallModelRunners.collect(process, cfg)` returns outcomes by input step ID and scorer role. It calls each model on all selected steps before switching roles. For the M3 test, enable JIT auto-eviction and select a non-thinking preset for each scorer in LM Studio. The status command reads the server inventory without generating. [LM Studio structured output](https://lmstudio.ai/docs/developer/openai-compat/structured-output) · [JIT auto-eviction](https://lmstudio.ai/docs/developer/core/ttl-and-auto-evict)
+- T11 can consume each outcome's parsed vote and issue independently. Incorrect JSON is retried up to the configured limit. Zero verified citations produces zero evidence quality. A role outage skips its remaining steps within that run. Other roles proceed. In `rules_only` the runners make zero requests. The T27 web entry point continues to serve the rules report until T37.
+- All 258 tests passed. A loopback HTTP server with synthetic responses exercised the CLI on six processes (52 verified votes). The configured local LM Studio endpoint refused the connection and the CLI reported both roles unavailable. Real inference, Russian output quality and measurements on the M3 remain for T33.
+- T34 is claimed for B to refine the model instructions, handle reasoning text returned in the content field, and test the repair path. T87 will expose technology disagreements to A's existing UI.
+
 ## 2026-12-05, Agent B (T27 offline rules scorer)
 
 - Run the web workbench with `python -m uvicorn src.scoring.entrypoint:create_rules_app --factory --port 8001`. The factory uses A's existing `create_app(scoring_service=...)` interface. T37 can inject the model-backed service at the same point.
