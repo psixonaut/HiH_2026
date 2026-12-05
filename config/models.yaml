@@ -1,6 +1,6 @@
 # PROPOSED MODEL SET, SUBJECT TO CHANGE (coord/QUESTIONS.md #3).
-# Model IDs come from the project's research notes and are NOT verified against
-# what is actually downloadable/runnable. Verify names, sizes and speeds first.
+# The two scorer IDs below were verified against LM Studio on the test Mac.
+# Other deployments can supply their own model IDs. The 12B arbiter remains a candidate.
 # Do not hardcode model names in src/; read them from this file.
 status: proposed
 # Design rule: scorer_1, scorer_2 and arbiter come from THREE DIFFERENT providers
@@ -11,6 +11,7 @@ status: proposed
 
 scorer_1:
   name: Qwen3.5-4B
+  model_id: qwen3.5-4b
   provider: alibaba
   endpoint: http://localhost:1234/v1   # OpenAI-compatible server
   temperature: 0.0
@@ -20,6 +21,7 @@ scorer_1:
 
 scorer_2:
   name: LFM3-1.7B             # ~2.25 GB, fast, strong at following output schemas
+  model_id: lfm3-1.7b
   provider: liquid_ai
   endpoint: http://localhost:1234/v1
   temperature: 0.0
@@ -36,6 +38,9 @@ arbiter:
   seed: 44
   two_pass: true              # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
   max_reasoning_tokens: 900
+  # Measured on the M3 Air: the long free pass on E4B hit the 240 s timeout.
+  reasoning_tokens_by_model_id:
+    gemma-4-e4b-it: 256
   language_note: Russian quality UNVERIFIED, check in T33
   # DECIDED (Q11): keep the three-provider rule. The arbiter must not share a provider with either scorer.
   # If Gemma 4 12B is too slow or too large, use the next candidate, in this order:

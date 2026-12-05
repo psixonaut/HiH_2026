@@ -3,6 +3,9 @@ score_range: [0.0, 1.0]        # 0 = can be automated, 1 = human only
 
 disagreement_threshold: 0.25   # |score_1 - score_2| >= this -> arbiter (agree if below)
 
+arbitration:
+  max_revision_rounds: 3       # one round = both scorers review one new work proposal
+
 consensus:
   method: evidence_weighted    # weight = confidence * evidence_quality (see AGENTS.md 5.4)
   min_weight: 0.3              # below this a scorer is not trusted alone -> arbiter

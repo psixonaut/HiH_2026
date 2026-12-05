@@ -27,7 +27,7 @@ Pipeline:
 process JSON ──► validate (schema + logic)
              ──► small model 1 ─┐   (each score must cite verified evidence, see section 5)
              ──► small model 2 ─┴─► agree? ── yes ──► evidence-weighted final score
-             ──► rules baseline ┘        └─ no ──► big model arbiter ──► final score
+             ──► rules baseline ┘        └─ no ──► arbiter (new proposals reviewed under 5.4) ──► final score
              ──► deterministic code: hard constraints, KPIs, report
 ```
 
@@ -47,7 +47,7 @@ Stack (decided by the human, do not change without approval): **FastAPI** backen
 2. **`automation_policy` beats any model.** See section 4.
 3. **Never mutate the As-Is snapshot.** Work on copies. Reset must fully restore the original.
 4. **No hardcoded values from example processes** (P001 etc.). Everything must work on any valid input.
-5. **Models never see each other's output** in the first pass (no anchoring). Only the arbiter sees both.
+5. **First-pass votes are independent.** Only the arbiter sees both votes. In revision rounds both scorers receive the same proposed work and original input. Each reviews it independently of the other's verdict and scores.
 6. **Do not request "thinking" and strict JSON in the same model call.** Think freely first, then run a short non-thinking call that emits JSON. Always validate model output against a schema, and retry or flag on failure. Never silently accept malformed output.
 7. **Don't invent data.** If something is unknown or missing from `case_files/`, say so and ask the human. Don't guess.
 8. **Model independence:** the two scorers and the arbiter come from three different providers. Never replace a model with one from a provider already used by another role without asking the human.
@@ -203,7 +203,9 @@ For each citation: does the field exist, does the quote match the real value or 
 
 - `weight_i = confidence_i × evidence_quality_i`.
 - Models agree (`|score_1 − score_2| < DISAGREEMENT_THRESHOLD`, both weights ≥ `MIN_WEIGHT`): final = weighted mean of the two; `resolved_by: "consensus"`.
-- Otherwise (disagree, a low weight, or invalid output): send the step to the big model with both small-model outputs, their evidence, and the rule baseline. The arbiter must itself return verified evidence. Final = arbiter score; `resolved_by: "arbiter"`.
+- Otherwise send the disputed step, available votes, verified evidence and rules baseline to the arbiter. The arbiter may adopt an existing proposal immediately or make a concrete change to the work assigned to the software or the human, the technology, or the control.
+- For each new proposal, give both scorers the same original step and proposed work. Each returns a fresh independent assessment with citations. The arbiter reads both assessments and either selects a proposal or issues a further revision. A different score or editorial clarification alone needs no new review.
+- At most `arbitration.max_revision_rounds` rounds (three) per step. One round covers both scorers evaluating one new proposal. After the third round the arbiter selects a reviewed proposal or an original proposal. The final score and verified justification come from the arbiter; preserve the selected work and human control. JSON repair attempts are a separate limit. Record incomplete reviews and surface them to the human. If no valid evidenced arbiter decision is available, use the disclosed rules fallback.
 - If the arbiter has no verified evidence, or the arbiter disagrees with the rule baseline by ≥ `ESCALATE_THRESHOLD` **and** both small models, flag the step `needs_human_review: true`. Never hide this.
 - Then apply section 4 constraints and record `constraint_applied: true/false`.
 

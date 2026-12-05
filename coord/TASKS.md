@@ -45,7 +45,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | review
 - [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B (Codex) | review
 - [T34] [P0] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B (Codex) | doing
-- [T11] [P0] Evidence-weighted aggregation, disagreement logic + arbiter (two-pass) | B | todo
+- [T11] [P0] Evidence-weighted aggregation and two-pass arbitration. Test each substantively new proposal with both scorers, up to three review rounds. Live single-step evaluation first, production scoring service and T37 integration next | B (Codex) | doing
 - [T14] [P1] Adversarial tests for scoring: garbage model output, timeouts, zero-evidence scorer | B | todo
 - [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | todo
 - [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
