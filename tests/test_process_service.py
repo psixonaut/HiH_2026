@@ -1,7 +1,9 @@
 """Exercise the process scorer through the same HTTP and model boundaries as the workbench."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+from threading import Event
 
 import httpx
 import pytest
@@ -167,6 +169,63 @@ def test_rules_only_makes_no_http_requests_even_on_model_eligible_steps():
     scores = server.service().score_process(process, cfg)
     assert scores == RulesBaselineService().score_process(process, cfg)
     assert server.requests == []
+
+
+def test_busy_process_responds_without_queuing_duplicate_or_other_session(monkeypatch):
+    server = Server()
+    entered_model, resume_model = Event(), Event()
+    handle = server.handle
+
+    def pause_first_generation(request):
+        response = handle(request)
+        if request.method == "POST" and not entered_model.is_set():
+            entered_model.set()
+            assert resume_model.wait(timeout=15)
+        return response
+
+    monkeypatch.setattr(server, "handle", pause_first_generation)
+    service = server.service()
+    app = create_app(service, fallback_service=service.baseline)
+    with TestClient(app) as client, ThreadPoolExecutor(max_workers=2) as pool:
+        process = repair_process()
+        first = client.post("/api/processes", json=process).json()["session_id"]
+        second = client.post("/api/processes", json=process).json()["session_id"]
+        active = pool.submit(client.post, "/api/score", json={"session_id": first})
+        try:
+            assert entered_model.wait(timeout=5)
+            calls_before = list(server.requests)
+            for session in (first, second):
+                overlap = pool.submit(client.post, "/api/score", json={"session_id": session})
+                response = overlap.result(timeout=3)
+                assert response.status_code == 200
+                steps = response.json()["steps"]
+                assert all(row["source"] == "rules_fallback" and row["verified_evidence"] for row in steps)
+                opened, inspected, notified, released = steps
+                assert all("заняты" in row["fallback_reason"].lower() for row in (opened, released))
+                assert "политик" in inspected["fallback_reason"]
+                assert "автоматизирован" in notified["fallback_reason"]
+            assert server.requests == calls_before
+        finally:
+            resume_model.set()
+        result = active.result(timeout=5)
+        assert result.status_code == 200 and result.json()["steps"][0]["source"] == "models"
+        retry = client.post("/api/score", json={"session_id": second})
+        assert retry.status_code == 200 and retry.json()["steps"][0]["source"] == "models"
+
+
+def test_unexpected_error_releases_model_slot(monkeypatch):
+    service = Server().service()
+    process = repair_process()
+    cfg = ScoringConfig(signals_by_step={})
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("interrupted inference")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service.runners, "collect", fail)
+        with pytest.raises(RuntimeError, match="interrupted inference"):
+            service.score_process(process, cfg)
+    assert service.score_process(process, cfg)[0].source == "models"
 
 
 def test_long_running_service_step_is_still_scored():

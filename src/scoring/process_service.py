@@ -74,7 +74,14 @@ class ProcessScoringService:
         if not eligible:
             return results
 
-        with self._inference_lock:
+        if not self._inference_lock.acquire(blocking=False):
+            reason = ("Модели заняты другим процессом. Для этого шага применены правила. "
+                      "Модельный анализ можно запустить позже.")
+            for index in eligible:
+                results[index] = results[index].model_copy(update={"fallback_reason": reason})
+            return results
+
+        try:
             votes = self.runners.collect(process, cfg, step_ids=[results[i].step_id for i in eligible])
             for index in eligible:
                 baseline = results[index]
@@ -85,4 +92,6 @@ class ProcessScoringService:
                 )
                 results[index] = resolve_step(baseline, votes[baseline.step_id], callbacks=callbacks,
                                               settings=self.settings)
+        finally:
+            self._inference_lock.release()
         return results

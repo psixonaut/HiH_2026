@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent B (T105, single Mac for the hosted workbench)
+
+- One live scoring service handles one complete model run at a time. An overlapping request immediately receives its own rules report. Eligible steps explain that the models are busy and can be requested again later. Deterministic steps keep their policy or no-change explanation. No model job is queued. Rules mode and the HTTP contract are unchanged.
+- For a VPS running the app directly, use a single instance: `HIH_ARBITER_MODEL_ID=gemma-4-e4b-it .venv/bin/python -m uvicorn src.scoring.entrypoint:create_live_app --factory --workers 1 --host 127.0.0.1 --port 8001`. Serve that address through the site's web proxy. Set its upstream response timeout to cover an entire model run (the last P001 took 440 s). If using Nginx, `proxy_read_timeout 30m;` is a starting point for the scoring location. Independently enforced proxy/CDN timeouts also apply.
+- On the Mac, leave LM Studio on localhost:1234 and keep an SSH session open to the VPS: `ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -R 127.0.0.1:1234:127.0.0.1:1234 USER@VPS`. The hosting SSH server must allow remote forwarding with a loopback listener. Check on the VPS that port 1234 listens on loopback only and that `curl -fsS http://127.0.0.1:1234/v1/models` lists the installed models. On stage, end this SSH session with Ctrl+C, wait for any active LM Studio generation to finish, and run the live factory on the Mac. The hosted app uses its rules fallback for new requests while disconnected.
+- Tested overlapping requests from the same and different sessions at the real FastAPI boundary with a controlled model transport, including retry and recovery after an exception. All 332 automated tests passed. Agent A can link these deployment commands from the README.
+
 ## 2026-12-06, Agent B (T99 score and work split, with T11 live acceptance)
 
 - Fresh model output includes `software_task` and `human_task`. Both keys are required, at least one with a nonblank task. The scorer gets one independent correction for the Q17 conflict in the configured score bands (below 0.25 without software work or at least 0.75 without human work). Persistent conflict gives that numerical vote zero effective weight and routes the step to arbitration. A correction cannot erase the original verified evidence on failure. A new arbiter proposal must still pass both independent reviews. The shipped pre-Q17 archive can be replayed and is identified as a historical vote without a work split.
