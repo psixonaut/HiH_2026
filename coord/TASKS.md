@@ -96,7 +96,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T76] [P1] Input UX follow-up: drag-and-drop and paste-JSON upload, and a clear "start over" action. The P001/P002/P003 example buttons are already covered by T51 and must continue using the same validation as uploads | A (Codex) | done
 - [T52] [P1] Validation UX: errors point to the exact step/field with a "how to fix" hint; a built-in "broken JSON" example so the demo can show validation (the brief asks to show a validation example) | A (Codex) | done
 - [T94] [P1] Horizontal As-Is and To-Be stage navigation with shared model and issue markers | A (Codex) | done
-- [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A | todo
+- [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A (Codex) | done
 - [T54] [P1] KPI dashboard: cards for active / waiting / cycle / monthly hours / monthly cost, As-Is vs To-Be deltas with arrows and units, a "how it is calculated" popover per KPI showing the published formula with the current numbers, rounding as in CALCULATION_RULES.md | A | todo
 - [T55] [P0] Facts / proposals / assumptions: visible badges distinguish source values, scorer recommendations and editable scenario inputs | A (Codex) | done
 - [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done

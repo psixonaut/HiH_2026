@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T53 graph readability)
+
+- Added policy tints, labeled work and waiting bars and a field summary on hover. The stage text, diagnostics and evidence remain readable without relying on color.
+- Edge verified all three policies, the first stage timing ratio, hover summary and a 320 px viewport.
+
 ## 2026-12-05, Agent A (T76 process input options)
 
 - Added file drop, paste and start-over controls. All process inputs use the same validated import path. A rejected paste leaves the active process available.
