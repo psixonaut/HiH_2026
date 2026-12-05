@@ -84,6 +84,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done
 - [T45] [P0] Demo script rehearsal exactly as the jury runs it (unknown JSON, As-Is, KPIs, problems, To-Be, edit coefficient, recalculation, validation example) | A+B | todo
+- [T95] [P0] Rehearse the jury workflow with the production offline scorer and record the results | A (Codex) | done
 - [T46] [P0] Presentation | Human | todo
 - [T47] [P0] Screencast, video 1 to 2 minutes | Human | todo
 - [T48] [P0] Name the presenters (max two) | Human | todo
@@ -134,7 +135,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T28, T32, T59 and T60 are wired to the scoring contract. T37 still needs the actual scorer, baseline and live-backend checks.
 - T61 supports schema-valid import and export of applied scenarios, verified with a browser round trip. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
 - T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
-- T45 was rehearsed successfully in Edge with the development backend. The production rehearsal is tracked with T37. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
+- T45 was rehearsed successfully in Edge with the development backend. T95 covered the production offline factory in a browser with fresh input and P001–P003. T37/T45 still need the live-model rehearsal. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
 
 ## References in earlier handoff notes
 

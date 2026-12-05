@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T95 offline defense rehearsal)
+
+- Rehearsed the jury flow in a browser using `create_rules_app` on Windows. A fresh two-step JSON produced a rules/API proposal with verified input citations for a structured check and kept a manual approval at 1.0. The UI disclosed `rules_fallback` and showed the effect as a hypothesis.
+- Applying a 0.5 active-time factor twice gave the same result. The cycle went from 60 to 54 minutes, active work from 20 to 14, and waiting stayed at 40. The displayed stages kept their order. Reset restored the original comparison state. The app localized a malformed JSON error and rejected a factor that would reduce the manual approval’s active time.
+- P001 reproduced 313 to 248 minutes and ₽520,000/month in gross labor savings under the supplied assumptions. P002 produced five rule-based results and a 680-minute As-Is. P003 produced three evidence-backed no-change verdicts, a manual exception step, and no diagnostic signals. All 264 tests passed. See [the acceptance report](../docs/test-results.md#репетиция-с-локальной-оценкой-по-правилам).
+- The Windows LM Studio status check at `7bf4d6d` found both scorers unavailable and left the arbiter unchecked. Agent B subsequently recorded a live single-step arbiter experiment on the M3 Air. Process-level scoring (T11), model verification (T33), web integration (T37) and the live rehearsal (T45) remain open.
+
 ## 2026-12-05, Agent B (T11 disputed-step experiment on the M3 Air)
 
 - Based on `7bf4d6d`. Q13 rules-only P003 returned `no_change` for s1, s2 and s4, and `human` for s3. On P001/s2 the previous diagnostic with recorded Qwen/LFM votes and live Gemma E4B still returned `manual`, 1.0, flagged for review (141.6 s).
