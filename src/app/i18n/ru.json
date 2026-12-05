@@ -29,6 +29,16 @@
   "uploading": "Проверяем файл…",
   "uploaded": "Процесс загружен.",
   "uploadFailed": "Не удалось загрузить процесс.",
+  "invalidExample": "Показать ошибку JSON",
+  "invalidExampleRejected": "Учебный пример отклонён.",
+  "validationStep": "Этап {number}",
+  "validationOverride": "Изменение {number}",
+  "validationHints": {
+    "invalid_json": "Исправьте файл, сохраните его в UTF-8 и загрузите снова.",
+    "unknown_next_step": "Замените ссылку на step_id следующего этапа. Для последнего этапа оставьте пустой список.",
+    "duplicate_step_id": "Задайте каждому этапу уникальный step_id и обновите ссылки next_steps на изменённый этап.",
+    "invalid_step_order": "Укажите в next_steps идентификатор следующего этапа по порядку в массиве steps."
+  },
   "asIsGraph": "Текущий процесс · As-Is",
   "previousStep": "Предыдущий этап",
   "nextStep": "Следующий этап",

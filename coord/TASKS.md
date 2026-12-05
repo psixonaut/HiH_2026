@@ -94,7 +94,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 ## UX improvements (P1, only after P0 is green end to end)
 Source: the brief's "UX и визуализация" (10 pts: readable As-Is and To-Be schemes, clear KPIs) and "Документация и защита". Never break P0.
 - [T76] [P1] Input UX follow-up: drag-and-drop and paste-JSON upload, and a clear "start over" action. The P001/P002/P003 example buttons are already covered by T51 and must continue using the same validation as uploads | A | todo
-- [T52] [P1] Validation UX: errors point to the exact step/field with a "how to fix" hint; a built-in "broken JSON" example so the demo can show validation (the brief asks to show a validation example) | A | todo
+- [T52] [P1] Validation UX: errors point to the exact step/field with a "how to fix" hint; a built-in "broken JSON" example so the demo can show validation (the brief asks to show a validation example) | A (Codex) | done
 - [T94] [P1] Horizontal As-Is and To-Be stage navigation with shared model and issue markers | A (Codex) | done
 - [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A | todo
 - [T54] [P1] KPI dashboard: cards for active / waiting / cycle / monthly hours / monthly cost, As-Is vs To-Be deltas with arrows and units, a "how it is calculated" popover per KPI showing the published formula with the current numbers, rounding as in CALCULATION_RULES.md | A | todo
@@ -128,7 +128,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 ## Implementation audit (2026-12-05)
 
 - T00 and T09 are on main and accepted for app integration. T12, T13, T31, T19, T23, T36 and T51 are on main through PRs #22-#24. T23 and T36 cover the development scoring integration. T27 and T37 track the production backend.
-- T52 has field paths and localized validation messages. The built-in invalid example and targeted recovery UX remain open.
+- T52 adds a built-in syntax-error demo through the normal upload API, numbered step or override locations, exact JSON field paths and targeted recovery hints.
 - T53 has policy and bottleneck stickers and wraps long names. T94 adds horizontal stage navigation and shared model-role and issue markers. Timing bars, node colors and field tooltips remain open.
 - T54 has server-calculated KPIs and scenario savings. The dashboard cards and calculation popovers remain open.
 - T55 labels source facts, recommendations and scenario assumptions. T56 adds recommendation filters and shows the scorer's rationale for manual and rule-based choices.
