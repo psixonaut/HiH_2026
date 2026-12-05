@@ -89,7 +89,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T46] [P0] Presentation | Human | todo
 - [T47] [P0] Screencast, video 1 to 2 minutes | Human | todo
 - [T48] [P0] Name the presenters (max two) | Human | todo
-- [T49] [P1] Licenses/notices file for components and models, no bank branding | A | todo
+- [T49] [P1] Licenses/notices file for components and models, no bank branding | A (Codex) | done
 
 ## UX improvements (P1, only after P0 is green end to end)
 Source: the brief's "UX и визуализация" (10 pts: readable As-Is and To-Be schemes, clear KPIs) and "Документация и защита". Never break P0.
