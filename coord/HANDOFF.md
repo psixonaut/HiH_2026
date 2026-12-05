@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T75 print and accessibility)
+
+- Added a print layout that expands the stage rail, removes editing controls and prints the KPI and recommendation content. Improved keyboard focus visibility on the dark header and model panel.
+- Edge verified keyboard focus, 320, 768 and 1366 px widths, and visible P001 stages, KPIs and evidence in print media. All 281 tests passed.
+
 ## 2026-12-05, Agent A (T72 workbench glossary)
 
 - Added a keyboard-accessible glossary for the six requested terms. The metric, time and policy labels also show contextual hover explanations.
