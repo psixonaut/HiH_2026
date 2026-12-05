@@ -9,7 +9,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 ## Current handoff
 
-The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T38 tracks the proposed diagnostic rules in `config/scoring.yaml`.
+The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. Q7 approved the diagnostic rules in `config/scoring.yaml`, and T38 tracks adopting them in the app.
 
 T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). The scoring connection from T78 is on main. The new rules below are the target for T37, T38, T50 and T79–T83. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
 
@@ -252,7 +252,7 @@ Technology rules still hold: default per `action_type` in `scoring.yaml` (`techn
 
 ### 5.8 Problem signals (deterministic, owned by Agent A)
 
-The brief requires findings grounded in input data and visible reasons. Keep detection deterministic in `src/analysis/` and disclose the rule criteria. The proposed `config/scoring.yaml` rules combine absolute minutes and shares for waiting and active time, and use an error-rate threshold. Q7 remains open. The running app uses `config/diagnostics.json` until T38 is implemented. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
+The brief requires findings grounded in input data and visible reasons. Keep detection deterministic in `src/analysis/` and disclose the rule criteria. Q7 approved the `config/scoring.yaml` criteria. Long waiting and heavy active time each require both the absolute minimum and the configured share. High error rate uses its own rate threshold. These criteria are fixed in config. The running app uses `config/diagnostics.json` until T38 is implemented. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
 
 ### 5.9 Which AI tool to suggest (decided, Q9: the scorers suggest)
 

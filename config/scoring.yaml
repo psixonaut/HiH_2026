@@ -1,5 +1,5 @@
 # Thresholds are hypotheses. Document and disclose them.
-# The running app still reads config/diagnostics.json. T38 tracks the proposed switch.
+# The running app still reads config/diagnostics.json. T38 tracks the switch to the Q7 criteria.
 score_range: [0.0, 1.0]        # 0 = can be automated, 1 = human only
 
 disagreement_threshold: 0.25   # |score_1 - score_2| >= this -> arbiter (agree if below)
@@ -41,7 +41,7 @@ rules_baseline:                # reviewed by AI + humans; AI edits need a reason
     roles: ["Сервис"]
     max_processing_min: 1.0
 
-problem_detection:             # deterministic signals (Agent A); hypotheses, shown in UI; calibrated by hand on P001-P003
+problem_detection:             # Q7 approved these values; T38 will expose these deterministic criteria in the UI
   long_wait:
     min_waiting_min: 30
     min_share_of_cycle: 0.15
