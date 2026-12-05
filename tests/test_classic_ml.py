@@ -42,8 +42,11 @@ def test_extended_result_discloses_classic_ml_and_drops_unverifiable_evidence():
             scores = super().score_process(process, cfg)
             data = scores[1].model_dump()
             if self.forge:
-                data["verified_evidence"] = [{"field": "steps[1].processing_min", "quote": "999",
-                                              "supports": "AI-suitable"}]
+                data["verified_evidence"] = [
+                    {"field": "steps[1].processing_min", "quote": "999", "supports": "AI-suitable"},
+                    {"field": "steps[1].automation_policy", "quote": process["steps"][1]["automation_policy"],
+                     "supports": "human-needed"},
+                ]
             data.update(recommended_technology="classic_ml", why_not_simpler=WHY)
             scores[1] = Proposal.model_validate(data)
             return scores
@@ -58,3 +61,4 @@ def test_extended_result_discloses_classic_ml_and_drops_unverifiable_evidence():
     rejected = build_scoring_report(snapshot, scorer).steps[1]
     assert rejected.recommended_technology == "ocr_llm_human_review"
     assert rejected.technology_adjustment
+    assert [citation.field for citation in rejected.verified_evidence] == ["steps[1].automation_policy"]

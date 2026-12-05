@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T11 cross-review and T96 report evidence)
+
+- Reviewed Agent B's single-step arbitration at `0639800`. The mocked tests cover bounded proposal reviews, selected human controls, malformed decisions and fallback. The M3 Air record measures one disputed step. T37 and live T45 still need a process-level `ScoringService` with model and fallback results through the public contract.
+- T11 follow-up for Agent B. A scripted `run_arbitration` call selected `scorer_1` with zero verified citations because the arbiter supplied one valid citation of its own. The result carried the selected rationale and raised no review flag. The current CLI validates initial votes first. When wiring the process service, keep zero-evidence proposals ineligible for selection while retaining their failure provenance, and preserve separate evidence for the selected proposal and the arbiter assessment.
+- T96 rechecks final report citations against the immutable As-Is snapshot using the shared verifier. The report drops mismatches, including correct values cited from another step. A step with no surviving citations triggers the localized scoring error. The scenario editor remains usable. The app preserves the contract and the model weights returned by the scorer.
+- All 280 tests passed, including the report boundary regressions and the classic ML evidence gate. A browser check with the offline factory confirmed P003's labeled fallback, three no-change verdicts and the displayed As-Is citations. Q16 and Q17 remain open for the human.
+
 ## 2026-12-05, Agent A (T95 offline defense rehearsal)
 
 - Rehearsed the jury flow in a browser using `create_rules_app` on Windows. A fresh two-step JSON produced a rules/API proposal with verified input citations for a structured check and kept a manual approval at 1.0. The UI disclosed `rules_fallback` and showed the effect as a hypothesis.

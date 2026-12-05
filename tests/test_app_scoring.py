@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from src.app.main import app, create_app
 from src.case_data import load_example_processes
+from src.scoring.contract import Evidence
 from src.scoring.mock import MockScoringService
 
 
@@ -133,6 +134,41 @@ def test_missing_human_control_returns_actionable_scoring_error():
     assert response.status_code == 503
     assert "кто и как проверяет результат" in response.json()["detail"]
     assert client.post(f"/api/processes/{session}/reset").status_code == 200
+
+
+@pytest.mark.parametrize("keep_valid", [True, False])
+def test_scoring_report_checks_citations_against_the_stored_snapshot(keep_valid):
+    class Service(MockScoringService):
+        def score_process(self, process, cfg):
+            scores = super().score_process(process, cfg)
+            citations = [
+                Evidence(field="steps[0].processing_min", quote="999", supports="AI-suitable"),
+                Evidence(field="steps[1].processing_min", quote=str(process["steps"][1]["processing_min"]),
+                         supports="AI-suitable"),
+            ]
+            if keep_valid:
+                citations.insert(0, Evidence(field="steps[0].processing_min",
+                                             quote=str(process["steps"][0]["processing_min"]),
+                                             supports="AI-suitable"))
+            process["steps"][0]["processing_min"] = 999
+            scores[0] = scores[0].model_copy(update={"verified_evidence": citations})
+            return scores
+
+    client = TestClient(create_app(scoring_service=Service(scenario="consensus")))
+    process = load_example_processes()["P001"]
+    session = client.post("/api/processes", json=process).json()["session_id"]
+    response = client.post("/api/score", json={"session_id": session})
+
+    if keep_valid:
+        assert response.status_code == 200
+        assert response.json()["steps"][0]["verified_evidence"] == [
+            {"field": "steps[0].processing_min", "quote": str(process["steps"][0]["processing_min"]),
+             "supports": "AI-suitable"},
+        ]
+    else:
+        assert response.status_code == 503
+        assert "Повторите анализ" in response.json()["detail"]
+    assert client.post(f"/api/processes/{session}/reset").json()["as_is"] == process
 
 
 def test_app_factory_accepts_a_scorer_and_keeps_health_failure_independent():
