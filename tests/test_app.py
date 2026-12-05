@@ -172,6 +172,18 @@ def test_sensitivity_varies_one_input_and_leaves_the_snapshot_intact():
     assert client.post(f"{url}/reset").json()["as_is"] == process
 
 
+def test_graph_draft_has_validation_without_installing_a_snapshot():
+    process = load_example_processes()["P001"]
+    sessions_before = set(app.state.snapshots)
+    assert client.post("/api/processes/graph-draft/validate", json=process).json() == {"valid": True}
+
+    process["steps"][0]["next_steps"] = ["missing"]
+    response = client.post("/api/processes/graph-draft/validate", json=process)
+    assert response.status_code == 422
+    assert response.json()["issues"][0]["code"] == "unknown_next_step"
+    assert set(app.state.snapshots) == sessions_before
+
+
 @pytest.mark.parametrize("field", ["processing_min", "processing_factor"])
 def test_p10_manual_step_cannot_reduce_active_time_but_can_reduce_waiting(field):
     process = load_example_processes()["P002"]
