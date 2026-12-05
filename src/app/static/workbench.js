@@ -268,6 +268,7 @@ async function openProcess(readBody, fromExample = false) {
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
+    byId("process-nav").hidden = false;
     byId("score-status").textContent = "";
     modelPanel.setProcess(data.as_is.steps);
     byId("score-results").hidden = true;

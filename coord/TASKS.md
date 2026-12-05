@@ -113,6 +113,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T68] [P2] Dialog with the process: questions answered only from the loaded JSON, with cited fields checked by the evidence verifier; says "not in the data" when it is not | B | todo
 - [T69] [P2] Score disagreement view: a 0 to 1 line per step showing scorer 1, scorer 2, arbiter and rules baseline, with evidence highlights (builds on T28) | A+B | todo
 - [T91] [P2-fast] Model activity panel with a distinct view of each role and its step scores (UI portion of T69) | A (Codex) | done
+- [T92] [P1] Apply the Glyphy design reference to the Russian workbench | A (Codex) | done
 - [T70] [P2] Executive summary: a short grounded narrative of findings and recommendations, with a deterministic template version when no model runs; labeled as a proposal | B | todo
 - [T71] [P2] Guided demo mode: an optional checklist overlay that follows the jury script (upload, As-Is, KPIs, problems, To-Be, edit a coefficient, recalculation) | A | todo
 - [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A | todo
