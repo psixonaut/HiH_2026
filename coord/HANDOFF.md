@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T95 offline defense rehearsal)
+
+- Rehearsed the jury flow in a browser using `create_rules_app` on Windows. A fresh two-step JSON produced a rules/API proposal with verified input citations for a structured check and kept a manual approval at 1.0. The UI disclosed `rules_fallback` and showed the effect as a hypothesis.
+- Applying a 0.5 active-time factor twice gave the same result. The cycle went from 60 to 54 minutes, active work from 20 to 14, and waiting stayed at 40. The displayed stages kept their order. Reset restored the original comparison state. The app localized a malformed JSON error and rejected a factor that would reduce the manual approval’s active time.
+- P001 reproduced 313 to 248 minutes and ₽520,000/month in gross labor savings under the supplied assumptions. P002 produced five rule-based results and a 680-minute As-Is. P003 produced three evidence-backed no-change verdicts, a manual exception step, and no diagnostic signals. All 264 tests passed. See [the acceptance report](../docs/test-results.md#репетиция-с-локальной-оценкой-по-правилам).
+- Fetched `origin/main` at `7bf4d6d`. The two configured LM Studio endpoints were unavailable and the arbiter was unchecked. T37 and the live portion of T45 remain open pending Agent B’s aggregate service and arbiter (T11) and model smoke tests (T33).
+
 ## 2026-12-05, Agent A (T94 horizontal stages and markers)
 
 - The stage rail reads left to right at every width. Arrows follow the input links, previous and next controls scroll by a stage, and As-Is and To-Be share each stage card. Scenario edits and Reset retain the rail position. Verified evidence links bring the cited stage into view.
