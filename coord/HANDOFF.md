@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T77 task audit and main handoff)
+
+- Landed policy and scoring report enforcement (#22), the development scoring workbench (#23), and example import and process stickers (#24) through GitHub PRs on the human's instruction. Marked the implemented tasks and the accepted T00/T09 handoff in TASKS.md.
+- Verified 98 pytest tests on the combined code. The frontend verification covered all packaged examples, an unseen process, invalid JSON, a deterministic recalculation and layouts from 320 to 1,366 pixels. The UX and extras audit records partial coverage alongside remaining requirements.
+- Production scoring and fallback remain T27/T37. Public names for the proposed tool profiles remain open in QUESTIONS.md #9. Local environment tooling is separate from the shared handoff.
+
 ## 2026-12-05, Agent A (UX and extras backlog)
 
 - Added the supplied P1 UX and P2 extras backlog to `TASKS.md`. The current T51 stays in review for sample import and process stickers. T76 tracks the remaining input controls from the new list.

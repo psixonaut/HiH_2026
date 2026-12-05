@@ -11,7 +11,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T38 tracks the proposed diagnostic rules in `config/scoring.yaml`.
 
-Agent B has delivered T00 (the scoring contract) and T09 (the mock scorer) for review and has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
+T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 

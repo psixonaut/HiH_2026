@@ -5,10 +5,10 @@ Owners: **A** = full-stack engineer (app, API, validation, KPI, To-Be, constrain
 Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tasks in your own area unless the human reassigns.
 
 ## Phase 0: contract and skeleton (parallel)
-- [T00] [P0] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | review
+- [T00] [P0] `src/scoring/contract.py` (StepScore, ScoringConfig, ModelStatus, public API) + draft for A to approve | B (Codex) | done
 - [T01] [P0] Repo skeleton (src/, tests/, config/, coord/), requirements.txt | A | done
 - [T02] [P0] Canonical loader for case_files/ (processes, schemas, scenario) | A | done
-- [T09] [P0] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B (Codex) | review
+- [T09] [P0] Mock scorer implementing the contract (no network), shipped early so A is not blocked | B (Codex) | done
 
 ## A: validation, KPI, To-Be, constraints
 - [T03] [P0] JSON Schema validation for As-Is (P06) | A | done
@@ -17,9 +17,9 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T06] [P0] KPI calculator per CALCULATION_RULES.md; tests use expected_public_metrics.json for P001 As-Is/To-Be/delta, P002, P003 (P02, P08) | A | done
 - [T07] [P0] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | A | done
 - [T08] [P0] comparison_context: volume / rate overrides + reset (P04, P05) | A | done
-- [T12] [P0] automation_policy enforcement in code, applied after StepScore (P10, P14). To-Be restrictions are already on main. See HANDOFF.md for the open P10 reduction case | A (Codex) | review
-- [T31] [P0] Enforce 0.3 floor for human_review + keep raw and floored score | A (Codex) | review
-- [T13] [P0] Report output (per-step final score, resolved_by, rationale, human_control) | A (Codex) | review
+- [T12] [P0] automation_policy enforcement in code, applied after StepScore (P10, P14), including direct and factor-based active-time reductions on manual-only steps | A (Codex) | done
+- [T31] [P0] Enforce 0.3 floor for human_review + keep raw and floored score | A (Codex) | done
+- [T13] [P0] Report output (per-step final score, resolved_by, rationale, human_control) | A (Codex) | done
 - [T15] [P0] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | done
 - [T38] [P0] `src/analysis/` problem signals from config thresholds, with unit tests on P001-P003 (P003 must give no signals). Wire the proposed `config/scoring.yaml` thresholds into the app and disclose the rule criteria (see QUESTIONS.md #7) | A | todo
 
@@ -27,18 +27,18 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T16] [P0] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done
 - [T17] [P0] API: upload + validate process (errors in plain language) | A | done
 - [T18] [P0] UI: As-Is linear graph visualization from input data | A | done
-- [T36] [P0] API: `/api/score` calling `score_process`, progress/background handling, model health indicator | A (Codex) | review
-- [T19] [P0] UI: per-step scores and recommendations with signals, rationale, risks, and effect assumptions. Core diagnostic signals and the P09 no-problems state are already on main | A (Codex) | review
+- [T36] [P0] API: `/api/score` calling `score_process`, progress/background handling, model health indicator (development integration; live model health is part of T37) | A (Codex) | done
+- [T19] [P0] UI: per-step scores and recommendations with signals, rationale, risks, and effect assumptions. Core diagnostic signals and the P09 no-problems state are already on main | A (Codex) | done
 - [T28] [P1] UI: highlight verified evidence on input fields per step | A | todo
 - [T20] [P0] UI: manual To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | done
 - [T21] [P0] UI: As-Is vs To-Be comparison + KPI panel | A | done
 - [T22] [P0] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | done
-- [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash | A (Codex) | review
+- [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash (development integration; production rules scorer is T27) | A (Codex) | done
 - [T30] [P0] i18n: `src/app/i18n/ru.json`, core UI strings and validation messages via keys | A | done
 - [T32] [P1] UI: baseline table view with date of last change | A | todo
 - [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A | todo
 - [T24] [P0] Core API tests (TestClient) + browser smoke-test checklist | A | done
-- [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | review
+- [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
 - [T26] [P1] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
@@ -54,6 +54,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
+- [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P1] Swap mock for real scorer and run P001-P003 end to end in the browser. Confirm that the disclosed fallback analyzes an unseen process and recalculates deterministically during the T45 rehearsal | A+B | todo
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
 
@@ -98,6 +99,19 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T73] [P2] English UI toggle using a second translations file next to `ru.json` | A | todo
 - [T74] [P2] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A | todo
 - [T75] [P2] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
+
+## Implementation audit (2026-12-05)
+
+- T00 and T09 are on main and accepted for app integration. T12, T13, T31, T19, T23, T36 and T51 are on main through PRs #22-#24. T23 and T36 cover the development scoring integration. T27 and T37 track the production backend.
+- T52 has field paths and localized validation messages. The built-in invalid example and targeted recovery UX remain open.
+- T53 has policy and bottleneck stickers and wraps long names. Timing bars, node colors and field tooltips remain open.
+- T54 has server-calculated KPIs and scenario savings. The dashboard cards and calculation popovers remain open.
+- T55 and T56 have separated observations, proposals and effect hypotheses, plus expandable recommendations. The three badge types, filters and explicit rationale for non-AI choices remain open.
+- T57 and T58 have shared-graph comparison, mutually exclusive time inputs, global reset and a comparison-context banner. View toggles, delta chips, sliders, live recalculation and per-step reset remain open.
+- T59 and T60 have input citations, diagnostic thresholds, scoring progress, model-state disclosure and a development fallback. A unified methodology view and live-backend checks remain open.
+- T61 has scenario import and validation. Export and round-trip tests remain open. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
+- T25, T41 and T43 have threshold disclosure, install/run and mock-fallback documentation, and unseen-input test coverage respectively. The About page, full methodology documentation and the requested fixture set remain open.
+- T45 was rehearsed successfully in Edge with the development backend. The production rehearsal is tracked with T37. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
 
 ## References in earlier handoff notes
 
