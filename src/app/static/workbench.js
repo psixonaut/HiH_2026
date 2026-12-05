@@ -9,6 +9,7 @@ const form = byId("process-form");
 const graph = byId("process-graph");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
+const scoreButton = byId("run-scoring");
 let activeProcess;
 let currentScenario;
 const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
@@ -156,6 +157,11 @@ form.addEventListener("submit", async event => {
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
+    byId("score-status").textContent = "";
+    byId("score-results").hidden = true;
+    byId("step-scores").replaceChildren();
+    scoreButton.disabled = false;
+    byId("score-panel").hidden = false;
     currentScenario = emptyScenario();
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";
@@ -169,6 +175,114 @@ form.addEventListener("submit", async event => {
     upload.disabled = false;
   }
 });
+
+scoreButton.addEventListener("click", async () => {
+  const process = activeProcess;
+  const status = byId("score-status");
+  scoreButton.disabled = true;
+  byId("score-results").hidden = true;
+  status.textContent = labels.scoringRunning;
+  try {
+    const response = await fetch("/api/score", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session_id: process.session_id}),
+    });
+    const data = await response.json();
+    if (activeProcess !== process) return;
+    if (!response.ok) {
+      status.textContent = labels.scoringFailed;
+      return;
+    }
+    renderScores(process.as_is.steps, data);
+    status.textContent = labels.scoringReady;
+  } catch {
+    if (activeProcess === process) status.textContent = labels.scoringFailed;
+  } finally {
+    if (activeProcess === process) scoreButton.disabled = false;
+  }
+});
+
+function renderScores(steps, report) {
+  byId("score-health-roles").replaceChildren(...Object.entries(report.simulated_model_status).map(
+    ([role, status]) => element("li", `${labels.modelRoles[role]} · ${labels.modelStates[status.state]}`),
+  ));
+  byId("step-scores").replaceChildren(...report.steps.map((score, index) => {
+    const item = document.createElement("li");
+    const details = document.createElement("details");
+    details.append(element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`));
+    const provenance = element("p", labels.scoreResolution[score.resolved_by]);
+    provenance.className = "score-provenance";
+    details.append(provenance);
+    if (score.needs_human_review) {
+      const notice = element("p", `${labels.scoreReview}. ${score.review_reason}`);
+      notice.className = "review-notice";
+      details.append(notice);
+    }
+    details.append(scoreFields([
+      [labels.scoreFinding, score.finding],
+      [labels.scoreSignals, score.signals.map(signal => labels.diagnosticLabels[signal]).join(", ")],
+      [labels.rawScore, formatNumber(score.score)],
+      [labels.finalScore, `${formatNumber(score.final_score)} · ${labels.scoreScale}`],
+      [labels.scoreBaseline, formatNumber(score.rules_baseline)],
+    ]));
+    const proposal = scoreFields([
+      [labels.technology, labels.technologies[score.recommended_technology]],
+      [labels.rationale, score.rationale],
+      [labels.scoreLimitation, score.limitation],
+      [labels.human_control, score.human_control],
+    ]);
+    proposal.className = "score-proposal";
+    details.append(proposal, scoreFields([[labels.scoreEffect, score.effect_hypothesis]]));
+    if (score.constraint_applied) details.append(element("p", labels.scoreConstraint));
+    if (score.fallback_reason) details.append(element("p", score.fallback_reason));
+    const evidence = document.createElement("details");
+    const quotes = document.createElement("ul");
+    quotes.append(...score.verified_evidence.map(citation => element("li", `${citation.field} · «${citation.quote}»`)));
+    evidence.append(element("summary", labels.scoreEvidence), quotes);
+    details.append(evidence);
+    if (Object.keys(score.raw_scores).length) details.append(renderSimulatedVotes(score.raw_scores));
+    const useSuggestion = element("button", labels.useSuggestion);
+    useSuggestion.type = "button";
+    useSuggestion.className = "secondary-button";
+    useSuggestion.addEventListener("click", () => copySuggestion(score));
+    details.append(useSuggestion);
+    item.append(details);
+    return item;
+  }));
+  byId("score-results").hidden = false;
+}
+
+function scoreFields(pairs) {
+  const list = document.createElement("dl");
+  for (const [title, value] of pairs) {
+    if (value) list.append(element("dt", title), element("dd", value));
+  }
+  return list;
+}
+
+function renderSimulatedVotes(rawScores) {
+  const disclosure = document.createElement("details");
+  const votes = document.createElement("ul");
+  votes.append(...Object.entries(rawScores).map(([role, vote]) => element(
+    "li", `${labels.modelRoles[role]} · ${formatNumber(vote.score)} · ${labels.technologies[vote.recommended_technology]}`,
+  )));
+  disclosure.append(element("summary", labels.simulatedVotes), votes);
+  return disclosure;
+}
+
+function copySuggestion(score) {
+  if (scenarioEditor.inert) return;
+  const group = Array.from(byId("step-overrides").children).find(item => item.dataset.stepId === score.step_id);
+  group.open = true;
+  const technology = group.querySelector("[name=technology]");
+  technology.value = score.recommended_technology;
+  group.querySelector("[name=rationale]").value = score.rationale;
+  const control = group.querySelector("[name=human_control]");
+  if (control) control.value = score.human_control ?? "";
+  byId("scenario-status").textContent = labels.suggestionCopied;
+  technology.focus();
+}
 
 function emptyScenario() {
   return {
@@ -308,6 +422,7 @@ async function submitScenario(body, action = "scenario") {
   renderIssues([], errorList);
   status.textContent = labels.scenarioCalculating;
   const buttons = document.querySelectorAll("#process-form button, #scenario-panel button");
+  scenarioEditor.inert = true;
   for (const button of buttons) button.disabled = true;
   try {
     const response = await fetch(`/api/processes/${sessionId}/${action}`, {
@@ -339,6 +454,7 @@ async function submitScenario(body, action = "scenario") {
   } catch {
     if (activeProcess.session_id === sessionId) status.textContent = labels.scenarioFailed;
   } finally {
+    scenarioEditor.inert = false;
     for (const button of buttons) button.disabled = false;
   }
 }

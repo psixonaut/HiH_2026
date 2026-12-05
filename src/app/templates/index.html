@@ -8,7 +8,6 @@
 </head>
 <body>
   <header class="topbar"><div class="shell brand">
-    <span class="brand-mark" aria-hidden="true"></span>
     <span data-label="appName"></span>
   </div></header>
   <main class="shell">
@@ -47,6 +46,23 @@
         <p id="comparison-context" class="context-banner" role="status" hidden></p>
         <div class="kpi-scroll"><table id="kpi-table"></table></div>
         <dl id="savings"></dl>
+      </div>
+    </section>
+    <section class="panel score-panel" id="score-panel" aria-labelledby="score-title" hidden>
+      <header class="panel-heading score-heading">
+        <h2 id="score-title" data-label="scoringTitle"></h2>
+        <button type="button" id="run-scoring" data-label="runScoring"></button>
+      </header>
+      <div class="score-content">
+        <p class="mock-notice" data-label="developmentMock"></p>
+        <p id="score-status" role="status"></p>
+        <div id="score-results" hidden>
+          <details id="score-health">
+            <summary data-label="simulatedHealth"></summary>
+            <ul id="score-health-roles"></ul>
+          </details>
+          <ol id="step-scores" class="step-scores"></ol>
+        </div>
       </div>
     </section>
     <section class="panel scenario-panel" id="scenario-panel" aria-labelledby="scenario-title" hidden>

@@ -51,7 +51,7 @@ async def upload_process(request: Request) -> UploadedProcess:
     )
 
 
-def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
+def get_snapshot(request: Request, session_id: str) -> ProcessSnapshot:
     snapshot = request.app.state.snapshots.get(session_id)
     if snapshot is None:
         raise HTTPException(status_code=404, detail=message("unknown_session"))
@@ -60,7 +60,7 @@ def _snapshot(request: Request, session_id: str) -> ProcessSnapshot:
 
 @router.post("/{session_id}/scenario")
 async def apply_process_scenario(request: Request, session_id: str) -> AppliedScenario:
-    snapshot = _snapshot(request, session_id)
+    snapshot = get_snapshot(request, session_id)
     scenario = await read_json(request)
     comparison = snapshot.compare(scenario)
     return AppliedScenario(scenario=scenario, comparison=comparison)
@@ -68,4 +68,4 @@ async def apply_process_scenario(request: Request, session_id: str) -> AppliedSc
 
 @router.post("/{session_id}/reset")
 def reset_process_scenario(request: Request, session_id: str) -> Comparison:
-    return _snapshot(request, session_id).reset()
+    return get_snapshot(request, session_id).reset()
