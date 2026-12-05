@@ -65,6 +65,11 @@ function element(tag, text) {
   return node;
 }
 
+const glossaryNames = {...labels.metrics, ...labels.policies, ...labels.savings};
+byId("glossary-terms").append(...Object.entries(labels.glossary).flatMap(([term, definition]) => [
+  element("dt", glossaryNames[term]), element("dd", definition),
+]));
+
 function updateGraphControls() {
   const limit = graph.scrollWidth - graph.clientWidth;
   graphControls.hidden = limit <= 1;
@@ -134,6 +139,7 @@ function renderProcess(process, toBe, {resetScroll = false} = {}) {
     facts.append(role, action);
     const policy = inputField("span", labels.policies[step.automation_policy], `${source}.automation_policy`);
     policy.className = `sticker policy-${step.automation_policy}`;
+    if (labels.glossary[step.automation_policy]) policy.title = labels.glossary[step.automation_policy];
     const error = inputField("span", `${labels.errorRate} ${errorRate}`, step.error_rate == null ? null : `${source}.error_rate`);
     const policyFacts = document.createElement("p");
     policyFacts.className = "step-facts";
@@ -265,6 +271,7 @@ function stepTimes(title, step, source, before) {
     const label = inputField("span", `${labels[time]} ${formatNumber(step[minutes])} ${labels.minutes}`,
       source && `${source}.${minutes}`);
     label.className = `time-label time-label-${time}`;
+    label.title = labels.glossary[time === "processing" ? "active_minutes" : "waiting_minutes"];
     const change = before ? step[minutes] - before[minutes] : 0;
     if (change) {
       const delta = element("span", `${change > 0 ? "+" : ""}${formatNumber(change)} ${labels.minutes}`);
@@ -326,7 +333,9 @@ function renderMetrics(before, after, delta, context, toBe) {
       formula.append(element("p", `${name} · ${expression} ≈ ${value}`));
     }
     formula.append(element("small", labels.metricFormulaRounding));
-    card.append(element("h3", title), values);
+    const heading = element("h3", title);
+    if (labels.glossary[key]) heading.title = labels.glossary[key];
+    card.append(heading, values);
     if (after) {
       const change = -delta[metricDeltas[key]];
       const sign = change === 0 ? "" : change < 0 ? "↓ " : "↑ +";
@@ -337,7 +346,9 @@ function renderMetrics(before, after, delta, context, toBe) {
   }));
   byId("savings").replaceChildren(...(delta ? Object.entries(labels.savings).map(([key, title]) => {
     const pair = document.createElement("div");
-    pair.append(element("dt", title), element("dd", formatNumber(delta[key])));
+    const term = element("dt", title);
+    if (labels.glossary[key]) term.title = labels.glossary[key];
+    pair.append(term, element("dd", formatNumber(delta[key])));
     return pair;
   }) : []));
   byId("savings").hidden = !delta;
