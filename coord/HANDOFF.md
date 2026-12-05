@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T79 and scenario export)
+
+- The scoring report always emits nullable `human_control` and the deterministic `human_control_required` flag. An automated `human_review` result without control returns a localized validation failure. The scenario editor stays usable.
+- The new download action exports the last applied, validated To-Be rather than unsaved edits. Edge verified P001 export against the published schema and re-imported it to the same KPIs. All 119 tests passed.
+
 ## 2026-12-05, Agent A (T82 verdict labels)
 
 - Added configured verdict badges beside scores and an explicit no-change label for already-automated steps. The score scale uses Q6's automation meaning. Verified 118 tests and Edge checks on P001 and P003 from 320 to 1,366 pixels.

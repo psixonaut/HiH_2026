@@ -270,6 +270,7 @@ async function openProcess(readBody, fromExample = false) {
     renderScoringMetadata({});
     loadScoringMetadata(activeProcess, true);
     currentScenario = emptyScenario();
+    byId("export-scenario").hidden = true;
     byId("scenario-import").reset();
     byId("scenario-status").textContent = "";
     renderIssues([], byId("scenario-issues"));
@@ -311,7 +312,7 @@ scoreButton.addEventListener("click", async () => {
     const data = await response.json();
     if (activeProcess !== process) return;
     if (!response.ok) {
-      status.textContent = labels.scoringFailed;
+      status.textContent = typeof data.detail === "string" ? data.detail : labels.scoringFailed;
       return;
     }
     if (data.backend === "unconfigured") {
@@ -682,12 +683,14 @@ async function submitScenario(body, action = "scenario") {
     }
     if (action === "reset") {
       currentScenario = emptyScenario();
+      byId("export-scenario").hidden = true;
       byId("scenario-import").reset();
       renderProcess(data.as_is);
       renderMetrics(data.as_is_metrics);
       status.textContent = labels.scenarioReset;
     } else {
       currentScenario = data.scenario;
+      byId("export-scenario").hidden = false;
       const result = data.comparison;
       renderProcess(result.as_is, result.to_be);
       renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta, result.comparison_context);
@@ -715,6 +718,16 @@ scenarioEditor.addEventListener("submit", async event => {
 
 byId("reset-scenario").addEventListener("click", async () => {
   await submitScenario(undefined, "reset");
+});
+
+byId("export-scenario").addEventListener("click", () => {
+  const json = JSON.stringify(currentScenario, null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "scenario.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 });
 
 loadExamples();
