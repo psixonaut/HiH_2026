@@ -41,6 +41,7 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T32] UI: baseline table view with date of last change | A | todo
 - [T25] "About" page disclosing scoring thresholds and algorithm (diagnostic disclosure already on main) | A | todo
 - [T24] Core API tests (TestClient) + browser smoke-test checklist | A | done
+- [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | review
 
 ## B: AI pipeline
 - [T26] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
