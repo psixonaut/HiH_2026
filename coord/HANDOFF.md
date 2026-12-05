@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T64 deterministic risk checks)
+
+- Added a collapsed, app-only risk disclosure for high errors, long waiting and mandatory human review. The checks use input diagnostics and policy and do not request model wording.
+- Edge verified the P001 risks and human approval check on a 390 px viewport.
+
 ## 2026-12-05, Agent A (T75 print and accessibility)
 
 - Added a print layout that expands the stage rail, removes editing controls and prints the KPI and recommendation content. Improved keyboard focus visibility on the dark header and model panel.
