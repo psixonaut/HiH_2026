@@ -19,7 +19,15 @@
         <summary data-label="glossaryTitle"></summary>
         <dl id="glossary-terms"></dl>
       </details>
+      <button type="button" class="secondary-button" id="open-demo-guide" popovertarget="demo-guide" data-label="demoGuide"></button>
     </header>
+    <aside id="demo-guide" popover aria-labelledby="demo-guide-title">
+      <div class="demo-guide-heading">
+        <h2 id="demo-guide-title" data-label="demoGuide"></h2>
+        <button type="button" class="secondary-button" popovertarget="demo-guide" popovertargetaction="hide" data-label="closeGuide"></button>
+      </div>
+      <ol id="demo-guide-steps"></ol>
+    </aside>
     <nav id="process-nav" class="process-nav" aria-labelledby="process-nav-title" hidden>
       <span class="visually-hidden" id="process-nav-title" data-label="processNav"></span>
       <a href="#graph-panel" data-label="navSteps"></a>
