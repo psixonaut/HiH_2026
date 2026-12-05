@@ -122,7 +122,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T71] [P2] Guided demo mode: an optional checklist overlay that follows the jury script (upload, As-Is, KPIs, problems, To-Be, edit a coefficient, recalculation) | A | todo
 - [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A | todo
 - [T73] [P2-fast] English UI toggle using a second translations file next to `ru.json` | A | todo
-- [T74] [P2-fast] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A (Codex) | doing
+- [T74] [P2-fast] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A (Codex) | done
 - [T75] [P2-fast] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
 
 ## Implementation audit (2026-12-05)
@@ -136,7 +136,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T28, T32, T59 and T60 are wired to the scoring contract. T37 still needs the actual scorer, baseline and live-backend checks.
 - T61 supports schema-valid import and export of applied scenarios, verified with a browser round trip. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
 - T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
-- T45 was rehearsed successfully in Edge with the development backend. T95 covered the production offline factory in a browser with fresh input and P001–P003. T37/T45 still need the live-model rehearsal. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
+- T45 was rehearsed successfully in Edge with the development backend. T95 covered the production offline factory in a browser with fresh input and P001–P003. T37/T45 still need the live-model rehearsal. T74 adds a reusable offline screenshot runner. T75 has local responsive checks and still needs a print pass.
 
 ## References in earlier handoff notes
 
