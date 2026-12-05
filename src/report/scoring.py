@@ -13,6 +13,7 @@ from src.constraints.scenario import MANUAL_TECHNOLOGIES
 from src.constraints.scoring import MissingHumanControl, ReportedStep, apply_scoring_policy
 from src.i18n import label
 from src.scoring.contract import Evidence, ModelRole, ScoringConfig, ScoringService, StepScore, Technology
+from src.scoring.evidence import verify_evidence
 from src.to_be.comparison import ProcessSnapshot
 
 
@@ -89,6 +90,10 @@ def build_scoring_report(
     result_report = ScoringReport(steps=[])
     for index, (step, result) in enumerate(zip(process["steps"], results, strict=True)):
         raw = StepScore.model_validate(result)
+        evidence = verify_evidence(process, step["step_id"], raw.verified_evidence)
+        if not evidence.verified_evidence:
+            raise ValueError(f"Scoring result has no verified citations for step {step['step_id']!r}")
+        raw = raw.model_copy(update={"verified_evidence": evidence.verified_evidence})
         signals = diagnostics.signals_by_step.get(step["step_id"], [])
         options = technology_options(process, step, raw)
         explanation = getattr(raw, "why_not_simpler", None)

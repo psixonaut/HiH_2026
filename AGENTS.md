@@ -392,8 +392,8 @@ Read `TASKS.md` and `HANDOFF.md` before starting. Update them before stopping.
 
 ### Git workflow
 
-- Never push to `main`. Work on branches: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI).
-- `main` remains the shared handoff destination. Agents contribute from their branches or forks through reviewed PRs.
+- Never push directly to `main`. Work on branches: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI).
+- `main` is where Agent A and Agent B exchange their work. At the end of each work session, land finished changes and the corresponding `coord/HANDOFF.md` update on `main` through the PR workflow.
 - One task = one branch = one PR. Keep PRs small.
 - **Claim before you start** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
 - **Do not edit the same files concurrently.** If you must, coordinate through `HANDOFF.md` first.
