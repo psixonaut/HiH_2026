@@ -87,7 +87,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T52] [P1] Validation UX: errors point to the exact step/field with a "how to fix" hint; a built-in "broken JSON" example so the demo can show validation (the brief asks to show a validation example) | A | todo
 - [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A | todo
 - [T54] [P1] KPI dashboard: cards for active / waiting / cycle / monthly hours / monthly cost, As-Is vs To-Be deltas with arrows and units, a "how it is calculated" popover per KPI showing the published formula with the current numbers, rounding as in CALCULATION_RULES.md | A | todo
-- [T55] [P1] Facts / proposals / assumptions: three visible badge types across the UI (fact = from input, proposal = from rules or models, assumption = editable and not proven). This is a non-functional requirement of the brief; promote to P0 if time allows | A (Codex) | doing
+- [T55] [P0] Facts / proposals / assumptions: visible badges distinguish source values, scorer recommendations and editable scenario inputs | A (Codex) | done
 - [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done
 - [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A | todo
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A | todo
@@ -118,7 +118,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T52 has field paths and localized validation messages. The built-in invalid example and targeted recovery UX remain open.
 - T53 has policy and bottleneck stickers and wraps long names. Timing bars, node colors and field tooltips remain open.
 - T54 has server-calculated KPIs and scenario savings. The dashboard cards and calculation popovers remain open.
-- T55 has separated observations, proposals and effect hypotheses. The three badge types remain open. T56 adds recommendation filters and shows the scorer's rationale for manual and rule-based choices.
+- T55 labels source facts, recommendations and scenario assumptions. T56 adds recommendation filters and shows the scorer's rationale for manual and rule-based choices.
 - T57 and T58 have shared-graph comparison, mutually exclusive time inputs, global reset and a comparison-context banner. View toggles, delta chips, sliders, live recalculation and per-step reset remain open.
 - T28, T32, T59 and T60 are wired to the scoring contract. T37 still needs the actual scorer, baseline and live-backend checks.
 - T61 supports schema-valid import and export of applied scenarios, verified with a browser round trip. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.

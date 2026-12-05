@@ -148,8 +148,11 @@ function renderDiagnostics(diagnostics) {
 function stepTimes(title, step, source) {
   const block = document.createElement("div");
   block.className = "time-block";
+  const badge = element("span", source ? labels.factBadge : labels.assumptionBadge);
+  badge.className = source ? "sticker source-fact" : "sticker source-assumption";
   block.append(
     element("strong", title),
+    badge,
     inputField("span", `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`, source && `${source}.processing_min`),
     inputField("span", `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`, source && `${source}.waiting_min`),
   );
@@ -423,13 +426,16 @@ function renderScores(steps, report) {
     const rationaleLabel = {
       manual: labels.scoreKeepReason, none: labels.scoreKeepReason, rules_api: labels.scoreRulesReason,
     }[technology] ?? labels.rationale;
-    const proposal = scoreFields([
+    const proposal = document.createElement("div");
+    proposal.className = "score-proposal";
+    const proposalBadge = element("span", labels.proposalBadge);
+    proposalBadge.className = "sticker source-proposal";
+    proposal.append(proposalBadge, scoreFields([
       [labels.technology, labels.technologies[score.recommended_technology]],
       [rationaleLabel, score.rationale],
       [labels.scoreLimitation, score.limitation],
       [labels.human_control, score.human_control],
-    ]);
-    proposal.className = "score-proposal";
+    ]));
     details.append(proposal);
     if (score.suggested_ai_tool) {
       details.append(scoreFields([[
