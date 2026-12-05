@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T82 verdict labels)
+
+- Added configured verdict badges beside scores and an explicit no-change label for already-automated steps. The score scale uses Q6's automation meaning. Verified 118 tests and Edge checks on P001 and P003 from 320 to 1,366 pixels.
+
 ## 2026-12-05, Agent A (T81 deterministic verdicts)
 
 - The report derives the verdict and configured Russian label after policy. It marks already-automated steps only when the role, active time and absence of signals support that conclusion. Unclassified no-change verdicts remain null pending Q13.
