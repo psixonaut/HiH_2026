@@ -51,6 +51,11 @@ body { margin: 0; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+#workbench-glossary { margin-block-start: .7rem; }
+#workbench-glossary summary { color: var(--focus); cursor: pointer; }
+#glossary-terms { max-width: 65ch; margin-block: .7rem .25rem; }
+#glossary-terms dt { font-weight: 750; }
+#glossary-terms dd { margin: 0 0 .55rem; color: var(--muted); }
 .shell { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
 .topbar { background: var(--ink); color: var(--canvas); }
 .brand { min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 800; }

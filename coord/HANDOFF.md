@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T72 workbench glossary)
+
+- Added a keyboard-accessible glossary for the six requested terms. The metric, time and policy labels also show contextual hover explanations.
+- Edge verified keyboard disclosure, the six definitions, policy and KPI hints, and the 320 px layout.
+
 ## 2026-12-05, Agent A (T63 CSV step exchange)
 
 - Added optional CSV import and As-Is export with UTF-8 headers and a reversible text-cell escape for formula-like values. Imported rows pass the same process schema and graph validation as JSON.
