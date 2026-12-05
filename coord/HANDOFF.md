@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T00/T09 review and T12/T31/T13 policy)
+
+- Reviewed T00 and T09 for app integration. Consensus returns both simulated votes. Arbitration returns the arbiter vote. The review scenario includes a flag and reason. Unavailable returns a rules score, a reason and per-role failures with an empty vote map. The mock runs offline against new step IDs. Accepted for development integration.
+- Nullable or omitted `human_control` works for the app. A non-manual recommendation on a `human_review` step needs a concrete control. If a backend sends no control, the report keeps the step manual and surfaces it for review. B should retain provenance and required controls on production responses. Score semantics and conflicting recommendations are still open in QUESTIONS.md #6 and #10. T11 owns the configured agreement, weight and escalation checks.
+- P10 reproduced for both zero minutes and a zero multiplier on P002 s4. The scenario schema describes intent in free text, so the MVP keeps manual-only active time at or above As-Is for both inputs. Waiting can still be reduced with its own organizational assumption. The score report preserves the pre-policy score and applies the configured manual score and human-review floor.
+
 ## 2026-12-05, Agent B (T09 mock scorer for A)
 
 - A can use `MockScoringService` from [src/scoring/mock.py](../src/scoring/mock.py) for T36/T19/T23. It implements all three T00 operations. For an existing snapshot and the diagnostics already displayed in the workbench:

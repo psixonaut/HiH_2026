@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from src.app.main import app
@@ -97,6 +98,35 @@ def test_scenario_api_recalculates_both_sides_and_can_reset():
     assert reset["as_is"] == reset["to_be"] == process
     assert reset["as_is_metrics"] == reset["to_be_metrics"] == upload["as_is_metrics"]
     assert not reset["comparison_context"]["active"]
+
+
+@pytest.mark.parametrize("field", ["processing_min", "processing_factor"])
+def test_p10_manual_step_cannot_reduce_active_time_but_can_reduce_waiting(field):
+    process = load_example_processes()["P002"]
+    upload = client.post("/api/processes", json=process).json()
+    url = f"/api/processes/{upload['session_id']}/scenario"
+    manual = next(step for step in process["steps"] if step["automation_policy"] == "manual_only")
+    override = {
+        "step_id": manual["step_id"], "technology": "manual", "rationale": "Операция выполняется вручную.",
+        "waiting_min": 0, "waiting_assumption": "Передать задачу исполнителю вне очереди.",
+        field: 0, "processing_assumption": "Этап полностью автоматизирован.",
+    }
+    scenario = {"scenario_id": "p10", "name": "Проверка политики", "process_id": process["process_id"],
+                "step_overrides": [override]}
+    response = client.post(url, json=scenario)
+    assert response.status_code == 422
+    [issue] = response.json()["issues"]
+    assert issue["code"] == "manual_only_processing_reduction"
+    assert issue["path"] == ["step_overrides", 0, field]
+
+    override.pop(field)
+    override.pop("processing_assumption")
+    response = client.post(url, json=scenario)
+    assert response.status_code == 200
+    steps = response.json()["comparison"]["to_be"]["steps"]
+    changed = next(step for step in steps if step["step_id"] == manual["step_id"])
+    assert changed["processing_min"] == manual["processing_min"]
+    assert changed["waiting_min"] == 0 < manual["waiting_min"]
 
 
 def test_p09_optimized_process_has_no_threshold_signals():

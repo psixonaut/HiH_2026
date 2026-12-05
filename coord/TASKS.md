@@ -20,9 +20,9 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T06] KPI calculator per CALCULATION_RULES.md (P02, P08) | A | done
 - [T07] Apply To-Be scenario, idempotent factors, immutable As-Is (P03, P12, P16) | A | done
 - [T08] comparison_context: volume / rate overrides + reset (P04, P05) | A | done
-- [T12] Apply automation_policy to StepScore (To-Be scenario restrictions already on main) | A | todo
-- [T31] Enforce 0.3 floor for human_review + keep raw and floored score | A | todo
-- [T13] Report output (per-step final score, resolved_by, rationale, human_control) | A | todo
+- [T12] Apply automation_policy to StepScore (To-Be scenario restrictions already on main) | A (Codex) | review
+- [T31] Enforce 0.3 floor for human_review + keep raw and floored score | A (Codex) | review
+- [T13] Report output (per-step final score, resolved_by, rationale, human_control) | A (Codex) | review
 - [T15] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | done
 - [T39] Wire proposed problem detection from config/scoring.yaml into the app and disclose the rule criteria (see QUESTIONS.md #7) | A | todo
 

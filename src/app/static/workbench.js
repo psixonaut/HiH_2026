@@ -259,11 +259,15 @@ function timeControls(time, step, override) {
   });
   updateTimeControls();
 
+  const assumptionLabel = field(`${time}_assumption`, assumption);
+  if (time === "waiting" && step.automation_policy === "manual_only") {
+    assumptionLabel.firstChild.textContent = labels.manualWaitingAssumption;
+  }
   group.append(
     element("legend", `${labels[time]} · ${formatNumber(step[minutes])} ${labels.minutes}`),
     field(`${time}Mode`, mode),
     field("timeValue", value),
-    field(`${time}_assumption`, assumption),
+    assumptionLabel,
   );
   return group;
 }
