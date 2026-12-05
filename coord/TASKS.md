@@ -59,9 +59,9 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
 
 ## Deliverables and demo readiness (from the official brief)
-- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A | todo
-- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A | todo
-- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A | todo
+- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | review
+- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | review
+- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | review
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A | todo
 - [T45] [P0] Demo script rehearsal exactly as the jury runs it (unknown JSON, As-Is, KPIs, problems, To-Be, edit coefficient, recalculation, validation example) | A+B | todo
 - [T46] [P0] Presentation | Human | todo
