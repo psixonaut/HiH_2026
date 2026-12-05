@@ -102,6 +102,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T56] [P1] Recommendation cards with problem, input signals, technology, rationale, limitation and effect hypothesis, including filters and rationale for manual or rule-based choices | A (Codex) | done
 - [T57] [P1] Side-by-side As-Is vs To-Be on the same graph layout, changed steps highlighted, delta chips on active and waiting, toggle between side-by-side and overlay | A (Codex) | done
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A (Codex) | done
+- [T97] [P1] Recheck live editor drafts after mode changes and reveal collapsed fields that block Apply | A (Codex) | doing
 - [T59] [P1] "Data and assumptions" panel per recommendation: input fields, threshold comparisons, effect hypothesis and methodology link | A (Codex) | done
 - [T60] [P1] Scoring progress, separate unconfigured and failed states, model-health disclosure and fallback label (live verification under T37) | A (Codex) | done
 - [T61] [P1] To-Be scenario in the UI: upload a scenario JSON with per-step validation errors and export the applied scenario for a schema-valid round trip | A (Codex) | done
