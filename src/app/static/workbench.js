@@ -1,3 +1,5 @@
+import {createModelPanel} from "./model-panel.js";
+
 const labels = await fetch("/i18n/ru.json").then(response => response.json());
 document.title = labels.appName;
 for (const element of document.querySelectorAll("[data-label]")) {
@@ -10,6 +12,7 @@ const graph = byId("process-graph");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
+const modelPanel = createModelPanel(labels);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
 let activeProcess;
@@ -266,6 +269,7 @@ async function openProcess(readBody, fromExample = false) {
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
     byId("score-status").textContent = "";
+    modelPanel.setProcess(data.as_is.steps);
     byId("score-results").hidden = true;
     byId("step-scores").replaceChildren();
     scoreButton.disabled = false;
@@ -303,6 +307,8 @@ scoreButton.addEventListener("click", async () => {
   const status = byId("score-status");
   scoreButton.disabled = true;
   byId("score-results").hidden = true;
+  process.scoreReport = null;
+  modelPanel.setReport("pending");
   process.evidenceFields.clear();
   applyEvidenceHighlights();
   status.textContent = labels.scoringRunning;
@@ -316,14 +322,17 @@ scoreButton.addEventListener("click", async () => {
     if (activeProcess !== process) return;
     if (!response.ok) {
       status.textContent = typeof data.detail === "string" ? data.detail : labels.scoringFailed;
+      modelPanel.setReport("failed");
       return;
     }
     if (data.backend === "unconfigured") {
       status.textContent = labels.scoringUnconfigured;
+      modelPanel.setReport("unconfigured");
       return;
     }
     byId("mock-notice").hidden = data.backend !== "development_mock";
     process.scoreReport = data;
+    modelPanel.setReport("ready", data);
     process.evidenceFields = new Set(data.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
     applyEvidenceHighlights();
     renderScores(process.as_is.steps, data);
@@ -332,7 +341,10 @@ scoreButton.addEventListener("click", async () => {
     }
     status.textContent = labels.scoringReady;
   } catch {
-    if (activeProcess === process) status.textContent = labels.scoringFailed;
+    if (activeProcess === process) {
+      status.textContent = labels.scoringFailed;
+      modelPanel.setReport("failed");
+    }
   } finally {
     if (activeProcess === process) {
       scoreButton.disabled = false;
@@ -351,6 +363,7 @@ async function loadScoringMetadata(process, showEmptyStatus) {
     renderScoringMetadata(data);
     if (showEmptyStatus && data.backend === "unconfigured" && !scoreButton.disabled) {
       byId("score-status").textContent = labels.scoringUnconfigured;
+      modelPanel.setReport("unconfigured");
     }
   } catch {
     if (activeProcess === process && request === metadataRequest) {
@@ -462,9 +475,11 @@ function renderScores(steps, report, openStep = null) {
     if (score.constraint_applied) details.append(element("p", labels.scoreConstraint));
     if (score.fallback_reason) details.append(element("p", score.fallback_reason));
     details.append(renderScoreData(steps[index], score));
-    if (Object.keys(score.raw_scores).length) {
-      details.append(renderModelVotes(score.raw_scores, report.backend === "development_mock"));
-    }
+    const showVotes = element("button", labels.modelPanelShowStep);
+    showVotes.type = "button";
+    showVotes.className = "secondary-button";
+    showVotes.addEventListener("click", () => modelPanel.selectStep(score.step_id));
+    details.append(showVotes);
     const useSuggestion = element("button", labels.useSuggestion);
     useSuggestion.type = "button";
     useSuggestion.className = "secondary-button";
@@ -536,6 +551,7 @@ async function chooseTechnology(score, option, revision) {
       return;
     }
     report.steps = report.steps.map(step => step.step_id === selected.step_id ? selected : step);
+    modelPanel.setReport("ready", report);
     process.evidenceFields = new Set(report.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
     applyEvidenceHighlights();
     renderScores(process.as_is.steps, report, selected.step_id);
@@ -605,16 +621,6 @@ function scoreFields(pairs) {
     if (value) list.append(element("dt", title), element("dd", value));
   }
   return list;
-}
-
-function renderModelVotes(rawScores, mock) {
-  const disclosure = document.createElement("details");
-  const votes = document.createElement("ul");
-  votes.append(...Object.entries(rawScores).map(([role, vote]) => element(
-    "li", `${labels.modelRoles[role]} · ${formatNumber(vote.score)} · ${labels.technologies[vote.recommended_technology]}`,
-  )));
-  disclosure.append(element("summary", mock ? labels.simulatedVotes : labels.modelVotes), votes);
-  return disclosure;
 }
 
 function copySuggestion(score, {provisional = false} = {}) {

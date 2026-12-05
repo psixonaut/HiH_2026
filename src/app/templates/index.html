@@ -75,7 +75,23 @@
       </header>
       <div class="score-content">
         <p class="mock-notice" id="mock-notice" data-label="developmentMock" hidden></p>
-        <p id="score-status" role="status"></p>
+        <section class="model-panel" id="model-panel" aria-labelledby="model-panel-title" data-phase="idle">
+          <header class="model-panel-heading">
+            <div>
+              <h3 id="model-panel-title" data-label="modelPanelTitle"></h3>
+              <p id="score-status" role="status"></p>
+            </div>
+            <label for="model-panel-step">
+              <span data-label="modelPanelStep"></span>
+              <select id="model-panel-step"></select>
+            </label>
+          </header>
+          <div class="model-panel-votes" id="model-panel-votes"></div>
+          <footer class="model-panel-footer">
+            <p data-label="scoreScale"></p>
+            <p id="model-panel-resolution" hidden></p>
+          </footer>
+        </section>
         <details id="score-health">
           <summary data-label="modelHealth"></summary>
           <p id="score-health-empty" data-label="scoringDataMissing"></p>
