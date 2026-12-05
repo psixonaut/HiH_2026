@@ -50,7 +50,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | todo
 - [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
 - [T35] [P1] `eval/` script: run pipeline on the 15 public steps (P001-P003), report agreement rate, arbiter rate, JSON validity, latency | B | todo
-- [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none` | B | todo
+- [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none`. Recommend `classic_ml` only with evidence of a large, repetitive workload (Q14) | B | todo
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
@@ -62,6 +62,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 
 ## Decisions Q6, Q9, Q11 and Q12
 
+- [T85] [P0] Record the classic ML eligibility and implementation-cost label | A (Codex) | done
 - [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A | todo
 - [T80] [P0] Arbiter fallback chain in `models.yaml` (Gemma 4 12B, then Ministral 3 8B or Gemma 4 E4B, then GigaChat 3.1 Lightning): T33 measures each and picks the first that fits, never sharing a provider with a scorer | B | todo
 - [T81] [P0] Verdict mapping in code: band x technology family to one of six verdicts, policy overrides, `already_automated` flag, Russian labels from `verdicts` in scoring.yaml; tests on the public steps and on fixtures that hit the middle verdicts | A | todo

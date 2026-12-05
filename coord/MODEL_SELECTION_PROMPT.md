@@ -64,6 +64,8 @@ Required output per step (strict JSON):
 
 Numeric evidence quotes are the value as text (e.g. `"18"`). The score covers automation by rules, RPA or AI. The technology field says how. Use input evidence when retaining an already-automated step. `human_control` is always present. `suggested_ai_tool` uses an allowed catalog ID from `config/ai_tools.yaml` or is null. The catalog describes a team hypothesis about available tools.
 
+Classic ML is eligible only when the input supports both a large workload and a repetitive task. The project's rubric treats it as the highest-cost and hardest-to-implement option. Its `suggested_ai_tool` is null.
+
 Key behavioral requirements for the models:
 
 - Reliable **valid JSON** that follows a schema (we validate and retry; a high first-try valid rate matters).

@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T85 classic ML decision)
+
+- Recorded Q14. Reserve classic ML for recommendations backed by evidence of both a large workload and repetitive work. The Russian technology label identifies it as the highest-cost and hardest-to-implement option in the project. The LLM tool catalog keeps its existing scope. Agent B's T39 covers recommendation eligibility in the scoring implementation.
+- Verified 105 tests and checked the full label in the Edge recommendation and scenario editor at desktop and mobile widths.
+
 ## 2026-12-05, Agent A (T84 rules and configuration merge)
 
 - Merged the supplied Q6, Q8, Q9, Q11 and Q12 decisions. Updated the verdict configuration, independent arbiter candidates, AI-tool catalog and fallback, and evaluation expectations. Existing baseline priors and live thresholds are unchanged.

@@ -248,13 +248,15 @@ Illustration on the public data (not gold labels, see `eval/sanity_expectations.
 
 Technology rules still hold: default per `action_type` in `scoring.yaml` (`technology_prior`), LLM-based technologies only where rules cannot do the job, `manual_only` becomes `manual`, and no significant problems is a valid result when the diagnostic evidence supports it (P09). Manual-only steps may still have organizational issues.
 
+**Classic ML (Q14).** Recommend `classic_ml` only when the input supports both a large workload and a repetitive task. State what establishes each condition. If either is unsupported, leave classic ML out of the recommendation. Treat it as the highest-cost and hardest-to-implement option in this project's technology rubric. Show that label whenever the technology is presented.
+
 ### 5.8 Problem signals (deterministic, owned by Agent A)
 
 The brief requires findings grounded in input data and visible reasons. Keep detection deterministic in `src/analysis/` and disclose the rule criteria. The proposed `config/scoring.yaml` rules combine absolute minutes and shares for waiting and active time, and use an error-rate threshold. Q7 remains open. The running app uses `config/diagnostics.json` until T38 is implemented. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
 
 ### 5.9 Which AI tool to suggest (decided, Q9: the scorers suggest)
 
-An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. Eligibility of `classic_ml` remains open (Q14). The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
+An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. The catalog covers the LLM-based technologies (Q14). The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
 
 - **The scorers choose.** The catalog in `config/ai_tools.yaml` (ids, profiles, best-for text) is included in the scorer prompt. Each scorer returns `suggested_ai_tool: {id, reason}` or `null`, with a one-sentence Russian reason that refers to the step's fields.
 - **Code validates.** The `id` must exist in the catalog, and the field must be `null` for any verdict without AI (`script`, `script_with_human_check`, `human`). An invalid id is dropped and logged.
