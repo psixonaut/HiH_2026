@@ -21,7 +21,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T31] [P0] Enforce 0.3 floor for human_review + keep raw and floored score | A (Codex) | done
 - [T13] [P0] Report output (per-step final score, resolved_by, rationale, human_control) | A (Codex) | done
 - [T15] [P0] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | done
-- [T38] [P0] `src/analysis/` problem signals from config thresholds, with unit tests on P001-P003 (P003 must give no signals). Wire the proposed `config/scoring.yaml` thresholds into the app and disclose the rule criteria (see QUESTIONS.md #7) | A | todo
+- [T38] [P0] Apply the Q7-approved `config/scoring.yaml` diagnostic criteria in `src/analysis/`. Disclose absolute and share criteria in the workbench and About page, and test P001-P003 including no signals for P003 | A | todo
 
 ## A: web app (backend + frontend)
 - [T16] [P0] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done
@@ -54,7 +54,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
-- [T86] [P0] Merge the confirmed Q7 diagnostic rules | A (Codex) | doing
+- [T86] [P0] Merge the confirmed Q7 diagnostic rules | A (Codex) | done
 - [T84] [P0] Merge the supplied rules, configurations and task decisions into the repository | A (Codex) | done
 - [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done

@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T86 diagnostic rules confirmed)
+
+- Recorded Q7 as decided. The approved thresholds are 30 minutes and 15% of cycle for long waiting, 5% for errors, and 10 minutes and 25% of total active time for heavy active work.
+- Preserved Q13, Q14, and the later scoring terminology. The attached values match the existing YAML values. This rules update unblocks T38. Live signals still use `config/diagnostics.json` until that implementation lands.
+
 ## 2026-12-05, Agent A (T85 classic ML decision)
 
 - Recorded Q14. Reserve classic ML for recommendations backed by evidence of both a large workload and repetitive work. The Russian technology label identifies it as the highest-cost and hardest-to-implement option in the project. The LLM tool catalog keeps its existing scope. Agent B's T39 covers recommendation eligibility in the scoring implementation.

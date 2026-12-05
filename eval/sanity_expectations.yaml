@@ -2,7 +2,7 @@
 # NOT human gold labels. "hard" follows directly from case rules and must always pass.
 # "soft" are proposals: each states its source; a human must confirm before they count as gold.
 # Scores: 0 = automation suitable, 1 = human only (see AGENTS.md 5.7, QUESTIONS #6).
-# Signal expectations describe the proposed scoring.yaml criteria. The live app still reads
+# Signal expectations describe the Q7-approved scoring.yaml criteria. The live app still reads
 # config/diagnostics.json. T35 and T37 cover scoring and recommendation verification.
 
 hard:                     # derived from automation_policy and the case rules
