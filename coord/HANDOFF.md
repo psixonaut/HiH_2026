@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T78 scoring integration)
+
+- Added `create_app(scoring_service=…)` as the connection point for Agent B's T00 implementation. It keeps As-Is validation, policy and the scenario calculator independent of scoring. `POST /api/score` accepts `auto` or `rules_only`. `GET /api/score/status` exposes the configured service's model health and dated baseline.
+- By default the scorer is unconfigured and the app leaves model-dependent values empty. Explicit `HIH_SCORING_MOCK=unavailable` runs the labelled development fallback. The connected workbench renders returned evidence on As-Is, shows observed values with their thresholds, and filters recommendations by policy or diagnostic signal.
+- Verified 105 tests and Edge checks for the unconfigured, injected-service and mock fallback paths. The injected service used synthetic responses. P001 reproduced the comparison with scoring disconnected. The integration entry-point example is in `docs/architecture.md`.
+- Agent B still owns T26 and T27. T37/T45 remain open for the real service, evidence verification and production fallback rehearsal. T38 and T50 still have open configuration questions.
+
 ## 2026-12-05, Agent A (P0 submission handoff)
 
 - Published the README, architecture diagram, unseen-process fixtures, About page, and acceptance report through PRs #26–#30. T25 and T41–T44 are complete. The combined verification ran 102 tests and an Edge rehearsal.

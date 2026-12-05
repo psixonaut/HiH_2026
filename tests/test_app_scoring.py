@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from src.app.main import app
+from src.app.main import app, create_app
 from src.case_data import load_example_processes
 from src.scoring.mock import MockScoringService
 
@@ -82,8 +82,11 @@ def test_development_fallback_analyzes_unseen_input_and_scenario_recalculates(mo
     assert client.post(url, json=scenario).json()["comparison"] == comparison
 
 
-def test_scoring_handles_backend_failure_without_blocking_scenario_work(monkeypatch):
+@pytest.mark.parametrize("failure", ["timeout", "wrong_step_count"])
+def test_scoring_handles_backend_failure_without_blocking_scenario_work(monkeypatch, failure):
     def failed(*args):
+        if failure == "wrong_step_count":
+            return []
         raise TimeoutError("scoring provider timed out")
 
     process = load_example_processes()["P003"]
@@ -96,3 +99,54 @@ def test_scoring_handles_backend_failure_without_blocking_scenario_work(monkeypa
     assert response.status_code == 503
     assert "Повторите анализ" in response.json()["detail"]
     assert client.post(f"/api/processes/{upload['session_id']}/reset").status_code == 200
+
+
+def test_unconfigured_app_returns_blank_scoring_and_keeps_comparison_available():
+    client = TestClient(create_app())
+    process = load_example_processes()["P001"]
+    upload = client.post("/api/processes", json=process).json()
+    session = upload["session_id"]
+
+    assert client.get("/api/score/status").json() == {
+        "backend": "unconfigured", "model_status": None, "baseline": None,
+    }
+    response = client.post("/api/score", json={"session_id": session})
+    assert response.status_code == 200
+    assert response.json() == {"backend": "unconfigured", "steps": [], "simulated_model_status": None}
+    assert upload["as_is_metrics"]["cycle_minutes"] == 313
+    assert client.post(f"/api/processes/{session}/reset").json()["to_be"] == process
+
+
+def test_app_factory_accepts_a_scorer_and_keeps_health_failure_independent():
+    scorer = MockScoringService(scenario="consensus")
+    requests = []
+
+    class Service:
+        def score_process(self, process, cfg):
+            requests.append(cfg)
+            return scorer.score_process(process, cfg)
+
+        def get_baseline_table(self):
+            return scorer.get_baseline_table()
+
+        def models_available(self):
+            raise TimeoutError("test health timeout")
+
+    client = TestClient(create_app(scoring_service=Service()))
+    process = load_example_processes()["P001"]
+    upload = client.post("/api/processes", json=process).json()
+    metadata = client.get("/api/score/status").json()
+    assert metadata["backend"] == "configured"
+    assert metadata["model_status"] is None
+    assert metadata["baseline"] == scorer.get_baseline_table().model_dump(mode="json")
+
+    response = client.post("/api/score", json={"session_id": upload["session_id"], "mode": "rules_only"})
+    assert response.status_code == 200
+    report = response.json()
+    assert report["backend"] == "configured"
+    assert report["simulated_model_status"] is None
+    assert [step["step_id"] for step in report["steps"]] == [step["step_id"] for step in process["steps"]]
+    assert all(step["source"] == "rules_fallback" and not step["raw_scores"] for step in report["steps"])
+    [request] = requests
+    assert request.mode == "rules_only"
+    assert request.signals_by_step == upload["diagnostics"]["signals_by_step"]

@@ -90,6 +90,10 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .example-ticket { transform: rotate(-4deg); }
 .example-list > li:nth-child(even) .example-ticket { transform: rotate(3deg); background: var(--sticker-blue); }
 #process-name { margin-top: .45rem; font: 700 1.4rem Georgia, serif; overflow-wrap: anywhere; }
+#process-description { margin-top: .55rem; overflow-wrap: anywhere; }
+#evidence-legend { margin-top: .6rem; color: var(--focus); }
+.evidence-highlight { background: var(--sticker-blue); outline: 1px solid var(--focus); outline-offset: 1px; }
+.evidence-highlight:target { outline: 2px solid var(--focus); }
 #diagnostics { padding: 1rem 1.5rem 0; color: var(--muted); }
 #diagnostics summary { cursor: pointer; margin-block: .45rem; }
 .process-graph { margin: 0; padding: 1.35rem 1.5rem 1.35rem 4.6rem; list-style: none; display: grid; gap: 1.25rem; }
@@ -117,7 +121,15 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .score-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; }
 .score-content { padding: 1rem 1.5rem; overflow-wrap: anywhere; }
 .mock-notice { background: #f7e8ad; padding: .65rem .85rem; max-width: 70ch; line-height: 1.4; }
-#score-status:not(:empty), #score-health, .score-provenance { margin-top: .8rem; }
+#score-status:not(:empty), #score-health, #score-baseline, .score-provenance { margin-top: .8rem; }
+#score-health p, #score-baseline p { margin-top: .5rem; }
+#score-baseline-table { width: 100%; margin-top: .55rem; border-collapse: collapse; }
+#score-baseline-table :is(th, td) { border-bottom: 1px solid var(--border); padding: .5rem; text-align: start; }
+#score-baseline-table :nth-child(2) { white-space: nowrap; text-align: end; }
+.score-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.score-filters label { display: grid; min-width: 0; gap: .3rem; }
+.score-filters select { max-width: 100%; font: inherit; padding: .35rem; }
+#score-filter-empty { margin-top: .65rem; }
 .score-provenance { color: var(--muted); }
 .step-scores { list-style: none; padding: 0; margin-bottom: 0; }
 .step-scores > li { border-top: 1px solid var(--border); padding: .75rem 0; }
