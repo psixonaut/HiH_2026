@@ -4,7 +4,7 @@ Newest entry on top. Write one entry at the end of every work session.
 
 ## 2026-12-05, Agent A (T44)
 
-- Published the P01-P16 and brief T01-T10 coverage map, reference metrics, and the development browser rehearsal. Confirmed 98 tests and a fresh Edge rehearsal on the main implementation. Production T37 remains open.
+- Published the P01-P16 and brief T01-T10 coverage map, reference metrics, and the development browser rehearsal. Confirmed 98 tests on the main implementation and 102 on the combined review stack. The Edge rehearsal covered visible evidence and repeatable recalculation. Production T37 remains open.
 
 ## 2026-12-05, Agent A (T25)
 
