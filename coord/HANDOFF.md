@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T63 CSV step exchange)
+
+- Added optional CSV import and As-Is export with UTF-8 headers and a reversible text-cell escape for formula-like values. Imported rows pass the same process schema and graph validation as JSON.
+- Edge exported and re-imported P001 at the same cycle time. The API test also covered quoting, UTF-8, optional data and a broken link. All 281 tests passed.
+
 ## 2026-12-05, Agent A (T58 live scenario controls)
 
 - Added a synced numeric input and slider, required time assumptions, debounced server recalculation, a live-update toggle and individual stage reset. Explicit Apply and global Reset remain available. Requests from superseded drafts cannot replace newer results.
