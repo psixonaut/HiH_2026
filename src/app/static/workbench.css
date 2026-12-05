@@ -607,6 +607,13 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 }
 
 #variant-panel { margin-block-end: 1.25rem; padding: 1rem; }
+#graph-draft { margin-block-end: 1.25rem; padding: 1rem; }
+#graph-draft > summary { color: var(--focus); font-weight: 750; cursor: pointer; }
+.draft-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+.draft-controls label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
+.draft-controls :is(input, select), #draft-json { min-width: 0; max-width: 100%; font: inherit; padding: .45rem; }
+#draft-json { font-family: ui-monospace, monospace; resize: vertical; }
+#draft-links { margin-block: .45rem; overflow-wrap: anywhere; }
 #variant-panel > summary { color: var(--focus); font-weight: 750; cursor: pointer; }
 #variant-form { grid-template-columns: minmax(0, 1fr) max-content; align-items: end; }
 #variant-form label { grid-column: 1 / -1; }
@@ -644,7 +651,7 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
   .header-link, .process-nav, .source-panel, #process-examples, #diagnostics details,
   .graph-controls, #comparison-view-control, .score-filters, #score-filter-empty,
   #model-panel, #score-health, #score-baseline, #scenario-panel, #workbench-glossary,
-  button, .timing-overlay, #demo-guide, #report-export, #variant-panel { display: none !important; }
+  button, .timing-overlay, #demo-guide, #report-export, #variant-panel, #graph-draft { display: none !important; }
   .process-graph, .kpi-scroll { display: block; overflow: visible; }
   .process-step { background: white; margin-block-end: .6rem; break-inside: avoid; }
   .process-step[data-next-step]::after { display: none; }

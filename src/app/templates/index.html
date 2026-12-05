@@ -232,6 +232,30 @@
         <div id="variant-chart" aria-live="polite"></div>
       </div>
     </details>
+    <details class="panel" id="graph-draft" hidden>
+      <summary data-label="graphDraftTitle"></summary>
+      <p data-label="graphDraftHelp"></p>
+      <form id="graph-draft-form">
+        <div class="draft-controls">
+          <label><span data-label="modelPanelStep"></span><select id="draft-step"></select></label>
+          <label><span data-label="graphDraftNext"></span><select id="draft-next"></select></label>
+          <button type="button" class="secondary-button" data-draft-action="link" data-label="graphDraftLink"></button>
+          <button type="button" class="secondary-button" data-draft-action="remove" data-label="graphDraftRemove"></button>
+          <button type="button" class="secondary-button" data-draft-action="merge" data-label="graphDraftMerge"></button>
+          <label><span data-label="graphDraftNewId"></span><input id="draft-new-id" type="text"></label>
+          <button type="button" class="secondary-button" data-draft-action="add" data-label="graphDraftAdd"></button>
+        </div>
+        <ol id="draft-links"></ol>
+        <label for="draft-json" data-label="graphDraftJson"></label>
+        <textarea id="draft-json" required rows="9" spellcheck="false"></textarea>
+        <div class="form-actions">
+          <button type="submit" data-label="graphDraftValidate"></button>
+          <button type="button" class="secondary-button" id="draft-download" data-label="graphDraftDownload" disabled></button>
+        </div>
+      </form>
+      <p id="draft-status" role="status"></p>
+      <ul id="draft-issues" class="issues" role="alert" hidden></ul>
+    </details>
   </main>
 </body>
 </html>

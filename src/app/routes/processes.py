@@ -13,6 +13,7 @@ from src.analysis.diagnostics import Diagnostics, diagnose_process
 from src.to_be.comparison import Comparison, ProcessSnapshot
 from src.to_be.sensitivity import labor_sensitivity
 from src.validate.issues import InvalidDocument, ValidationIssue
+from src.validate.process import validate_process
 
 
 router = APIRouter(prefix="/api/processes")
@@ -67,6 +68,14 @@ def store_process(request: Request, process: object) -> UploadedProcess:
 @router.get("/examples")
 def list_process_examples() -> list[dict]:
     return list(load_example_processes().values())
+
+
+@router.post("/graph-draft/validate")
+async def validate_graph_draft(request: Request) -> dict[str, bool]:
+    issues = validate_process(await read_json(request))
+    if issues:
+        raise InvalidDocument(issues)
+    return {"valid": True}
 
 
 def get_snapshot(request: Request, session_id: str) -> ProcessSnapshot:

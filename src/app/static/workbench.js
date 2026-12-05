@@ -2,6 +2,7 @@ import {createModelPanel} from "./model-panel.js";
 import {issueMarker, modelMarker} from "./markers.js";
 import {createProcessReport} from "./report-export.js";
 import {createVariantPanel} from "./scenario-variants.js";
+import {createGraphDraft} from "./graph-draft.js";
 
 const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
 const locale = language === "en" ? "en-US" : "ru-RU";
@@ -48,6 +49,7 @@ const plural = new Intl.PluralRules(locale);
 const formatNumber = value => value == null ? labels.unavailable : number.format(value);
 const stepsCount = count => labels.stepsCount[plural.select(count)].replace("{count}", number.format(count));
 const variants = createVariantPanel(labels, formatNumber, localizedFetch);
+const graphDraft = createGraphDraft(labels, localizedFetch, renderIssues);
 
 function renderIssues(details, target = issues) {
   target.replaceChildren(...details.map(issue => {
@@ -494,6 +496,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
     }
     activeProcess = {...data, fromExample, evidenceFields: new Set()};
     variants.setProcess(data.session_id);
+    graphDraft.setSource(data.as_is);
     clearTimeout(scenarioTimer);
     scenarioRequest += 1;
     renderProcess(data.as_is, null, {resetScroll: true});

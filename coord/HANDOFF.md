@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T66 separate graph drafts)
+
+- Added a switchable graph draft editor that copies As-Is for adding, removing, merging and relinking stages. A dedicated validation endpoint checks its schema and graph without creating a process session. Draft download requires a successful check.
+- Edge exercised all four operations, invalid links, clean JSON download and an unchanged open P001 comparison. All 284 tests passed.
+
 ## 2026-12-05, Agent A (T62 scenario variants and sensitivity)
 
 - Added an optional tab-local comparison of named applied scenarios. A separate endpoint recalculates gross labor savings while varying monthly volume or the hourly rate independently. It uses the existing KPI formulas and As-Is snapshot.
