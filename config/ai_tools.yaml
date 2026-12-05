@@ -20,7 +20,7 @@ tools:
     profile: "multifunctional"        # per the human: multifunctional model
     best_for: "mixed workflows: document extraction plus checks plus drafting in one chain"
 
-# Only consulted when the final technology is one of these. Never for manual, none, rules_api, rpa,
+# LLM-based technologies only (Q14). Never for manual, none, rules_api, rpa,
 # classic_ml, template_automation. Never for manual_only steps (technology is forced to manual in code).
 applies_to_technologies: [ocr_llm_human_review, llm_assistant]
 
