@@ -25,6 +25,8 @@ let activeProcess;
 let currentScenario;
 let openingProcess = false;
 let metadataRequest = 0;
+let scenarioRequest = 0;
+let scenarioTimer;
 const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
 const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 2});
 const plural = new Intl.PluralRules("ru-RU");
@@ -445,6 +447,8 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
       return;
     }
     activeProcess = {...data, fromExample, evidenceFields: new Set()};
+    clearTimeout(scenarioTimer);
+    scenarioRequest += 1;
     renderProcess(data.as_is, null, {resetScroll: true});
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
@@ -460,6 +464,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
     currentScenario = emptyScenario();
     byId("export-scenario").hidden = true;
     byId("scenario-import").reset();
+    byId("live-scenario").checked = true;
     byId("scenario-status").textContent = "";
     renderIssues([], byId("scenario-issues"));
     renderScenarioEditor();
@@ -868,6 +873,15 @@ function field(name, control) {
   return label;
 }
 
+function showSavedTechnology(group, technology) {
+  const heading = group.querySelector("summary");
+  heading.querySelector(".selected-technology")?.remove();
+  if (!technology) return;
+  const selected = element("span", labels.technologies[technology]);
+  selected.className = "selected-technology";
+  heading.append(selected);
+}
+
 function renderScenarioEditor() {
   for (const name of ["monthly_volume", "hourly_cost_rub"]) {
     const input = scenarioEditor.elements[name];
@@ -881,12 +895,8 @@ function renderScenarioEditor() {
     group.dataset.stepId = step.step_id;
     const heading = document.createElement("summary");
     heading.textContent = step.name;
-    if (item.technology) {
-      const selected = document.createElement("span");
-      selected.className = "selected-technology";
-      selected.textContent = labels.technologies[item.technology];
-      heading.append(selected);
-    }
+    group.append(heading);
+    showSavedTechnology(group, item.technology);
     const controls = document.createElement("div");
     controls.className = "override-controls";
     const report = activeProcess.scoreReport?.steps.find(score => score.step_id === step.step_id);
@@ -913,7 +923,19 @@ function renderScenarioEditor() {
     for (const time of ["processing", "waiting"]) {
       controls.append(timeControls(time, step, item));
     }
-    group.append(heading, controls);
+    const reset = element("button", labels.resetScenarioStep);
+    reset.className = "secondary-button";
+    reset.type = "button";
+    reset.addEventListener("click", () => {
+      for (const control of controls.querySelectorAll("select, textarea")) {
+        control.value = "";
+        if (control.matches("[data-time] select")) control.dispatchEvent(new Event("change"));
+      }
+      controls.querySelector(".decision-status")?.remove();
+      queueScenario();
+    });
+    controls.append(reset);
+    group.append(controls);
     return group;
   }));
 }
@@ -934,17 +956,29 @@ function timeControls(time, step, override) {
   value.min = "0";
   value.step = "any";
   value.value = override[mode.value] ?? "";
+  const slider = document.createElement("input");
+  slider.type = "range";
+  slider.min = "0";
+  slider.step = "0.01";
   const assumption = document.createElement("textarea");
   assumption.rows = 2;
   assumption.value = override[`${time}_assumption`] ?? "";
+  function syncSlider() {
+    const reference = mode.value === factor ? 1 : step[minutes];
+    slider.max = Math.max(2 * reference, value.valueAsNumber || 0, 1);
+    slider.value = Number.isFinite(value.valueAsNumber) ? value.value : reference;
+  }
   function updateTimeControls() {
-    value.disabled = assumption.disabled = !mode.value;
-    value.required = Boolean(mode.value);
+    value.disabled = slider.disabled = assumption.disabled = !mode.value;
+    value.required = assumption.required = Boolean(mode.value);
+    syncSlider();
   }
   mode.addEventListener("change", () => {
     value.value = "";
     updateTimeControls();
   });
+  value.addEventListener("input", syncSlider);
+  slider.addEventListener("input", () => { value.value = slider.value; });
   updateTimeControls();
 
   const assumptionLabel = field(`${time}_assumption`, assumption);
@@ -955,6 +989,7 @@ function timeControls(time, step, override) {
     element("legend", `${labels[time]} · ${formatNumber(step[minutes])} ${labels.minutes}`),
     field(`${time}Mode`, mode),
     field("timeValue", value),
+    field("timeSlider", slider),
     assumptionLabel,
   );
   return group;
@@ -989,15 +1024,32 @@ function editedScenario() {
   return {...currentScenario, comparison_context, step_overrides: edits};
 }
 
-async function submitScenario(body, action = "scenario") {
+function queueScenario() {
+  clearTimeout(scenarioTimer);
+  scenarioRequest += 1;
+  if (!activeProcess || scenarioEditor.inert) return;
+  const live = byId("live-scenario").checked;
+  byId("scenario-status").textContent = live ? labels.scenarioDraft : labels.scenarioManualDraft;
+  if (!live) return;
+  const draft = editedScenario();
+  if (scenarioEditor.querySelector(":invalid") || draft.step_overrides.some(edit => !edit.technology || !edit.rationale?.trim())) return;
+  renderIssues([], byId("scenario-issues"));
+  scenarioTimer = setTimeout(() => submitScenario(JSON.stringify(draft), "scenario", true), 400);
+}
+
+async function submitScenario(body, action = "scenario", live = false) {
   if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
+  clearTimeout(scenarioTimer);
+  const request = ++scenarioRequest;
   const sessionId = activeProcess.session_id;
   const status = byId("scenario-status");
   const errorList = byId("scenario-issues");
   renderIssues([], errorList);
   status.textContent = labels.scenarioCalculating;
-  scenarioEditor.inert = true;
-  setProcessControlsDisabled(true);
+  if (!live) {
+    scenarioEditor.inert = true;
+    setProcessControlsDisabled(true);
+  }
   try {
     const response = await fetch(`/api/processes/${sessionId}/${action}`, {
       method: "POST",
@@ -1005,7 +1057,7 @@ async function submitScenario(body, action = "scenario") {
       body,
     });
     const data = await response.json();
-    if (activeProcess.session_id !== sessionId) return;
+    if (activeProcess.session_id !== sessionId || request !== scenarioRequest) return;
     if (!response.ok) {
       renderIssues(data.issues ?? [], errorList);
       status.textContent = data.detail ?? labels.scenarioFailed;
@@ -1027,12 +1079,19 @@ async function submitScenario(body, action = "scenario") {
         {...result.delta, waiting_saved_per_case_min: result.waiting_saved_per_case_min}, result.comparison_context, result.to_be);
       status.textContent = labels.scenarioApplied;
     }
-    renderScenarioEditor();
+    if (live) {
+      const technologies = new Map(currentScenario.step_overrides.map(edit => [edit.step_id, edit.technology]));
+      for (const group of byId("step-overrides").children) showSavedTechnology(group, technologies.get(group.dataset.stepId));
+    } else {
+      renderScenarioEditor();
+    }
   } catch {
-    if (activeProcess.session_id === sessionId) status.textContent = labels.scenarioFailed;
+    if (activeProcess.session_id === sessionId && request === scenarioRequest) status.textContent = labels.scenarioFailed;
   } finally {
-    scenarioEditor.inert = false;
-    setProcessControlsDisabled(false);
+    if (!live) {
+      scenarioEditor.inert = false;
+      setProcessControlsDisabled(false);
+    }
   }
 }
 
@@ -1046,6 +1105,7 @@ scenarioEditor.addEventListener("submit", async event => {
   event.preventDefault();
   await submitScenario(JSON.stringify(editedScenario()));
 });
+scenarioEditor.addEventListener("input", queueScenario);
 
 byId("reset-scenario").addEventListener("click", async () => {
   await submitScenario(undefined, "reset");

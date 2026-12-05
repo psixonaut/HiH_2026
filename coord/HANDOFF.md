@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T58 live scenario controls)
+
+- Added a synced numeric input and slider, required time assumptions, debounced server recalculation, a live-update toggle and individual stage reset. Explicit Apply and global Reset remain available. Requests from superseded drafts cannot replace newer results.
+- Edge verified the slider, assumption gate, recalculation without losing focus, per-step reset, live opt-out and global Reset. All 280 tests passed.
+
 ## 2026-12-05, Agent A (T57 graph comparison views)
 
 - Changed stages have a text marker and timing delta chips. The graph can show the timings side by side or as an overlay on a common scale. Stage order, links and As-Is evidence targets remain intact.
