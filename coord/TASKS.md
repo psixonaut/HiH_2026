@@ -60,7 +60,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
 - [T98] [P0] Merge the approved Q16 and Q17 rules and reconcile their task IDs | A (Codex) | done
-- [T104] [P0] Merge the approved Q18 manual-bias score-source rules | A (Codex) | doing
+- [T104] [P0] Merge the approved Q18 manual-bias score-source rules | A (Codex) | done
 - [T103] [P0] Prepare app-level offline recovery for a configured scorer failure | A (Codex) | done
 - [T96] [P0] Validate final report citations against the As-Is snapshot at the app boundary | A (Codex) | done
 - [T50] [P0] AI-tool suggestion, part A: validate proposals against the catalog, suppress ineligible suggestions, disclose the configured fallback and display the disclaimer. Live scorer proposals depend on T83 | A (Codex) | done
@@ -85,8 +85,8 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 ## Decisions Q16 and Q17
 
 - [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B | todo
-- [T100] [P1] Implement the optional manual-bias pilot with one extra arbiter check, verified evidence, recorded outcomes and Q15 handling. Resolve Q18 routing before adding calls for ordinary consensus (Q16) | B | todo
-- [T101] [P1] Show the coherence flag, manual-bias result and evidenced baseline-gap note in the workbench using the approved scoring response (depends on T99/T100 and the shared contract) | A | todo
+- [T100] [P1] Implement the optional manual-bias pilot with Q18 score-source ordering and trigger-before-call behavior, one extra arbiter check, verified evidence, a structured result and Q15 handling | B | todo
+- [T101] [P1] Show the coherence flag and Q18 manual-bias result from the scoring service. Display the source, supplied scores, gap, threshold, reason and a visible unverified label when needed. Depends on T99/T100 and the shared contract | A | todo
 - [T102] [P1] Extend T35 to report how often the coherence and manual-bias checks trigger and their outcomes | B | todo
 
 ## Deliverables and demo readiness (from the official brief)
