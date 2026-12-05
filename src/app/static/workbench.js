@@ -1,4 +1,5 @@
 import {createModelPanel} from "./model-panel.js";
+import {issueMarker, modelMarker} from "./markers.js";
 
 const labels = await fetch("/i18n/ru.json").then(response => response.json());
 document.title = labels.appName;
@@ -9,6 +10,9 @@ for (const element of document.querySelectorAll("[data-label]")) {
 const byId = id => document.getElementById(id);
 const form = byId("process-form");
 const graph = byId("process-graph");
+const graphControls = byId("graph-controls");
+const previousStep = byId("previous-step");
+const nextStep = byId("next-step");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
@@ -41,7 +45,28 @@ function element(tag, text) {
   return node;
 }
 
-function renderProcess(process, toBe) {
+function updateGraphControls() {
+  const limit = graph.scrollWidth - graph.clientWidth;
+  graphControls.hidden = limit <= 1;
+  graph.tabIndex = graphControls.hidden ? -1 : 0;
+  previousStep.disabled = graph.scrollLeft <= 1;
+  nextStep.disabled = graph.scrollLeft >= limit - 1;
+}
+
+function scrollGraph(direction) {
+  const [first, second] = graph.children;
+  if (!second) return;
+  graph.scrollBy({left: direction * (second.offsetLeft - first.offsetLeft)});
+  updateGraphControls();
+}
+
+previousStep.addEventListener("click", () => scrollGraph(-1));
+nextStep.addEventListener("click", () => scrollGraph(1));
+graph.addEventListener("scroll", updateGraphControls, {passive: true});
+new ResizeObserver(updateGraphControls).observe(graph);
+
+function renderProcess(process, toBe, {resetScroll = false} = {}) {
+  const scrollLeft = resetScroll ? 0 : graph.scrollLeft;
   byId("process-name").textContent = process.name;
   byId("process-length").textContent = stepsCount(process.steps.length);
   byId("process-origin").hidden = !activeProcess.fromExample;
@@ -61,6 +86,9 @@ function renderProcess(process, toBe) {
     position.className = "sticker step-position";
     position.setAttribute("aria-hidden", "true");
     const heading = element("h3", step.name);
+    const header = document.createElement("div");
+    header.className = "step-heading";
+    header.append(position, heading);
     const source = `steps[${index}]`;
     const role = inputField("span", step.role, `${source}.role`);
     const action = inputField("span", labels.actionTypes[step.action_type], `${source}.action_type`);
@@ -78,22 +106,17 @@ function renderProcess(process, toBe) {
     times.className = "step-times";
     times.append(stepTimes(labels.asIs, step, source));
     if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
-    node.append(position, heading, facts);
+    node.append(header, facts);
     if (step.description) node.append(inputField("p", step.description, `${source}.description`));
     node.append(policyFacts, times);
     const flags = activeProcess.diagnostics.signals_by_step;
     const fields = Object.hasOwn(flags, step.step_id) ? flags[step.step_id] : [];
-    const diagnostics = document.createElement("div");
-    diagnostics.className = "step-diagnostics";
-    for (const signal of fields) {
-      const flag = element("span", signalText(signal, step));
-      flag.className = "sticker diagnostic-flag";
-      diagnostics.append(flag);
-    }
-    if (fields.length) node.append(diagnostics);
+    if (fields.length) node.append(signalMarkers(fields, step));
     return node;
   }));
   graph.hidden = false;
+  graph.scrollTo({left: scrollLeft, behavior: "instant"});
+  updateGraphControls();
   applyEvidenceHighlights();
 }
 
@@ -137,6 +160,18 @@ function signalText(signal, step) {
     text += ` · ${observed}≥ ${percent.format(rule.share_minimum)} ${labels.signalShareLabels[rule.share_basis]}`;
   }
   return text;
+}
+
+function signalMarkers(signals, step) {
+  const list = document.createElement("ul");
+  list.className = "step-diagnostics";
+  list.setAttribute("role", "list");
+  for (const signal of signals) {
+    const flag = issueMarker(signalText(signal, step), "li");
+    flag.classList.add("diagnostic-flag");
+    list.append(flag);
+  }
+  return list;
 }
 
 function renderDiagnostics(diagnostics) {
@@ -265,7 +300,7 @@ async function openProcess(readBody, fromExample = false) {
       return;
     }
     activeProcess = {...data, fromExample, evidenceFields: new Set()};
-    renderProcess(data.as_is);
+    renderProcess(data.as_is, null, {resetScroll: true});
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
     byId("process-nav").hidden = false;
@@ -378,9 +413,15 @@ function renderScoringMetadata({backend, model_status, baseline}) {
   byId("mock-notice").hidden = !mock;
   byId("score-health").querySelector("summary").textContent = mock ? labels.simulatedHealth : labels.modelHealth;
   const roles = byId("score-health-roles");
-  roles.replaceChildren(...Object.entries(model_status ?? {}).map(([role, status]) => element("li", [
-    labels.modelRoles[role], labels.modelStates[status.state], status.model_name, status.detail,
-  ].filter(Boolean).join(" · "))));
+  roles.replaceChildren(...Object.entries(model_status ?? {}).map(([role, status]) => {
+    const item = document.createElement("li");
+    const state = labels.modelStates[status.state];
+    item.append(modelMarker(role, labels),
+      status.state === "unavailable" ? issueMarker(state) : element("span", state));
+    const details = [status.model_name, status.detail].filter(Boolean).join(" · ");
+    if (details) item.append(element("span", details));
+    return item;
+  }));
   roles.hidden = !model_status;
   byId("score-health-empty").hidden = Boolean(model_status);
   byId("score-health-empty").textContent = labels.scoringDataMissing;
@@ -432,10 +473,15 @@ function renderScores(steps, report, openStep = null) {
     details.append(summary);
     const provenance = element("p", labels.scoreResolution[score.resolved_by]);
     provenance.className = "score-provenance";
+    const resolvingRoles = {
+      consensus: ["scorer_1", "scorer_2"], arbiter: ["arbiter"], rules_fallback: ["baseline"],
+    }[score.resolved_by];
+    for (const role of resolvingRoles) provenance.append(" ", modelMarker(role, labels));
     details.append(provenance);
     if (score.needs_human_review) {
-      const notice = element("p", `${labels.scoreReview}. ${score.review_reason}`);
+      const notice = document.createElement("p");
       notice.className = "review-notice";
+      notice.append(issueMarker(`${labels.scoreReview}. ${score.review_reason}`));
       details.append(notice);
     }
     details.append(scoreFields([
@@ -463,8 +509,8 @@ function renderScores(steps, report, openStep = null) {
     ]));
     details.append(proposal);
     if (score.needs_user_decision || score.human_decision) {
-      const notice = element("p", score.needs_user_decision ? labels.decisionProvisional
-        : `${labels.decisionAccepted} · ${labels.modelRoles[score.human_decision]}`);
+      const notice = element("p", score.needs_user_decision ? labels.decisionProvisional : labels.decisionAccepted);
+      if (score.human_decision) notice.append(" ", modelMarker(score.human_decision, labels));
       notice.className = "decision-status";
       details.append(notice, renderTechnologyOptions(score, report.decision_revision));
     }
@@ -507,9 +553,11 @@ function renderTechnologyOptions(score, revision) {
   const options = document.createElement("ul");
   for (const option of score.technology_options) {
     const item = document.createElement("li");
+    const source = document.createElement("p");
+    source.append(modelMarker(option.scorer, labels));
     item.append(
       element("strong", labels.technologies[option.technology]),
-      element("p", labels.modelRoles[option.scorer]),
+      source,
       element("p", option.reason),
     );
     if (option.human_control) item.append(element("p", `${labels.human_control} · ${option.human_control}`));
@@ -577,8 +625,9 @@ function renderScoreData(step, score) {
   const data = document.createElement("details");
   data.open = true;
   data.append(element("summary", labels.scoreDataTitle));
-  const signals = score.signals.map(signal => signalText(signal, step));
-  if (signals.length) data.append(scoreFields([[labels.scoreSignals, signals.join("; ")]]));
+  if (score.signals.length) {
+    data.append(element("h4", labels.scoreSignals), signalMarkers(score.signals, step));
+  }
   const evidence = document.createElement("ul");
   evidence.append(...score.verified_evidence.map(citation => {
     const line = element("li", `${citation.field} · «${citation.quote}»`);

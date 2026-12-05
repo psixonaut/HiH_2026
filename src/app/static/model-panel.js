@@ -1,3 +1,5 @@
+import {issueMarker, modelMarker} from "./markers.js";
+
 const roles = ["scorer_1", "scorer_2", "arbiter", "baseline"];
 const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 3});
 const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 1});
@@ -23,10 +25,12 @@ export function createModelPanel(labels) {
       const vote = step?.raw_scores[role];
       const score = baseline ? step?.rules_baseline : vote?.score;
       const issue = step?.model_issues[role];
-      const title = baseline ? labels.scoreBaseline : labels.modelRoles[role];
       const card = node("section", `model-vote model-vote-${role}`);
+      card.dataset.modelRole = role;
       const header = node("div", "model-vote-heading");
-      header.append(node("h4", "", title));
+      const title = document.createElement("h4");
+      title.append(modelMarker(role, labels));
+      header.append(title);
       if (score !== undefined) {
         header.append(node("span", "model-vote-score", number.format(score)));
       }
@@ -41,7 +45,7 @@ export function createModelPanel(labels) {
       }
       card.append(track);
 
-      if (issue) card.append(node("p", "model-vote-issue", labels.modelIssues[issue]));
+      if (issue) card.append(issueMarker(labels.modelIssues[issue]));
       if (vote) {
         card.append(node("p", "model-vote-technology", labels.technologies[vote.recommended_technology]));
         card.append(node("p", "model-vote-details", labels.modelPanelVoteDetails
