@@ -54,6 +54,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
+- [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | doing
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
 - [T37] [P1] Swap mock for real scorer and run P001-P003 end to end in the browser. Confirm that the disclosed fallback analyzes an unseen process and recalculates deterministically during the T45 rehearsal | A+B | todo
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
