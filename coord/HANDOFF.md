@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T89 Q10/Q14 rules and classic ML gate)
+
+- Merged the new decisions without overwriting Q13, Q7's live diagnostics, Russian fallback reasons, or B's T26 and T27 updates. The incoming tasks use T87–T90 to preserve existing task IDs.
+- The app checks classic ML against policy, an approved signal, the provisional configured volume and a reason backed by verified input citations. It falls back to the applicable technology prior on failure, shows the reason, and treats historical training data as an assumption. T90 still supplies the live explanation from the scorer.
+- Verified 175 tests and the ML verdict and cost disclosure in Edge with a synthetic candidate. T88 tracks the technology-choice UI. T87 owns aggregation and the shared response shape.
+
 ## 2026-12-05, Agent B (T26 evidence verification)
 
 - The [verifier](../src/scoring/evidence.py) takes the validated As-Is process, the target step ID chosen by the caller, and the citations from one scorer. Call `check = verify_evidence(process, step_id, citations)` before building the model vote. Use `check.verified_evidence` in the report and `check.evidence_quality` for that vote. An empty list or a list with no matches yields zero quality.

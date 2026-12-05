@@ -11,7 +11,7 @@ from src.constraints.scoring import ReportedStep
 
 
 Verdict = Literal[
-    "script", "script_with_human_check", "ai_tool", "ai_with_human_review", "human_with_support", "human",
+    "script", "script_with_human_check", "ai_tool", "ai_with_human_review", "human_with_support", "ml_model", "human",
 ]
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config" / "scoring.yaml"
@@ -26,6 +26,7 @@ _FAMILIES = {
 _VERDICTS: dict[str, tuple[Verdict, ...]] = {
     "script": ("script", "script_with_human_check", "human_with_support", "human"),
     "ai": ("ai_tool", "ai_with_human_review", "human_with_support", "human"),
+    "ml": ("ml_model", "ml_model", "ml_model", "human"),
     "human": ("human_with_support", "human_with_support", "human_with_support", "human"),
 }
 

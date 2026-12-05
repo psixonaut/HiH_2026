@@ -47,3 +47,12 @@ verdict_expectations:       # AGENTS.md 5.7; hard ones follow the case rules, so
   soft:
     P001: {s1: script, s2: ai_with_human_review, s3: script, s6: script}
     P002: {s1: script, s2: script, s3: ai_with_human_review, s5: script}
+
+classic_ml_expectations:    # Q14: a last resort
+  rules_baseline_never_proposes_classic_ml: true
+  public_examples_recommend_classic_ml: false   # P001-P003 have simpler fits for every step
+  requires: [policy_not_manual_only, heavy_active_or_high_error_rate_signal, volume_at_least_min, why_not_simpler_present]
+technology_mismatch_expectations:   # Q10: two scorers with different technologies
+  needs_user_decision: true
+  options_shown: all_proposed
+  human_control_kept_if_either_requires: true

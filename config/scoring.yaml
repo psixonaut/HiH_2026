@@ -55,7 +55,8 @@ verdicts:                      # decided (Q6); see AGENTS.md 5.7
   bands: [0.25, 0.50, 0.75]      # score band edges
   technology_family:
     script: [rules_api, rpa, template_automation]
-    ai: [classic_ml, ocr_llm_human_review, llm_assistant]
+    ai: [ocr_llm_human_review, llm_assistant]
+    ml: [classic_ml]             # last resort, Q14
     human: [manual]
     none: [none]                 # no change; use the script verdict only for verified already-automated steps where policy allows
   labels_ru:
@@ -64,7 +65,21 @@ verdicts:                      # decided (Q6); see AGENTS.md 5.7
     ai_tool: "Можно сделать с помощью ИИ-инструмента"
     ai_with_human_review: "ИИ-инструмент + проверка человеком"
     human_with_support: "Решает человек, ИИ или скрипт готовит данные"
+    ml_model: "Нужна ML-модель (крайняя мера, самый сложный вариант)"
     human: "Требует внимания человека"
+
+classic_ml:                    # DECIDED (Q14): valid but a last resort; code gates, baseline never proposes it
+  min_monthly_volume: 1000       # guess; confirm with the human
+  require_signal_any_of: [heavy_active, high_error_rate]
+  require_why_not_simpler: true
+  forbidden_for_policies: [manual_only]
+  cost_note_ru: "Требуются исторические данные, обучение и сопровождение модели; стоимость внедрения не учтена."
+  label_ru: "крайняя мера, самый сложный вариант"
+
+technology_mismatch:           # DECIDED (Q10): the app user decides
+  mode: user_decides
+  provisional_default: arbiter_else_rules_baseline
+  keep_human_control_if_either_requires: true
 
 policy_rules:
   manual_only:
