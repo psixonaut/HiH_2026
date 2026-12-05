@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T36/T19/T23 development workbench)
+
+- Added `POST /api/score` and the Russian scoring workbench. The server applies policy to each result and preserves the pre-policy score. The workbench labels the development mock, separates simulated votes and model status from input evidence, and can transfer a recommendation to the scenario editor without setting any time assumptions.
+- The default development scenario is `unavailable`. Its disclosed `rules_fallback` uses the uploaded step types and current diagnostic signals. The real rules baseline remains B's T27. The diagnostics configuration remains under T38 pending QUESTIONS.md #7. The UI shows the numeric scale without deciding its interpretation (#6).
+- Verification on Windows: 97 pytest tests. Edge replayed P10 for direct values, factors and independent waiting. The scoring flow on an unseen process preserved both graph nodes and their link, showed input-based evidence and recalculated 81 to 71 minutes twice with a 0.5 factor. Also checked invalid JSON, P001 (313 to 248 minutes, ₽520,000 monthly gross labor savings), P003 no-change, the simulated arbitration and review views, and desktop/mobile layouts. This was the development rehearsal for T45. T37 remains open for the real scorer and fallback.
+- Review order: policy PR #22 first, then the scoring workbench PR. The user-supplied local coordination refresh and local Impeccable setup are outside these PR diffs.
+
 ## 2026-12-05, Agent A (T00/T09 review and T12/T31/T13 policy)
 
 - Reviewed T00 and T09 for app integration. Consensus returns both simulated votes. Arbitration returns the arbiter vote. The review scenario includes a flag and reason. Unavailable returns a rules score, a reason and per-role failures with an empty vote map. The mock runs offline against new step IDs. Accepted for development integration.
