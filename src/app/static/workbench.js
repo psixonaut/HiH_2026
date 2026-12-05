@@ -230,7 +230,28 @@ function stepTimes(title, step, source) {
   return block;
 }
 
-function renderMetrics(before, after, delta, context) {
+const metricDeltas = {
+  active_minutes: "active_saved_per_case_min",
+  waiting_minutes: "waiting_saved_per_case_min",
+  cycle_minutes: "cycle_saved_per_case_min",
+  monthly_labor_hours: "monthly_labor_hours_saved",
+  monthly_labor_cost_rub: "gross_labor_saving_rub_per_month",
+};
+
+function metricExpression(key, metrics, process, context) {
+  const active = formatNumber(metrics.active_minutes);
+  const waiting = formatNumber(metrics.waiting_minutes);
+  switch (key) {
+    case "active_minutes": return process.steps.map(step => formatNumber(step.processing_min)).join(" + ");
+    case "waiting_minutes": return process.steps.map(step => formatNumber(step.waiting_min)).join(" + ");
+    case "cycle_minutes": return `${active} + ${waiting}`;
+    case "monthly_labor_hours": return `${formatNumber(context.monthly_volume)} × ${active} ÷ 60`;
+    case "monthly_labor_cost_rub":
+      return `${formatNumber(metrics.monthly_labor_hours)} × ${formatNumber(context.hourly_cost_rub)}`;
+  }
+}
+
+function renderMetrics(before, after, delta, context, toBe) {
   const banner = byId("comparison-context");
   banner.hidden = !context?.active;
   if (context?.active) {
@@ -240,22 +261,33 @@ function renderMetrics(before, after, delta, context) {
       `${labels.hourly_cost_rub} — ${formatNumber(context.hourly_cost_rub)}`,
     ].join(" · ");
   }
-  const table = byId("kpi-table");
-  table.replaceChildren();
-  const header = table.createTHead().insertRow();
-  for (const column of [labels.metric, labels.asIs, ...(after ? [labels.toBe] : [])]) {
-    const cell = element("th", column);
-    cell.scope = "col";
-    header.append(cell);
-  }
-  const body = table.createTBody();
-  for (const [key, title] of Object.entries(labels.metrics)) {
-    const row = body.insertRow();
-    const heading = element("th", title);
-    heading.scope = "row";
-    row.append(heading, element("td", formatNumber(before[key])));
-    if (after) row.append(element("td", formatNumber(after[key])));
-  }
+  const definitions = [[labels.asIs, before, activeProcess.as_is]];
+  if (after) definitions.push([labels.toBe, after, toBe]);
+  byId("kpi-cards").replaceChildren(...Object.entries(labels.metrics).map(([key, title]) => {
+    const unit = labels.metricUnits[key];
+    const card = element("article", "");
+    card.dataset.metric = key;
+    const formula = document.createElement("details");
+    formula.append(element("summary", labels.metricFormula), element("p", labels.metricRules[key]));
+    const values = document.createElement("dl");
+    for (const [name, metrics, process] of definitions) {
+      const value = `${formatNumber(metrics[key])} ${unit}`;
+      const expression = metricExpression(key, metrics, process, context ?? process);
+      const entry = document.createElement("div");
+      entry.append(element("dt", name), element("dd", value));
+      values.append(entry);
+      formula.append(element("p", `${name} · ${expression} ≈ ${value}`));
+    }
+    formula.append(element("small", labels.metricFormulaRounding));
+    card.append(element("h3", title), values);
+    if (after) {
+      const change = -delta[metricDeltas[key]];
+      const sign = change === 0 ? "" : change < 0 ? "↓ " : "↑ +";
+      card.append(element("p", `${labels.metricChange} · ${sign}${formatNumber(change || 0)} ${unit}`));
+    }
+    card.append(formula);
+    return card;
+  }));
   byId("savings").replaceChildren(...(delta ? Object.entries(labels.savings).map(([key, title]) => {
     const pair = document.createElement("div");
     pair.append(element("dt", title), element("dd", formatNumber(delta[key])));
@@ -946,7 +978,8 @@ async function submitScenario(body, action = "scenario") {
       byId("export-scenario").hidden = false;
       const result = data.comparison;
       renderProcess(result.as_is, result.to_be);
-      renderMetrics(result.as_is_metrics, result.to_be_metrics, result.delta, result.comparison_context);
+      renderMetrics(result.as_is_metrics, result.to_be_metrics,
+        {...result.delta, waiting_saved_per_case_min: result.waiting_saved_per_case_min}, result.comparison_context, result.to_be);
       status.textContent = labels.scenarioApplied;
     }
     renderScenarioEditor();

@@ -272,11 +272,28 @@
     "unknown_session": "Загрузите исходный процесс ещё раз."
   },
   "metrics": {
-    "active_minutes": "Активное время, мин",
-    "waiting_minutes": "Ожидание, мин",
-    "cycle_minutes": "Длительность цикла, мин",
-    "monthly_labor_hours": "Трудозатраты, ч/мес.",
-    "monthly_labor_cost_rub": "Стоимость труда, ₽/мес."
+    "active_minutes": "Активное время",
+    "waiting_minutes": "Ожидание",
+    "cycle_minutes": "Длительность цикла",
+    "monthly_labor_hours": "Трудозатраты",
+    "monthly_labor_cost_rub": "Стоимость труда"
+  },
+  "metricUnits": {
+    "active_minutes": "мин",
+    "waiting_minutes": "мин",
+    "cycle_minutes": "мин",
+    "monthly_labor_hours": "ч/мес.",
+    "monthly_labor_cost_rub": "₽/мес."
+  },
+  "metricFormula": "Как считается",
+  "metricFormulaRounding": "В формуле значения показаны с округлением. Сервер считает с исходной точностью.",
+  "metricChange": "Изменение To-Be",
+  "metricRules": {
+    "active_minutes": "Сумма активного времени этапов",
+    "waiting_minutes": "Сумма времени ожидания этапов",
+    "cycle_minutes": "Активное время + ожидание",
+    "monthly_labor_hours": "Объём в месяц × активное время ÷ 60",
+    "monthly_labor_cost_rub": "Трудозатраты в месяц × часовая ставка"
   },
   "savings": {
     "active_saved_per_case_min": "Сокращение активного времени, мин",

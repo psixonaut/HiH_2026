@@ -511,11 +511,15 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 .kpi-panel { margin-bottom: 1.25rem; }
 .kpi-content { padding: .25rem 1.5rem 1.25rem; }
 .kpi-scroll { overflow-x: auto; }
-#kpi-table { width: 100%; border-collapse: collapse; }
-#kpi-table :is(th, td) { padding: .7rem .45rem; border-bottom: 1px solid var(--border); }
-#kpi-table th[scope="row"] { text-align: left; font-weight: 500; }
-#kpi-table th:first-child { text-align: left; }
-#kpi-table :is(th:not(:first-child), td) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#kpi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .75rem; align-items: start; margin-block-start: .75rem; }
+#kpi-cards article { padding: .8rem; border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
+#kpi-cards h3 { font-size: 1rem; }
+#kpi-cards dl { display: flex; flex-wrap: wrap; gap: .45rem .85rem; margin-block: .6rem; }
+#kpi-cards dt, #kpi-cards small { color: var(--muted); font-size: .875rem; }
+#kpi-cards dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+#kpi-cards details { margin-block-start: .5rem; }
+#kpi-cards summary { color: var(--focus); cursor: pointer; }
+#kpi-cards p { margin-block: .3rem; }
 .context-banner { margin-top: .75rem; background: var(--tint); border: 1px solid var(--border); border-radius: .65rem; padding: .65rem .85rem; }
 #savings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .65rem; margin: 1rem 0 0; }
 #savings > div { background: var(--soft); border-radius: .65rem; padding: .7rem .8rem; }
