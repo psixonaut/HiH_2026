@@ -78,7 +78,24 @@
   "scoringDataMissing": "Данные пока недоступны.",
   "scoringHealthFailed": "Не удалось получить сведения об оценщике.",
   "modelHealth": "Состояние моделей",
-  "modelVotes": "Оценки моделей",
+  "modelPanelTitle": "Как получена оценка",
+  "modelPanelStep": "Шаг процесса",
+  "modelPanelShowStep": "Показать оценки этого шага",
+  "modelPanelConsensus": "Арбитраж не понадобился",
+  "modelPanelVoteDetails": "Уверенность {confidence} · доля проверенных цитат {evidence}",
+  "modelPanelStates": {
+    "idle": "Ожидает запуска",
+    "pending": "Ожидаем итог запроса",
+    "ready": "Оценки нет",
+    "failed": "Результат недоступен",
+    "unconfigured": "Оценщик не подключён"
+  },
+  "modelIssues": {
+    "unavailable": "Модель недоступна",
+    "timeout": "Модель не ответила вовремя",
+    "invalid_output": "Ответ модели не прошёл проверку формата",
+    "unverified_evidence": "Цитаты не прошли проверку"
+  },
   "baselineTitle": "Таблица правил оценки",
   "baselineMockTitle": "Таблица правил макета",
   "baselineScore": "Балл",
@@ -109,7 +126,6 @@
   "scoreKeepReason": "Почему сохраняется этап",
   "scoreRulesReason": "Почему выбраны правила",
   "simulatedHealth": "Состояния моделей в тестовом режиме",
-  "simulatedVotes": "Оценки моделей в тестовом режиме",
   "rawScore": "До применения политики",
   "finalScore": "Итоговая оценка",
   "scoreScale": "0 — подходит для автоматизации, 1 — только человек",

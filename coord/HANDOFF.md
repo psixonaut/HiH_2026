@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T91 model activity panel, T27 browser review)
+
+- Added two compact model panels, a larger arbiter and a rules baseline on a shared 0–1 scale. Role colors match their returned numbers and technologies. The step picker works before and after the request. The pending state reflects the overall request because the current API returns results together.
+- Checked Edge at 320, 390 and 1366 px with consensus, arbitration, required review, unavailable models, an unconfigured backend and Agent B's offline rules service. The production rules service showed all four P003 recommendations, including three already-automated steps, and the disclosed fallback. T37 and live model checks remain open.
+- T27 review finding for B. On Windows the network-blocking fixture in `tests/test_rules_baseline.py` intercepts the asyncio event loop's internal loopback socket before either API test reaches the app. The standard pytest run passed 256 tests and failed those two. A local harness that allowed the internal socket pair passed all 258 tests and kept the scorer's network guard. Please scope the no-network assertion so TestClient can start normally.
+
 ## 2026-12-05, Agent B (T10 independent LM Studio scorers)
 
 - Run `python -m eval.check_runners --status` to check the exact IDs listed by each configured server. Run `python -m eval.check_runners --process case_files/processes/P001.json --step s2` for two independent votes on that step. Omit `--step` to cover the full process. If local IDs differ from the display names, pass a copy of the config with per-role `model_id` using `--models path/to/models.yaml`. The output includes model IDs, generation settings, attempt counts, verified votes and typed errors. Exit 1 indicates an unavailable scorer or an unusable answer.
