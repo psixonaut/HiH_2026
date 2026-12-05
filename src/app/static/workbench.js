@@ -1,5 +1,6 @@
 import {createModelPanel} from "./model-panel.js";
 import {issueMarker, modelMarker} from "./markers.js";
+import {createProcessReport} from "./report-export.js";
 
 const labels = await fetch("/i18n/ru.json").then(response => response.json());
 document.title = labels.appName;
@@ -1188,6 +1189,31 @@ byId("export-scenario").addEventListener("click", () => {
   link.download = "scenario.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+
+byId("download-report").addEventListener("click", () => {
+  const report = createProcessReport(labels, currentScenario, formatNumber);
+  const url = URL.createObjectURL(new Blob(["<!doctype html>\n", report.documentElement.outerHTML], {type: "text/html;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "process-report.html";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+
+byId("print-report").addEventListener("click", () => {
+  const report = createProcessReport(labels, currentScenario, formatNumber);
+  byId("report-print-frame")?.remove();
+  const frame = document.createElement("iframe");
+  frame.id = "report-print-frame";
+  frame.title = labels.reportTitle;
+  frame.tabIndex = -1;
+  frame.srcdoc = `<!doctype html>\n${report.documentElement.outerHTML}`;
+  frame.addEventListener("load", () => {
+    frame.contentWindow.addEventListener("afterprint", () => frame.remove(), {once: true});
+    frame.contentWindow.print();
+  }, {once: true});
+  document.body.append(frame);
 });
 
 loadExamples();

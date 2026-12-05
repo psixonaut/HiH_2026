@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T65 read-only process report)
+
+- Added standalone HTML export and print-to-PDF from the same read-only report. It includes the original stages, diagnostic findings, recommendations, comparison metrics and applied assumptions. The report labels the proposed effect and identifies the gross labor scope.
+- Edge verified the downloaded HTML, P001 applied assumptions and fallback source, and the native print invocation with the same comparison document. All 281 tests passed.
+
 ## 2026-12-05, Agent A (T71 guided demo)
 
 - Added a dismissible defense checklist with seven steps and manual completion controls. It opens on demand and keeps its checkmarks while the workbench stays open.
