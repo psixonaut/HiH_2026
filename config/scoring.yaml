@@ -1,8 +1,6 @@
-# All thresholds are hypotheses. Document and tune; never hide.
-# Agent A handoff (2026-12-05): these settings describe the scoring and diagnostic design.
-# The current app reads live diagnostic thresholds from config/diagnostics.json.
-# T39 tracks adopting problem_detection in the app; T00/T09 and T27 cover the scorer contract and baseline.
-score_range: [0.0, 1.0]        # 0 = do with AI, 1 = human only
+# Thresholds are hypotheses. Document and disclose them.
+# The running app still reads config/diagnostics.json. T38 tracks the proposed switch.
+score_range: [0.0, 1.0]        # 0 = can be automated, 1 = human only
 
 disagreement_threshold: 0.25   # |score_1 - score_2| >= this -> arbiter (agree if below)
 
@@ -18,7 +16,7 @@ evidence:
 
 rules_baseline:                # reviewed by AI + humans; AI edits need a reasoned entry in config/baseline_changelog.md
   # transparent prior; shown in UI; also the fallback scorer
-  action_type_prior:           # 0 = AI, 1 = human only
+  action_type_prior:           # 0 = can be automated, 1 = human only
     notification: 0.1
     reporting: 0.2
     data_entry: 0.2
@@ -53,6 +51,21 @@ problem_detection:             # deterministic signals (Agent A); hypotheses, sh
     min_processing_min: 10
     min_share_of_active: 0.25
   manual_only_steps: organizational_suggestion_only
+
+verdicts:                      # decided (Q6); see AGENTS.md 5.7
+  bands: [0.25, 0.50, 0.75]      # score band edges
+  technology_family:
+    script: [rules_api, rpa, template_automation]
+    ai: [classic_ml, ocr_llm_human_review, llm_assistant]
+    human: [manual]
+    none: [none]                 # no change; use the script verdict only for verified already-automated steps where policy allows
+  labels_ru:
+    script: "Можно сделать скриптом / правилами"
+    script_with_human_check: "Скрипт + проверка человеком"
+    ai_tool: "Можно сделать с помощью ИИ-инструмента"
+    ai_with_human_review: "ИИ-инструмент + проверка человеком"
+    human_with_support: "Решает человек, ИИ или скрипт готовит данные"
+    human: "Требует внимания человека"
 
 policy_rules:
   manual_only:

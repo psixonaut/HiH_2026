@@ -11,7 +11,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T38 tracks the proposed diagnostic rules in `config/scoring.yaml`.
 
-T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
+T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). The scoring connection from T78 is on main. The new rules below are the target for T37, T38, T50 and T79–T83. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 
@@ -19,7 +19,7 @@ T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted fo
 
 An **"AI-fication helper"**: given a JSON breakdown of a business process into steps, it decides for each step how suitable it is for AI.
 
-**Score per step: `0.0` = do it with AI … `1.0` = human only, no AI.**
+**Score per step: `0.0` = can be automated … `1.0` = human only.** Code translates the score and technology into a verdict.
 
 Pipeline:
 
@@ -131,12 +131,14 @@ The participant brief does not specify a timezone or include the submission link
 
 Follow third-party API terms and the organizer's publication rules for code, synthetic examples, and demo materials.
 
-### Delivery priorities (derived from the deadline; the human confirms in `coord/QUESTIONS.md` #8)
+### Delivery priorities (decided, Q8)
 
-- **P0 (must be done and demo-ready first):** the full MVP that works **without any LLM**: validation, graph, KPIs, To-Be, calculator, deterministic problem signals, rules-baseline recommendations with technology, limits and hypothesis text, disclosed fallback label, About page, README, tests on P001-P003 and on extra unseen processes.
-- **P1 (only after P0 is green end to end):** the LLM pipeline (two scorers, evidence verifier, arbiter), model evaluation, evidence highlighting.
-- **P2 (only if time remains):** extras from the brief's optional list.
-- Never let P1 or P2 work break P0. The app must always start and run the full demo with models switched off.
+- **The LLM is the core of the solution, and it uses premade models** (no training, no fine-tuning). Both streams run in parallel and both are **P0**: Agent A builds the app and the deterministic core, Agent B builds the LLM pipeline (runners, prompts, evidence verifier, arbiter, model verification).
+- The brief still requires the app to run **without** any LLM. A keeps that path working (the disclosed `rules_fallback`) and B makes every model failure degrade to it, so the demo can never be blocked by a model.
+- **Integration:** B ships the mock scorer first so A is never blocked. As soon as the runners pass their smoke tests (T33), swap the mock for the real scorer (T37) and rehearse the demo on it.
+- **P1** is UX and quality work on top of a working P0.
+- **P2 is allowed only when it is a side task and fast to implement:** it touches neither the P0 nor the P1 core code paths, can be switched off, and takes about an hour or less. Tag these `P2-fast`. Any other P2 waits until P0 and P1 are done and stays unstarted if time runs out.
+- Never let P1 or P2 work break P0.
 
 ---
 
@@ -173,13 +175,14 @@ A score without evidence is just an opinion. Every score must point at **evidenc
   "recommended_technology": "ocr_llm_human_review",
   "limitation": "<one sentence, Russian>",
   "effect_hypothesis": "<one sentence, Russian, framed as a hypothesis>",
-  "human_control": "<role or mechanism; required when policy is human_review and technology is not manual/none>",
+  "suggested_ai_tool": {"id": "glm", "reason": "<one sentence, Russian>"},
+  "human_control": "<role or mechanism, or null when no human control is required>",
   "rationale": "<= 2 sentences, Russian, referring to the evidence"
 }
 ```
 
 - `score`, `confidence` in [0,1].
-- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Keep `human_control` where policy requires it. See `coord/QUESTIONS.md` #12 for how to represent it in other responses.
+- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Always include `human_control`. Use a concrete string for required review and `null` otherwise (Q12). Code derives `human_control_required` from the final policy and technology. An automated `human_review` recommendation with null control fails validation. Omit a null control on To-Be export to comply with its schema. See section 5.9 for `suggested_ai_tool`.
 - Numeric evidence: the quote is the value as text (`18`, `0.08`); the verifier compares numbers after normalization (`18` equals `18.0`).
 - Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
 - If the scorer can output a probability distribution over levels (d1-style), keep it: expected value gives `score`, entropy gives `confidence`.
@@ -206,7 +209,7 @@ For each citation: does the field exist, does the quote match the real value or 
 
 ### 5.5 Final report per step
 
-Final score, `resolved_by`, all raw scores, verified evidence (shown in the UI as highlighted input fields), rule baseline, rationale, policy, `human_control` (if needed), and the flags above. Include the relevant input signals, the recommended technology or decision to keep the step, the justification and risks, and the assumptions behind any proposed effect.
+Final score, `resolved_by`, all raw scores, verified evidence (shown in the UI as highlighted input fields), rule baseline, rationale, policy, nullable `human_control`, and the flags above. Include the relevant input signals, the recommended technology or decision to keep the step, the justification and risks, and the assumptions behind any proposed effect. Include the deterministic verdict, `already_automated`, `human_control_required`, and the tool suggestion with its source when applicable.
 
 ### 5.6 Rules baseline governance
 
@@ -217,28 +220,48 @@ The baseline prior table in `config/scoring.yaml` (`rules_baseline`) is reviewed
 - Humans may edit the table directly; a short changelog line is appreciated but not required.
 - The UI shows the current table and the date of its last change.
 
-### 5.7 What the score means, and technology choice
+### 5.7 What the result means: verdicts and technology (decided, Q6)
 
-**Proposed, pending human confirmation (`coord/QUESTIONS.md` #6):** the score measures **automation suitability**, and the recommended technology says *how*. A `rule_check` step scores low (automatable) but its technology is `rules_api`, not an LLM. LLM-based technologies (`ocr_llm_human_review`, `llm_assistant`) are recommended only where rules cannot do the job (e.g. free-text documents, drafting comments), and then with human control. The case gives no credit for using AI where simpler tools suffice.
+The score stays the numeric basis (0 = can be automated, 1 = human only) and is what gets aggregated. What the user reads is a plain-language **verdict**, with options in the middle, so the output sounds like: "this can be done with an AI tool", "this can be done with just a script", "this needs human attention".
 
-- Default technology per `action_type` lives in `config/scoring.yaml` (`rules_baseline.technology_prior`). Scorers may deviate with evidence.
-- Policy overrides technology in code (section 4): `manual_only` becomes `manual`; `human_review` requires `human_control`.
-- Already automated steps with no evidenced opportunity get technology `none` and a reason for keeping them.
-- There is no minimum number of findings. Report "no significant problems" when the evidence supports it (P09). A manual-only step can still have an organizational issue worth addressing.
+| Verdict | Russian label in the UI | Typical example |
+|---|---|---|
+| `script` | Можно сделать скриптом / правилами | rule check, form entry, template notification |
+| `script_with_human_check` | Скрипт + проверка человеком | a rule check with a high error rate where a person confirms exceptions |
+| `ai_tool` | Можно сделать с помощью ИИ-инструмента | routine text work that an AI tool can finish alone |
+| `ai_with_human_review` | ИИ-инструмент + проверка человеком | document check where an employee confirms the result |
+| `human_with_support` | Решает человек, ИИ или скрипт готовит данные | expert judgment where a tool prepares a summary |
+| `human` | Требует внимания человека | approvals and expert decisions |
+
+**Deterministic mapping (code, Agent A; the bands live in `config/scoring.yaml` under `verdicts`).** The inputs are the final score band and the technology family. Families: *script* = `rules_api`, `rpa`, `template_automation`; *AI* = `classic_ml`, `ocr_llm_human_review`, `llm_assistant`; *human* = `manual`; *none* = keep the current step. A no-change recommendation alone does not establish that the step is already automated (Q13).
+
+| Final score | Script family | AI family | Human family |
+|---|---|---|---|
+| below 0.25 | `script` | `ai_tool` | `human_with_support` |
+| 0.25 ≤ score < 0.50 | `script_with_human_check` | `ai_with_human_review` | `human_with_support` |
+| 0.50 ≤ score < 0.75 | `human_with_support` | `human_with_support` | `human_with_support` |
+| 0.75 and above | `human` | `human` | `human` |
+
+Policy overrides the table: `manual_only` is always `human`; `human_review` has the 0.3 floor, so its verdict is never `script` or `ai_tool` (always at least a human check or review). Where policy permits, an evidenced already-automated step with no improvement opportunity gets verdict `script` with `already_automated: true` and the text "no change needed". Use the configured service criteria and diagnostics together. Policy takes precedence over this shortcut. Scorers return technology and score; they do not pick the verdict.
+
+Illustration on the public data (not gold labels, see `eval/sanity_expectations.yaml`): P001 s1, s3, s6 give `script`; P001 s2 gives `ai_with_human_review`; P001 s4, s5 give `human`. P002 s1, s2, s5 give `script`; P002 s3 gives `ai_with_human_review`; P002 s4 gives `human`. P003 s1, s2, s4 give `script` (already automated); P003 s3 gives `human`. The middle verdicts appear mostly on unseen processes, so test them on the extra fixtures (T43).
+
+Technology rules still hold: default per `action_type` in `scoring.yaml` (`technology_prior`), LLM-based technologies only where rules cannot do the job, `manual_only` becomes `manual`, and no significant problems is a valid result when the diagnostic evidence supports it (P09). Manual-only steps may still have organizational issues.
 
 ### 5.8 Problem signals (deterministic, owned by Agent A)
 
-The brief requires findings grounded in input data and visible reasons. Keep detection deterministic and disclose the rule criteria. The proposal in `config/scoring.yaml` (`problem_detection`, T38) combines absolute minutes and process shares for long waiting and heavy active time, with a separate rate threshold for errors. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
+The brief requires findings grounded in input data and visible reasons. Keep detection deterministic in `src/analysis/` and disclose the rule criteria. The proposed `config/scoring.yaml` rules combine absolute minutes and shares for waiting and active time, and use an error-rate threshold. Q7 remains open. The running app uses `config/diagnostics.json` until T38 is implemented. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
 
-### 5.9 Which AI tool to suggest (deterministic, Agent A)
+### 5.9 Which AI tool to suggest (decided, Q9: the scorers suggest)
 
-For a step whose final technology is LLM-based (`ocr_llm_human_review` or `llm_assistant`), the app suggests a fitting tool from three profiles supplied by the human: **Qwen 3** for deep research, **DeepSeek** for everyday tasks, and **GLM** for multifunctional work. The profiles are unverified. Approval to name them publicly is open in `coord/QUESTIONS.md` #9.
+An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. Eligibility of `classic_ml` remains open (Q14). The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
 
-- Use the first matching rule in `config/ai_tools.yaml` after technology and policy are final. Use the step's `action_type` and final technology as evidence for the choice.
-- Skip suggestions for `manual`, `none`, `rules_api`, `rpa`, `classic_ml`, and `template_automation`, and for every `manual_only` step. A suggestion on a `human_review` step requires `human_control`.
-- Label the suggestion as a hypothesis and display the reason and disclaimer from the configuration. The lookup is local. It requires no bank connection or data transfer. Keep descriptions within the supplied profiles.
-- Show the suggestion in the UI and project report or export. The published `to_be.schema.json` disallows additional properties, so keep the suggestion out of To-Be scenario files.
-- The proposed fixture choices give GLM for P001 s2 and DeepSeek for P002 s3. Qwen 3 has no matching example under those choices. A step without a tool suggestion is valid.
+- **The scorers choose.** The catalog in `config/ai_tools.yaml` (ids, profiles, best-for text) is included in the scorer prompt. Each scorer returns `suggested_ai_tool: {id, reason}` or `null`, with a one-sentence Russian reason that refers to the step's fields.
+- **Code validates.** The `id` must exist in the catalog, and the field must be `null` for any verdict without AI (`script`, `script_with_human_check`, `human`). An invalid id is dropped and logged.
+- **Combining:** if both scorers give the same id, use it. If they differ, the arbiter chooses (it sees both suggestions). If the arbiter is unavailable, or models are off, use the fallback lookup table in `ai_tools.yaml` and mark `tool_suggestion_source: "rules_fallback"` in the output.
+- **It is a suggestion, labeled as a hypothesis**, with the reason and the disclaimer from the config. No integration, and no data is sent anywhere.
+- `to_be.schema.json` has `additionalProperties: false`, so **do not add this field to a To-Be scenario file**. Show it in the UI and in our own report or export only.
+- P001 s2 and P002 s3 are proposed tool-suggestion examples. A missing suggestion is valid and does not change the verdict.
 
 Thresholds and weights are **hypotheses**, not calibrated values. Keep them in config, document them, and show them in the app.
 
@@ -253,7 +276,7 @@ src/
   validate/          schema + logical validation
   scoring/           small-model runners, evidence verifier, rules_baseline.py, arbiter, aggregation
   constraints/       automation_policy enforcement
-  analysis/          deterministic problem signals (thresholds from config)
+  analysis/          deterministic problem signals, verdicts and AI-tool validation
   kpi/               formulas from CALCULATION_RULES.md
   to_be/             scenario loading, validation, application
   report/            output generation
@@ -262,7 +285,7 @@ requirements.txt
 README.md            how to install and run the app
 eval/                B's evaluation scripts and fixtures (eval/sanity_expectations.yaml)
 tests/               pytest; public tests P01–P16 mapped 1:1, plus API tests
-coord/               agent coordination (section 7)
+coord/               agent coordination and MODEL_SELECTION_PROMPT.md (section 7)
 AGENTS.md
 ```
 
@@ -276,8 +299,8 @@ Mandatory MVP from the case README. The UI must support all of these:
 
 1. Upload a process JSON; show schema errors and logical errors in plain language (P06, P07).
 2. Visualize the As-Is as a linear graph built from the input data (P01). Show the role, active time and waiting time for each step.
-3. Show per-step signals (times, waiting, `error_rate`, policy) and the AI-suitability score with its rationale; or clearly say "no significant problems" when that is the honest answer (P09).
-4. Show the recommended technology per step with justification, limitation, and effect hypothesis; show `human_control` for `human_review` steps.
+3. Show per-step signals (times, waiting, `error_rate`, policy), verdict, score and rationale; or clearly say "no significant problems" when that is the honest answer (P09).
+4. Show the recommended technology per step with justification, limitation, and effect hypothesis. For eligible steps, show the suggested tool and disclaimer. Show `human_control` for `human_review` steps.
 5. Let the user accept or adjust the recommendations and change the scenario's technologies or parameters. Visualize To-Be on the same steps and links as As-Is and compare them side by side or on a shared graph.
 6. Let the user edit step times (direct value **or** factor, never both), monthly volume, and hourly rate. KPIs recalculate deterministically. The original As-Is is never overwritten, and a Reset button restores it. Show a clear banner when scenario conditions (`comparison_context`) are active.
 7. Accept `scenario_P001_to_be.json`-style files and show validation errors for bad ones (P11, P13).
@@ -345,6 +368,7 @@ Rules:
 | `HANDOFF.md` | Short notes at the end of each work session: what changed, what is next, what is risky |
 | `QUESTIONS.md` | Questions and ambiguities for the **human**. Never decide these silently |
 | `DISPUTES.md` | Unresolved A-vs-B disagreements (see below) |
+| `MODEL_SELECTION_PROMPT.md` | Agent B's research brief for T33 |
 
 Read `TASKS.md` and `HANDOFF.md` before starting. Update them before stopping.
 

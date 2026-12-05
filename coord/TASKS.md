@@ -1,6 +1,6 @@
 # TASKS
 
-Format: `[id] [priority] title | owner | status`. Priorities: **P0** = MVP without LLM, must be demo-ready first; **P1** = LLM pipeline, only after P0 works end to end; **P2** = extras. Deadline: code freeze 11:00 on 06.12.2026.  (status: todo / doing / review / done)
+Format: `[id] [priority] title | owner | status`. Priorities: **P0** = core app, offline fallback, and premade-model scoring in parallel; **P1** = UX and quality after P0; **P2** = extras. **P2-fast** items are optional, isolated, switchable, and expected to take about an hour or less. Deadline: code freeze 11:00 on 06.12.2026.  (status: todo / doing / review / done)
 Owners: **A** = full-stack engineer (app, API, validation, KPI, To-Be, constraints, i18n). **B** = AI engineer (scoring pipeline, models, prompts, evidence, evaluation).
 Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tasks in your own area unless the human reassigns.
 
@@ -41,24 +41,32 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
-- [T26] [P1] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
+- [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
 - [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B | todo
-- [T10] [P1] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B | todo
-- [T34] [P1] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B | todo
-- [T11] [P1] Evidence-weighted aggregation, disagreement logic + arbiter (two-pass) | B | todo
+- [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B | todo
+- [T34] [P0] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B | todo
+- [T11] [P0] Evidence-weighted aggregation, disagreement logic + arbiter (two-pass) | B | todo
 - [T14] [P1] Adversarial tests for scoring: garbage model output, timeouts, zero-evidence scorer | B | todo
 - [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | todo
-- [T33] [P1] Verify proposed models (Gemma 4 12B as arbiter vs Qwen3.5-9B): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
+- [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
 - [T35] [P1] `eval/` script: run pipeline on the 15 public steps (P001-P003), report agreement rate, arbiter rate, JSON validity, latency | B | todo
 - [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none` | B | todo
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
-- [T84] [P0] Merge the supplied rules, configurations and task decisions into the repository | A (Codex) | doing
+- [T84] [P0] Merge the supplied rules, configurations and task decisions into the repository | A (Codex) | done
 - [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
-- [T37] [P1] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
-- [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
+- [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
+- [T50] [P0] AI-tool suggestion, part A: validate the scorers' `suggested_ai_tool` against the catalog, drop invalid ids, null it for non-AI verdicts, fallback lookup from config/ai_tools.yaml with `tool_suggestion_source`, UI line with the disclaimer "our guess, not official bank architecture"; unit tests | A | todo
+
+## Decisions Q6, Q9, Q11 and Q12
+
+- [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A | todo
+- [T80] [P0] Arbiter fallback chain in `models.yaml` (Gemma 4 12B, then Ministral 3 8B or Gemma 4 E4B, then GigaChat 3.1 Lightning): T33 measures each and picks the first that fits, never sharing a provider with a scorer | B | todo
+- [T81] [P0] Verdict mapping in code: band x technology family to one of six verdicts, policy overrides, `already_automated` flag, Russian labels from `verdicts` in scoring.yaml; tests on the public steps and on fixtures that hit the middle verdicts | A | todo
+- [T82] [P0] UI: verdict badge with the Russian label per step (script / script + human check / AI tool / AI + human review / human with support / human) next to the score | A | todo
+- [T83] [P0] Scorer output and prompts: `suggested_ai_tool` {id, reason} chosen from the catalog, `human_control` always present (null when not required); arbiter resolves a tool mismatch | B | todo
 
 ## Deliverables and demo readiness (from the official brief)
 - [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | done
@@ -88,7 +96,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 ## Extras (P2, only if time remains; optional list from the brief, scored for usefulness)
 Rules: each extra is separate from the base To-Be (the base graph stays unchanged), is labeled as an extra in the UI, and never breaks P0.
 - [T62] [P2] What-if and variants: save named To-Be variants in the session and compare them side by side; sensitivity chart of gross saving versus volume and hourly rate | A | todo
-- [T63] [P2] CSV import and export of the steps table, going through the same validation | A | todo
+- [T63] [P2-fast] CSV import and export of the steps table, going through the same validation | A | todo
 - [T64] [P2] Risk assessment per recommendation: deterministic flags from the data (high `error_rate`, `human_review`, long waiting) with short text; optional model-written wording by B, always labeled as a proposal | A+B | todo
 - [T65] [P2] Report export as HTML/PDF: As-Is, problems, recommendations, To-Be, KPIs, with facts/proposals/assumptions labeled and the "effect is a hypothesis, gross labor saving, not ROI" note | A | todo
 - [T66] [P2] Advanced graph editing mode (add, remove, merge steps, change links) kept strictly separate from the base To-Be, with its own validation | A | todo
@@ -97,10 +105,10 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T69] [P2] Score disagreement view: a 0 to 1 line per step showing scorer 1, scorer 2, arbiter and rules baseline, with evidence highlights (builds on T28) | A+B | todo
 - [T70] [P2] Executive summary: a short grounded narrative of findings and recommendations, with a deterministic template version when no model runs; labeled as a proposal | B | todo
 - [T71] [P2] Guided demo mode: an optional checklist overlay that follows the jury script (upload, As-Is, KPIs, problems, To-Be, edit a coefficient, recalculation) | A | todo
-- [T72] [P2] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A | todo
-- [T73] [P2] English UI toggle using a second translations file next to `ru.json` | A | todo
-- [T74] [P2] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A | todo
-- [T75] [P2] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
+- [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A | todo
+- [T73] [P2-fast] English UI toggle using a second translations file next to `ru.json` | A | todo
+- [T74] [P2-fast] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A | todo
+- [T75] [P2-fast] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
 
 ## Implementation audit (2026-12-05)
 
@@ -120,4 +128,4 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - Former T38 reconciled task status and handed off the core in `ff7830b`. Former T40 installed the revised project instructions in `ab289ab`. Former T41 aligned project rules with the Alfa-Bank brief in `4dc5171`. All three are complete.
 - Former T39 was the diagnostic configuration change and is now T38. Former T42 was the overall submission package and defense checklist, now tracked by T41–T48.
 
-- The supplied UX backlog also used T51. The existing T51 remains the sample-import and process-sticker work in review. Its new input controls are tracked in T76.
+- The supplied UX backlog also used T51. The existing T51 remains the completed sample-import and process-sticker work. Its new input controls are tracked in T76. The new verdict tasks and scorer changes from the attached list use T81–T83 to preserve the original T76–T78.

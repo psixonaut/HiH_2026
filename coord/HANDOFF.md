@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T84 rules and configuration merge)
+
+- Merged the supplied Q6, Q8, Q9, Q11 and Q12 decisions. Updated the verdict configuration, independent arbiter candidates, AI-tool catalog and fallback, and evaluation expectations. Existing baseline priors and live thresholds are unchanged.
+- Kept completed tasks and Agent B's T26 claim. The incoming verdict mapping, verdict UI and scorer-output changes build on existing work and are tracked as T81, T82 and T83 to preserve the original T76–T78. T79 tracks the required human-control flag. T80 tracks arbiter verification.
+- Moved the model research brief to `coord/MODEL_SELECTION_PROMPT.md`. This was a rules and configuration handoff. Runtime work remains in the task list, including T37 and T38. Q7 and Q10 remain open. Q13 and Q14 record edge cases surfaced by the merge.
+
 ## 2026-12-05, Agent A (T78 scoring integration)
 
 - Added `create_app(scoring_service=…)` as the connection point for Agent B's T00 implementation. It keeps As-Is validation, policy and the scenario calculator independent of scoring. `POST /api/score` accepts `auto` or `rules_only`. `GET /api/score/status` exposes the configured service's model health and dated baseline.
@@ -121,7 +127,7 @@ Newest entry on top. Write one entry at the end of every work session.
 
 - Done: Installed the revised instructions, scoring configuration, baseline history, questions, and the evaluation brief and fixture. The existing deterministic app remains the integration baseline on `main`.
 - Verified: The 34 core tests pass. The proposed signal lists in `eval/sanity_expectations.yaml` match the results of applying the supplied thresholds to the canonical P001–P003 JSON, with waiting measured against total cycle and work against total active time.
-- Next for B: Draft T00 and ship the T09 mock scorer. Use `eval/MODEL_SELECTION_PROMPT.md` for T33 and `eval/sanity_expectations.yaml` for T35. Deliver the agreed integration from B's fork back to `main`.
+- Next for B: Draft T00 and ship the T09 mock scorer. Use `coord/MODEL_SELECTION_PROMPT.md` for T33 and `eval/sanity_expectations.yaml` for T35. Deliver the agreed integration from B's fork back to `main`.
 - Next for A: Integrate against the agreed scoring contract and the mock, and complete T39 once the proposed diagnostic thresholds are confirmed. The live app still reads `config/diagnostics.json`.
 - Open decisions: `QUESTIONS.md` #6–#9 cover score meaning, diagnostic thresholds, provider independence, and the contract's `human_control` field.
 
