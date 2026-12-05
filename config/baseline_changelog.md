@@ -11,6 +11,11 @@ Template:
 - Evidence (test, case file, observed model behavior):
 
 ## 2026-12-05, Agent A (Codex)
+- Changed: added `rules_baseline.already_automated.note_ru` ("уже автоматизировано"). Role, time limit and prior values stay the same.
+- Reason: Q13 separates the no-change verdict from the note about evidenced automation.
+- Evidence: P003 s1, s2 and s4 have the configured service role and at most one minute of active time. The Q13 verdict and API checks cover cases with and without that evidence.
+
+## 2026-12-05, Agent A (Codex)
 - Changed: copied the supplied `rules_baseline.technology_prior`, `rules_baseline.already_automated`, and `problem_detection` into the repository. The existing `rules_baseline.action_type_prior` values were retained.
 - Reason: make the proposed technology defaults and diagnostic rules available for the scoring contract and subsequent integration.
 - Evidence: `eval/sanity_expectations.yaml` records expected signals separately from the scoring expectations. A check against the canonical P001–P003 JSON reproduced the proposed signal lists.

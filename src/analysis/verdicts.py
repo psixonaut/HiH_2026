@@ -11,7 +11,8 @@ from src.constraints.scoring import ReportedStep
 
 
 Verdict = Literal[
-    "script", "script_with_human_check", "ai_tool", "ai_with_human_review", "human_with_support", "ml_model", "human",
+    "script", "script_with_human_check", "ai_tool", "ai_with_human_review",
+    "human_with_support", "ml_model", "no_change", "human",
 ]
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config" / "scoring.yaml"
@@ -32,25 +33,24 @@ _VERDICTS: dict[str, tuple[Verdict, ...]] = {
 
 
 class StepVerdict(BaseModel):
-    verdict: Verdict | None = None
-    verdict_label: str | None = None
+    verdict: Verdict
+    verdict_label: str
     already_automated: bool = False
+    already_automated_note: str | None = None
 
 
-def assess_verdict(step: dict, report: ReportedStep, diagnostic_signals: list[str]) -> StepVerdict:
+def assess_verdict(step: dict, report: ReportedStep) -> StepVerdict:
     policy = step["automation_policy"]
     family = _FAMILIES[report.recommended_technology]
     already_automated = False
     if policy == "manual_only":
         verdict = "human"
     elif family == "none":
+        verdict = "no_change"
         already_automated = (
-            policy == "allow"
-            and step["role"] in _AUTOMATED["roles"]
+            step["role"] in _AUTOMATED["roles"]
             and step["processing_min"] <= _AUTOMATED["max_processing_min"]
-            and not diagnostic_signals
         )
-        verdict = "script" if already_automated else None
     else:
         band = bisect_right(_RULES["bands"], report.final_score)
         if policy == "human_review":
@@ -58,6 +58,7 @@ def assess_verdict(step: dict, report: ReportedStep, diagnostic_signals: list[st
         verdict = _VERDICTS[family][band]
     return StepVerdict(
         verdict=verdict,
-        verdict_label=_RULES["labels_ru"][verdict] if verdict else None,
+        verdict_label=_RULES["labels_ru"][verdict],
         already_automated=already_automated,
+        already_automated_note=_AUTOMATED["note_ru"] if already_automated else None,
     )

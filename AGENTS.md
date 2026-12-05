@@ -11,7 +11,7 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app reads the Q7 diagnostic criteria from `config/scoring.yaml`.
 
-T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B shipped T26 evidence verification and claimed T27 production fallback. T87–T90 track the Q10 and Q14 implementation. The scoring connection from T78 is on main. The new rules below are the target for T37, T38, T50 and T79–T83. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
+T00 (the scoring contract), T09 (the mock scorer), T26 (evidence verification), T27 (offline fallback) and T10 (independent model runners) are on main. Agent A's workbench applies policy, presents scores, and shows the Q13 no-change verdict. T37 tracks integration of the live scoring pipeline. See `coord/HANDOFF.md` for current status and tested workflows, and `coord/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 
@@ -240,11 +240,12 @@ The score stays the numeric basis (0 = can be automated, 1 = human only) and is 
 | `script_with_human_check` | Скрипт + проверка человеком | a rule check with a high error rate where a person confirms exceptions |
 | `ai_tool` | Можно сделать с помощью ИИ-инструмента | routine text work that an AI tool can finish alone |
 | `ai_with_human_review` | ИИ-инструмент + проверка человеком | document check where an employee confirms the result |
+| `no_change` | Изменения не требуются | keep the current technology with a rationale grounded in input evidence |
 | `human_with_support` | Решает человек, ИИ или скрипт готовит данные | expert judgment where a tool prepares a summary |
 | `ml_model` | Нужна ML-модель (крайняя мера, самый сложный вариант) | large, repetitive workload where simpler options are insufficient |
 | `human` | Требует внимания человека | approvals and expert decisions |
 
-**Deterministic mapping (code, Agent A; the bands live in `config/scoring.yaml` under `verdicts`).** The inputs are the final score band and the technology family. Families: *script* = `rules_api`, `rpa`, `template_automation`; *AI* = `ocr_llm_human_review`, `llm_assistant`; *ML* = `classic_ml`; *human* = `manual`; *none* = keep the current step. A no-change recommendation alone does not establish that the step is already automated (Q13).
+**Deterministic mapping (code, Agent A; the bands live in `config/scoring.yaml` under `verdicts`).** The inputs are the final score band and the technology family. Families: *script* = `rules_api`, `rpa`, `template_automation`; *AI* = `ocr_llm_human_review`, `llm_assistant`; *ML* = `classic_ml`; *human* = `manual`; *none* = keep the current step.
 
 | Final score | Script family | AI family | Human family |
 |---|---|---|---|
@@ -253,9 +254,11 @@ The score stays the numeric basis (0 = can be automated, 1 = human only) and is 
 | 0.50 ≤ score < 0.75 | `human_with_support` | `human_with_support` | `human_with_support` |
 | 0.75 and above | `human` | `human` | `human` |
 
-Policy overrides the table: `manual_only` is always `human`; `human_review` has the 0.3 floor, so its verdict is never `script` or `ai_tool` (always at least a human check or review). Where policy permits, an evidenced already-automated step with no improvement opportunity gets verdict `script` with `already_automated: true` and the text "no change needed". Use the configured service criteria and diagnostics together. Policy takes precedence over this shortcut. Scorers return technology and score; they do not pick the verdict.
+Policy overrides the table. Scoring normalizes `manual_only` to `manual` with verdict `human`. This is separate from the allowed scenario override values. The `human_review` score has the 0.3 floor. Policies permit `no_change` on a `human_review` step, with the control requirements in sections 4 and 5.4a. Scorers return technology and score. Code chooses the verdict.
 
-Illustration on the public data (not gold labels, see `eval/sanity_expectations.yaml`): P001 s1, s3, s6 give `script`; P001 s2 gives `ai_with_human_review`; P001 s4, s5 give `human`. P002 s1, s2, s5 give `script`; P002 s3 gives `ai_with_human_review`; P002 s4 gives `human`. P003 s1, s2, s4 give `script` (already automated); P003 s3 gives `human`. The middle verdicts appear mostly on unseen processes, so test them on the extra fixtures (T43).
+**No change (Q13).** Final technology `none` gives `no_change` in every score band. The rationale cites verified input facts, such as a short processing time and a lack of signals. A vote without verified evidence has weight zero. The separate `already_automated` flag and «уже автоматизировано» note require both input criteria in `rules_baseline.already_automated`: a configured role (currently «Сервис») and `processing_min` at or below the configured maximum (currently 1.0). Diagnostic signals still appear when a step meets these criteria. A recommendation can retain technology while proposing an organizational review.
+
+Illustration on the public data (not gold labels, see `eval/sanity_expectations.yaml`): P001 s1, s3, s6 give `script`; P001 s2 gives `ai_with_human_review`; P001 s4, s5 give `human`. P002 s1, s2, s5 give `script`; P002 s3 gives `ai_with_human_review`; P002 s4 gives `human`. P003 s1, s2, s4 give `no_change` with `already_automated: true`; P003 s3 gives `human`. The middle verdicts appear mostly on unseen processes, so test them on the extra fixtures (T43).
 
 Technology rules still hold: default per `action_type` in `scoring.yaml` (`technology_prior`), LLM-based technologies only where rules cannot do the job, `manual_only` becomes `manual`, and no significant problems is a valid result when the diagnostic evidence supports it (P09). Manual-only steps may still have organizational issues.
 
@@ -270,7 +273,7 @@ The brief requires findings grounded in input data and visible reasons. Keep det
 An AI-related verdict (`ai_tool`, `ai_with_human_review`, or `human_with_support` with an AI-family technology) can carry a **suggested AI tool** when the final technology is eligible in `config/ai_tools.yaml`. The catalog covers the LLM-based technologies (Q14). Classic ML never gets a catalog tool suggestion. The three tools are **Qwen 3** (deep research), **DeepSeek** (everyday tasks) and **GLM** (multifunctional). This is **our own assumption about available tools, not official bank architecture**, and every place that shows it must say so.
 
 - **The scorers choose.** The catalog in `config/ai_tools.yaml` (ids, profiles, best-for text) is included in the scorer prompt. Each scorer returns `suggested_ai_tool: {id, reason}` or `null`, with a one-sentence Russian reason that refers to the step's fields.
-- **Code validates.** The `id` must exist in the catalog, and the field must be `null` for any verdict without AI (`script`, `script_with_human_check`, `human`). An invalid id is dropped and logged.
+- **Code validates.** The `id` must exist in the catalog. Only a final LLM-based technology with an AI-related verdict can have a suggestion. The field is null for `script`, `script_with_human_check`, `ml_model`, `no_change` and `human`. An invalid id is dropped and logged.
 - **Combining:** if both scorers give the same id, use it. If they differ, the arbiter chooses (it sees both suggestions). If the arbiter is unavailable, or models are off, use the fallback lookup table in `ai_tools.yaml` and mark `tool_suggestion_source: "rules_fallback"` in the output.
 - **It is a suggestion, labeled as a hypothesis**, with the reason and the disclaimer from the config. No integration, and no data is sent anywhere.
 - `to_be.schema.json` has `additionalProperties: false`, so **do not add this field to a To-Be scenario file**. Show it in the UI and in our own report or export only.
@@ -338,7 +341,7 @@ Engineering rules for the app:
 
 | | **Agent A: Full-stack engineer** | **Agent B: AI engineer** |
 |---|---|---|
-| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/analysis/` (problem signals and AI-tool suggestion), `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
+| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/analysis/` (problem signals, verdict mapping, AI-tool validation and fallback), `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
 | Owns (config/docs) | `coord/TASKS.md` (task list upkeep), `config/ai_tools.yaml` | `config/models.yaml`, `config/scoring.yaml`, `config/baseline_changelog.md` |
 | Owns (tests) | tests for everything A owns, plus the public tests P01-P16 | tests for everything B owns (mock models, malformed output, fabricated evidence, aggregation paths) |
 | Core skills used | FastAPI, JS/HTML/CSS, graph visualization, JSON Schema, deterministic math, Russian UI | Prompting for small models, structured output, evidence checks, calibration, latency/memory on Apple Silicon (M3 Air, 16 GB), LM Studio |

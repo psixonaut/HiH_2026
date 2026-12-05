@@ -51,7 +51,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
 - [T35] [P1] `eval/` script: run pipeline on the 15 public steps (P001-P003), report agreement rate, arbiter rate, JSON validity, latency | B | todo
 - [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none`. Recommend `classic_ml` only with evidence of a large, repetitive workload (Q14) | B | todo
-- [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/` (hard expectations must pass, soft ones are reported) | B | todo
+- [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/`, including Q13 no-change and evidence checks (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
 - [T86] [P0] Merge the confirmed Q7 diagnostic rules | A (Codex) | done
@@ -61,14 +61,15 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
 - [T50] [P0] AI-tool suggestion, part A: validate proposals against the catalog, suppress ineligible suggestions, disclose the configured fallback and display the disclaimer. Live scorer proposals depend on T83 | A (Codex) | done
 
-## Decisions Q6, Q9, Q11 and Q12
+## Decisions Q6, Q9, Q11, Q12 and Q13
 
 - [T89] [P0] Merge the updated rules and apply last-resort classic ML checks and verdict | A (Codex) | done
 - [T85] [P0] Record the classic ML eligibility and implementation-cost label | A (Codex) | done
 - [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A (Codex) | done
 - [T80] [P0] Arbiter fallback chain in `models.yaml` (Gemma 4 12B, then Ministral 3 8B or Gemma 4 E4B, then GigaChat 3.1 Lightning): T33 measures each and picks the first that fits, never sharing a provider with a scorer | B | todo
-- [T81] [P0] Verdict mapping in code: band x technology family to one of six verdicts, policy overrides, `already_automated` flag, Russian labels from `verdicts` in scoring.yaml; tests on the public steps and on fixtures that hit the middle verdicts | A (Codex) | done
-- [T82] [P0] UI: verdict badge with the Russian label per step (script / script + human check / AI tool / AI + human review / human with support / human) next to the score | A (Codex) | done
+- [T93] [P0] Merge the Q13 standard and show no-change verdicts with evidence-based automation notes | A (Codex) | done
+- [T81] [P0] Verdict mapping from final score and technology, with policy overrides, config labels and public and unseen fixtures. T89 and T93 extend it to eight verdicts | A (Codex) | done
+- [T82] [P0] UI: Russian verdict badge next to the score. T93 adds the distinct no-change verdict and automated note | A (Codex) | done
 - [T83] [P0] Scorer output and prompts: `suggested_ai_tool` {id, reason} chosen from the catalog, `human_control` always present (null when not required); arbiter resolves a tool mismatch | B | todo
 
 ## Decisions Q10 and Q14
@@ -140,3 +141,4 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - Former T39 was the diagnostic configuration change and is now T38. Former T42 was the overall submission package and defense checklist, now tracked by T41–T48.
 
 - The supplied UX backlog also used T51. The existing T51 remains the completed sample-import and process-sticker work. Its new input controls are tracked in T76. The new verdict tasks and scorer changes from the attached list use T81–T83 to preserve the original T76–T78.
+- The Q13 attachment extends the existing verdict and badge tasks under T93. T76–T78 and T81–T84 retain their repo meanings and current statuses.

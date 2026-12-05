@@ -57,7 +57,7 @@ def _assess_step(
 ) -> ScoredStep:
     checked, ml = assess_classic_ml(process, step, raw, signals, explanation)
     report = apply_scoring_policy(step, checked, keep_control=keep_control)
-    verdict = assess_verdict(step, report, signals)
+    verdict = assess_verdict(step, report)
     tool = assess_tool(step["action_type"], report, verdict, suggestion if not ml.technology_adjustment else None)
     values = report.model_dump()
     values.update(verdict.model_dump())

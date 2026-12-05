@@ -420,11 +420,14 @@ function renderScores(steps, report, openStep = null) {
     const details = document.createElement("details");
     details.open = openStep === score.step_id;
     const summary = element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`);
-    if (score.verdict_label) {
-      const badge = element("span", score.already_automated ? labels.alreadyAutomatedVerdict : score.verdict_label);
-      badge.className = "sticker score-verdict";
-      badge.dataset.verdict = score.verdict;
-      summary.append(badge);
+    const badge = element("span", score.verdict_label);
+    badge.className = "sticker score-verdict";
+    badge.dataset.verdict = score.verdict;
+    summary.append(badge);
+    if (score.already_automated_note) {
+      const note = element("span", score.already_automated_note);
+      note.className = "score-automation-note";
+      summary.append(note);
     }
     details.append(summary);
     const provenance = element("p", labels.scoreResolution[score.resolved_by]);
