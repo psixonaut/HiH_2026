@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T92 Glyphy workbench)
+
+- Adapted the public Glyphy reference to the workbench and methodology page. The workbench uses a cream canvas, near-black upload panel, color bands for examples and section navigation, and locally served Golos Text in Cyrillic and Latin. The angular model panel retains its role-specific colors and larger arbiter.
+- Verified the desktop and phone opening views with Impeccable and Edge down to 320 px. Exercised invalid JSON, section navigation, P001 scenario import (313 to 248 min), policy-constrained scores, all development scoring paths and the real offline P003 fallback. Added the offline startup command to the README.
+- All 258 tests passed with the local Windows asyncio socket-pair adjustment described below. The base suite still has the two T27 fixture failures on Windows. The local GetDesign MCP entry was added and requests separate OAuth authorization. The shipped app and fonts run offline.
+
 ## 2026-12-05, Agent A (T91 model activity panel, T27 browser review)
 
 - Added two compact model panels, a larger arbiter and a rules baseline on a shared 0–1 scale. Role colors match their returned numbers and technologies. The step picker works before and after the request. The pending state reflects the overall request because the current API returns results together.

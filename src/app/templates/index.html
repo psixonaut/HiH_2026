@@ -12,7 +12,17 @@
     <a class="header-link" href="/about" target="_blank" rel="noopener" data-label="aboutLink"></a>
   </div></header>
   <main class="shell">
-    <h1 data-label="workbench"></h1>
+    <header class="workbench-intro">
+      <h1 data-label="workbench"></h1>
+      <p data-label="workbenchIntro"></p>
+    </header>
+    <nav id="process-nav" class="process-nav" aria-labelledby="process-nav-title" hidden>
+      <span class="visually-hidden" id="process-nav-title" data-label="processNav"></span>
+      <a href="#graph-panel" data-label="navSteps"></a>
+      <a href="#kpi-panel" data-label="navKpis"></a>
+      <a href="#score-panel" data-label="navScores"></a>
+      <a href="#scenario-panel" data-label="navScenario"></a>
+    </nav>
     <div class="workbench">
       <aside class="panel source-panel" aria-labelledby="source-title">
         <h2 id="source-title" data-label="source"></h2>
