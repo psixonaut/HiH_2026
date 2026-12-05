@@ -15,6 +15,10 @@ class Diagnostics:
     signals_by_step: dict[str, list[str]]
 
 
+def diagnostic_thresholds() -> dict[str, float]:
+    return _THRESHOLDS.copy()
+
+
 def diagnose_process(process: dict) -> Diagnostics:
     signals = {
         step["step_id"]: [
@@ -24,6 +28,6 @@ def diagnose_process(process: dict) -> Diagnostics:
         for step in process["steps"]
     }
     return Diagnostics(
-        thresholds=_THRESHOLDS.copy(),
+        thresholds=diagnostic_thresholds(),
         signals_by_step={step_id: fields for step_id, fields in signals.items() if fields},
     )

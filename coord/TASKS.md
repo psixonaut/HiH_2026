@@ -36,7 +36,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash (development integration; production rules scorer is T27) | A (Codex) | done
 - [T30] [P0] i18n: `src/app/i18n/ru.json`, core UI strings and validation messages via keys | A | done
 - [T32] [P1] UI: baseline table view with date of last change | A | todo
-- [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A (Codex) | doing
+- [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A (Codex) | review
 - [T24] [P0] Core API tests (TestClient) + browser smoke-test checklist | A | done
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
