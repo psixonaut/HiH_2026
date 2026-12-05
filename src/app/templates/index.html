@@ -9,7 +9,10 @@
 <body>
   <header class="topbar"><div class="shell brand">
     <span data-label="appName"></span>
-    <a class="header-link" href="/about" target="_blank" rel="noopener" data-label="aboutLink"></a>
+    <nav class="header-links">
+      <a class="header-link" id="about-link" href="/about" target="_blank" rel="noopener" data-label="aboutLink"></a>
+      <a class="header-link" id="language-link" href="/?lang=en" target="_blank" rel="noopener" data-label="otherLanguage"></a>
+    </nav>
   </div></header>
   <main class="shell">
     <header class="workbench-intro">
@@ -129,6 +132,7 @@
         <button type="button" id="run-scoring" data-label="runScoring"></button>
       </header>
       <div class="score-content">
+        <p id="score-source-language" hidden></p>
         <p class="mock-notice" id="mock-notice" data-label="developmentMock" hidden></p>
         <section class="model-panel" id="model-panel" aria-labelledby="model-panel-title" data-phase="idle">
           <header class="model-panel-heading">

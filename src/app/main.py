@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from src.app.routes.about import router as about_router
 from src.app.routes.processes import router as processes_router
 from src.app.routes.scoring import router as scoring_router
-from src.i18n import label
+from src.i18n import label, workbench_language
 from src.scoring.contract import ScoringService
 from src.scoring.mock import MockScoringService
 from src.validate.issues import InvalidDocument
@@ -30,9 +30,16 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+async def localize_request(request: Request, call_next):
+    language = request.headers.get("X-Workbench-Language") or request.query_params.get("lang")
+    with workbench_language(language):
+        return await call_next(request)
+
+
 def create_app(scoring_service: ScoringService | None = None) -> FastAPI:
     """Mount a scorer that implements T00, or run with the scoring fields empty."""
     app = FastAPI(title=label("appName"))
+    app.middleware("http")(localize_request)
     app.state.snapshots = {}
     app.state.scoring_service = scoring_service
     app.state.scoring_decisions = {}

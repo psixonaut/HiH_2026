@@ -2,13 +2,26 @@ import {createModelPanel} from "./model-panel.js";
 import {issueMarker, modelMarker} from "./markers.js";
 import {createProcessReport} from "./report-export.js";
 
-const labels = await fetch("/i18n/ru.json").then(response => response.json());
+const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const locale = language === "en" ? "en-US" : "ru-RU";
+const labels = await fetch(`/i18n/${language}.json`).then(response => response.json());
+const methodUrl = language === "en" ? "/about?lang=en" : "/about";
+document.documentElement.lang = language;
 document.title = labels.appName;
 for (const element of document.querySelectorAll("[data-label]")) {
   element.textContent = labels[element.dataset.label];
 }
 
 const byId = id => document.getElementById(id);
+byId("about-link").href = methodUrl;
+if (language === "en") {
+  byId("language-link").href = "/";
+  byId("score-source-language").textContent = labels.sourceLanguage;
+  byId("score-source-language").hidden = false;
+}
+const localizedFetch = (path, options = {}) => fetch(path, {
+  ...options, headers: {...options.headers, "X-Workbench-Language": language},
+});
 const form = byId("process-form");
 const pasteForm = byId("paste-form");
 const graph = byId("process-graph");
@@ -18,7 +31,7 @@ const nextStep = byId("next-step");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
-const modelPanel = createModelPanel(labels, showStepEvidence);
+const modelPanel = createModelPanel(labels, locale, showStepEvidence);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
 const comparisonView = byId("comparison-view");
@@ -28,9 +41,9 @@ let openingProcess = false;
 let metadataRequest = 0;
 let scenarioRequest = 0;
 let scenarioTimer;
-const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
-const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 2});
-const plural = new Intl.PluralRules("ru-RU");
+const number = new Intl.NumberFormat(locale, {maximumFractionDigits: 2});
+const percent = new Intl.NumberFormat(locale, {style: "percent", maximumFractionDigits: 2});
+const plural = new Intl.PluralRules(locale);
 const formatNumber = value => value == null ? labels.unavailable : number.format(value);
 const stepsCount = count => labels.stepsCount[plural.select(count)].replace("{count}", number.format(count));
 
@@ -429,7 +442,7 @@ byId("invalid-example").addEventListener("click", () =>
 async function loadExamples() {
   const status = byId("examples-status");
   try {
-    const response = await fetch("/api/processes/examples");
+    const response = await localizedFetch("/api/processes/examples");
     if (!response.ok) throw new Error();
     const examples = await response.json();
     byId("example-list").replaceChildren(...examples.map(example => {
@@ -466,7 +479,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
   setProcessControlsDisabled(true);
   status.textContent = labels.uploading;
   try {
-    const response = await fetch(csv ? "/api/processes/csv" : "/api/processes", {
+    const response = await localizedFetch(csv ? "/api/processes/csv" : "/api/processes", {
       method: "POST",
       headers: {"Content-Type": csv ? "text/csv" : "application/json"},
       body: await readBody(),
@@ -534,7 +547,7 @@ scoreButton.addEventListener("click", async () => {
   applyEvidenceHighlights();
   status.textContent = labels.scoringRunning;
   try {
-    const response = await fetch("/api/score", {
+    const response = await localizedFetch("/api/score", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({session_id: process.session_id}),
@@ -577,7 +590,7 @@ scoreButton.addEventListener("click", async () => {
 async function loadScoringMetadata(process, showEmptyStatus) {
   const request = ++metadataRequest;
   try {
-    const response = await fetch("/api/score/status");
+    const response = await localizedFetch("/api/score/status");
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (activeProcess !== process || request !== metadataRequest) return;
@@ -614,7 +627,7 @@ function renderScoringMetadata({backend, model_status, baseline}) {
   byId("score-baseline-empty").hidden = Boolean(baseline);
   byId("score-baseline-content").hidden = !baseline;
   if (!baseline) return;
-  const changed = new Intl.DateTimeFormat("ru-RU", {dateStyle: "medium", timeZone: "UTC"});
+  const changed = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"});
   byId("score-baseline-date").textContent = labels.baselineDate.replace("{date}", changed.format(new Date(baseline.last_changed)));
   const serviceRule = byId("score-baseline-service");
   serviceRule.hidden = !baseline.already_automated_roles.length;
@@ -647,12 +660,12 @@ function renderScores(steps, report, openStep = null) {
     const details = document.createElement("details");
     details.open = openStep === score.step_id;
     const summary = element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`);
-    const badge = element("span", score.verdict_label);
+    const badge = element("span", labels.verdictNames?.[score.verdict] ?? score.verdict_label);
     badge.className = "sticker score-verdict";
     badge.dataset.verdict = score.verdict;
     summary.append(badge);
     if (score.already_automated_note) {
-      const note = element("span", score.already_automated_note);
+      const note = element("span", labels.alreadyAutomated ?? score.already_automated_note);
       note.className = "score-automation-note";
       summary.append(note);
     }
@@ -800,7 +813,7 @@ async function chooseTechnology(score, option, revision) {
   for (const button of buttons) button.disabled = true;
   status.textContent = labels.decisionSaving;
   try {
-    const response = await fetch("/api/score/choice", {
+    const response = await localizedFetch("/api/score/choice", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({session_id: process.session_id, revision, step_id: score.step_id, scorer: option.scorer}),
@@ -850,7 +863,7 @@ function renderScoreData(step, score) {
     return line;
   }));
   const method = element("a", labels.scoreMethodLink);
-  method.href = "/about";
+  method.href = methodUrl;
   method.target = "_blank";
   method.rel = "noopener";
   data.append(element("p", labels.scoreEvidence), evidence,
@@ -1121,7 +1134,7 @@ async function submitScenario(body, action = "scenario", live = false) {
     setProcessControlsDisabled(true);
   }
   try {
-    const response = await fetch(`/api/processes/${sessionId}/${action}`, {
+    const response = await localizedFetch(`/api/processes/${sessionId}/${action}`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body,
