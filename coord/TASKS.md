@@ -30,13 +30,13 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T16] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done
 - [T17] API: upload + validate process (errors in plain language) | A | done
 - [T18] UI: As-Is linear graph visualization from input data | A | done
-- [T36] API: `/api/score` calling `score_process`, progress/background handling, model health indicator | A | todo
-- [T19] UI: per-step analysis and recommendations with signals, rationale, risks, and effect assumptions (core diagnostic signals and P09 state already on main) | A | todo
+- [T36] API: `/api/score` calling `score_process`, progress/background handling, model health indicator | A (Codex) | doing
+- [T19] UI: per-step analysis and recommendations with signals, rationale, risks, and effect assumptions (core diagnostic signals and P09 state already on main) | A (Codex) | doing
 - [T28] UI: highlight verified evidence on input fields per step | A | todo
 - [T20] UI: manual To-Be builder, technology + justification, human_control display (P10, P14, P15) | A | done
 - [T21] UI: As-Is vs To-Be comparison + KPI panel | A | done
 - [T22] UI: edit params (value or factor), volume/rate, banner, Reset (P04, P05, P11, P12, P16) | A | done
-- [T23] App behavior when models are down: show `rules_fallback` label, never crash | A | todo
+- [T23] App behavior when models are down: show `rules_fallback` label, never crash | A (Codex) | doing
 - [T30] i18n: `src/app/i18n/ru.json`, current core UI strings and validation messages via keys | A | done
 - [T32] UI: baseline table view with date of last change | A | todo
 - [T25] "About" page disclosing scoring thresholds and algorithm (diagnostic disclosure already on main) | A | todo
