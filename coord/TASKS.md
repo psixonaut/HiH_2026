@@ -64,7 +64,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 ## Decisions Q6, Q9, Q11 and Q12
 
 - [T85] [P0] Record the classic ML eligibility and implementation-cost label | A (Codex) | done
-- [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A | todo
+- [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A (Codex) | doing
 - [T80] [P0] Arbiter fallback chain in `models.yaml` (Gemma 4 12B, then Ministral 3 8B or Gemma 4 E4B, then GigaChat 3.1 Lightning): T33 measures each and picks the first that fits, never sharing a provider with a scorer | B | todo
 - [T81] [P0] Verdict mapping in code: band x technology family to one of six verdicts, policy overrides, `already_automated` flag, Russian labels from `verdicts` in scoring.yaml; tests on the public steps and on fixtures that hit the middle verdicts | A (Codex) | done
 - [T82] [P0] UI: verdict badge with the Russian label per step (script / script + human check / AI tool / AI + human review / human with support / human) next to the score | A (Codex) | done
