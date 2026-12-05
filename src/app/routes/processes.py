@@ -11,6 +11,7 @@ from src.i18n import message
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
 from src.analysis.diagnostics import Diagnostics, diagnose_process
 from src.to_be.comparison import Comparison, ProcessSnapshot
+from src.to_be.sensitivity import labor_sensitivity
 from src.validate.issues import InvalidDocument, ValidationIssue
 
 
@@ -92,3 +93,9 @@ async def apply_process_scenario(request: Request, session_id: str) -> AppliedSc
 @router.post("/{session_id}/reset")
 def reset_process_scenario(request: Request, session_id: str) -> Comparison:
     return get_snapshot(request, session_id).reset()
+
+
+@router.post("/{session_id}/sensitivity")
+async def scenario_sensitivity(request: Request, session_id: str) -> dict:
+    snapshot = get_snapshot(request, session_id)
+    return labor_sensitivity(snapshot.compare(await read_json(request)))

@@ -1,6 +1,7 @@
 import {createModelPanel} from "./model-panel.js";
 import {issueMarker, modelMarker} from "./markers.js";
 import {createProcessReport} from "./report-export.js";
+import {createVariantPanel} from "./scenario-variants.js";
 
 const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
 const locale = language === "en" ? "en-US" : "ru-RU";
@@ -46,6 +47,7 @@ const percent = new Intl.NumberFormat(locale, {style: "percent", maximumFraction
 const plural = new Intl.PluralRules(locale);
 const formatNumber = value => value == null ? labels.unavailable : number.format(value);
 const stepsCount = count => labels.stepsCount[plural.select(count)].replace("{count}", number.format(count));
+const variants = createVariantPanel(labels, formatNumber, localizedFetch);
 
 function renderIssues(details, target = issues) {
   target.replaceChildren(...details.map(issue => {
@@ -491,6 +493,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
       return;
     }
     activeProcess = {...data, fromExample, evidenceFields: new Set()};
+    variants.setProcess(data.session_id);
     clearTimeout(scenarioTimer);
     scenarioRequest += 1;
     renderProcess(data.as_is, null, {resetScroll: true});
@@ -1148,6 +1151,7 @@ async function submitScenario(body, action = "scenario", live = false) {
     }
     if (action === "reset") {
       currentScenario = emptyScenario();
+      variants.setApplied(null);
       byId("export-scenario").hidden = true;
       byId("scenario-import").reset();
       renderProcess(data.as_is);
@@ -1155,6 +1159,7 @@ async function submitScenario(body, action = "scenario", live = false) {
       status.textContent = labels.scenarioReset;
     } else {
       currentScenario = data.scenario;
+      variants.setApplied(data);
       byId("export-scenario").hidden = false;
       const result = data.comparison;
       renderProcess(result.as_is, result.to_be);

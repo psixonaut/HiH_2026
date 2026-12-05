@@ -156,6 +156,22 @@ def test_scenario_api_recalculates_both_sides_and_can_reset():
     assert not reset["comparison_context"]["active"]
 
 
+def test_sensitivity_varies_one_input_and_leaves_the_snapshot_intact():
+    process = load_example_processes()["P001"]
+    session = client.post("/api/processes", json=process).json()["session_id"]
+    url = f"/api/processes/{session}"
+    scenario = load_example_scenario()
+    chart = client.post(f"{url}/sensitivity", json=scenario).json()
+
+    assert [point["value"] for point in chart["monthly_volume"]] == [500, 1000, 1500]
+    assert [point["value"] for point in chart["hourly_cost_rub"]] == [600, 1200, 1800]
+    for points in chart.values():
+        assert [point["gross_labor_saving_rub_per_month"] for point in points] == pytest.approx(
+            [260_000, 520_000, 780_000], abs=0.01
+        )
+    assert client.post(f"{url}/reset").json()["as_is"] == process
+
+
 @pytest.mark.parametrize("field", ["processing_min", "processing_factor"])
 def test_p10_manual_step_cannot_reduce_active_time_but_can_reduce_waiting(field):
     process = load_example_processes()["P002"]
