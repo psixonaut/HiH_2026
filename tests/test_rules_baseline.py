@@ -14,14 +14,18 @@ from src.scoring.rules_baseline import RulesBaselineService
 from src.to_be.comparison import ProcessSnapshot
 
 
-@pytest.fixture
-def service(monkeypatch):
+def deny_network(monkeypatch):
     def forbid_network(*args, **kwargs):
         pytest.fail("The rules backend attempted to use the network")
 
     monkeypatch.setattr(socket.socket, "connect", forbid_network)
     monkeypatch.setattr(socket.socket, "connect_ex", forbid_network)
     monkeypatch.setattr(socket, "getaddrinfo", forbid_network)
+
+
+@pytest.fixture
+def service(monkeypatch):
+    deny_network(monkeypatch)
     return RulesBaselineService()
 
 
@@ -155,10 +159,13 @@ def through_api(client, process):
     return response.json()["steps"]
 
 
-def test_app_applies_human_review_floor_after_scoring(service):
+def test_app_applies_human_review_floor_after_scoring(monkeypatch):
     process = new_process(1)
     process["steps"][0]["automation_policy"] = "human_review"
+    service = RulesBaselineService()
     with TestClient(create_app(scoring_service=service)) as client:
+        # Windows asyncio creates a socket pair when the TestClient portal starts.
+        deny_network(monkeypatch)
         report, = through_api(client, process)
     assert report["score"] == service.get_baseline_table().by_action_type["rule_check"].score
     assert report["final_score"] == 0.3
@@ -167,9 +174,11 @@ def test_app_applies_human_review_floor_after_scoring(service):
     assert report["human_control"]
 
 
-def test_api_distinguishes_optimized_steps_from_a_service_step_with_diagnostic_signals(service):
+def test_api_keeps_service_automation_evidence_and_diagnostics_separate(monkeypatch):
     process = load_example_processes()["P003"]
+    service = RulesBaselineService()
     with TestClient(create_rules_app()) as client:
+        deny_network(monkeypatch)
         status = client.get("/api/score/status").json()
         assert status["backend"] == "configured"
         assert status["baseline"] == service.get_baseline_table().model_dump(mode="json")
@@ -179,7 +188,10 @@ def test_api_distinguishes_optimized_steps_from_a_service_step_with_diagnostic_s
         for i, (step, report) in enumerate(zip(process["steps"], through_api(client, process), strict=True)):
             if step["role"] == "Сервис":
                 assert report["recommended_technology"] == "none"
+                assert report["verdict"] == "no_change"
                 assert report["already_automated"]
+                assert report["already_automated_note"] == "уже автоматизировано"
+                assert report["suggested_ai_tool"] is None
                 fields = {e["field"] for e in report["verified_evidence"]}
                 assert {f"steps[{i}].role", f"steps[{i}].processing_min"} <= fields
             else:
@@ -192,5 +204,13 @@ def test_api_distinguishes_optimized_steps_from_a_service_step_with_diagnostic_s
         process["steps"][0]["waiting_min"] = 450
         changed = through_api(client, process)[0]
         assert "long_wait" in changed["signals"]
-        assert not changed["already_automated"]
+        assert changed["verdict"] == "no_change"
+        assert changed["already_automated"]
         assert any(e["field"] == "steps[0].waiting_min" for e in changed["verified_evidence"])
+
+        process["steps"][0]["role"] = "Оператор"
+        manual_step = through_api(client, process)[0]
+        assert manual_step["verdict"] == "no_change"
+        assert not manual_step["already_automated"]
+        assert manual_step["already_automated_note"] is None
+        assert manual_step["verified_evidence"]

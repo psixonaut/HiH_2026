@@ -398,8 +398,9 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 .score-content summary { cursor: pointer; font-weight: 700; color: var(--focus); }
 .step-scores summary { color: var(--ink); }
 .score-verdict { margin-inline-start: .55rem; margin-block: .2rem; background: var(--sticker-blue); }
-.score-verdict[data-verdict="script"] { background: var(--tint); }
+.score-verdict[data-verdict="script"], .score-verdict[data-verdict="no_change"] { background: var(--tint); }
 .score-verdict[data-verdict="human"] { background: var(--sticker-salmon); }
+.score-automation-note { display: inline-block; margin-inline-start: .55rem; color: var(--muted); font-size: .85rem; font-weight: 500; }
 .step-scores dl { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: .5rem 1rem; max-width: 60rem; margin-block: 1rem; }
 .step-scores dt { font-weight: 700; }
 .step-scores dd { margin: 0; line-height: 1.4; }

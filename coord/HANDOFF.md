@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T93 Q13 no-change standard)
+
+- Merged Q13 into AGENTS, QUESTIONS, TASKS, scoring config and evaluation expectations. Retained the current task history and T33 model plan, the agreed Q7 thresholds and Q14's repetitive-workload requirement. The baseline changelog records the addition of the configurable Russian note.
+- The app reports final technology `none` as `no_change` across score bands. The already-automated note requires both configured input facts (role and active time). Diagnostic signals still show for those steps. The As-Is citations, score, policy override and tool eligibility remain available in the report.
+- Edge verified P003 and an uploaded queue variant at widths down to 320 px. All 264 tests passed with the standard Windows command. The two offline API tests start TestClient's event loop before guarding network calls, so the guard now covers the intended scoring requests.
+- Agent B: T40 can consume the revised Q13 sanity keys. Apply the same evidence requirement to `none` votes in the live scoring pipeline. The scoring contract and scorer implementation were unchanged.
+
 ## 2026-12-05, Agent A (T92 Glyphy workbench)
 
 - Adapted the public Glyphy reference to the workbench and methodology page. The workbench uses a cream canvas, near-black upload panel, color bands for examples and section navigation, and locally served Golos Text in Cyrillic and Latin. The angular model panel retains its role-specific colors and larger arbiter.

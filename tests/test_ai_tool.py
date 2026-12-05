@@ -29,7 +29,7 @@ def test_p002_routine_text_rules_select_deepseek():
     scorer = MockScoringService(scenario="unavailable")
     raw = scorer.score_process(process, ScoringConfig(signals_by_step={step["step_id"]: signals}))[2]
     report = apply_scoring_policy(step, raw.model_copy(update={"recommended_technology": "llm_assistant"}))
-    result = assess_tool(step["action_type"], report, assess_verdict(step, report, signals))
+    result = assess_tool(step["action_type"], report, assess_verdict(step, report))
     assert result.suggested_ai_tool.id == "deepseek"
     assert result.tool_suggestion_source == "rules_fallback"
 
@@ -49,7 +49,7 @@ def test_only_valid_catalog_proposals_for_eligible_llm_verdicts_are_displayed(te
     step = process["steps"][0]
     original = MockScoringService().score_process(process, ScoringConfig(signals_by_step={}))[0]
     report = apply_scoring_policy(step, original.model_copy(update={"recommended_technology": technology}))
-    result = assess_tool(step["action_type"], report, assess_verdict(step, report, []), proposal)
+    result = assess_tool(step["action_type"], report, assess_verdict(step, report), proposal)
     if expected is None:
         assert result.suggested_ai_tool is None
         assert result.tool_suggestion_source is None

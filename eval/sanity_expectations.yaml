@@ -42,8 +42,11 @@ verdict_expectations:       # AGENTS.md 5.7; hard ones follow the case rules, so
   hard:
     manual_only_steps: human                         # P001 s4, s5, P002 s4, P003 s3
     human_review_steps_never: [script, ai_tool]      # P001 s2, P002 s3 need a human check or review
-    P003_s1_s2_s4: {verdict: script, already_automated: true}
-    suggested_ai_tool_null_when_verdict_in: [script, script_with_human_check, human]
+    P003_s1_s2_s4: {verdict: no_change, already_automated: true}
+    already_automated_only_with_evidence: true      # role Сервис AND processing_min <= 1.0
+    none_requires_verified_evidence: true
+    manual_only_never_none: true                    # replaced by manual -> verdict human
+    suggested_ai_tool_null_when_verdict_in: [script, script_with_human_check, ml_model, no_change, human]
   soft:
     P001: {s1: script, s2: ai_with_human_review, s3: script, s6: script}
     P002: {s1: script, s2: script, s3: ai_with_human_review, s5: script}

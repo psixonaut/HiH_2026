@@ -36,9 +36,10 @@ rules_baseline:                # reviewed by AI + humans; AI edits need a reason
     expert_judgment: manual
     approval: manual
     other: manual
-  already_automated:           # step is treated as already automated, technology = none
+  already_automated:           # Q13: a no-change result gets a note when both input criteria match
     roles: ["Сервис"]
     max_processing_min: 1.0
+    note_ru: "уже автоматизировано"
 
 problem_detection:             # Q7 approved these values; the workbench and About page disclose them
   long_wait:
@@ -58,7 +59,7 @@ verdicts:                      # decided (Q6); see AGENTS.md 5.7
     ai: [ocr_llm_human_review, llm_assistant]
     ml: [classic_ml]             # last resort, Q14
     human: [manual]
-    none: [none]                 # no change; use the script verdict only for verified already-automated steps where policy allows
+    none: [none]                 # Q13: no_change; the note requires the configured role and active time
   labels_ru:
     script: "Можно сделать скриптом / правилами"
     script_with_human_check: "Скрипт + проверка человеком"
@@ -66,6 +67,7 @@ verdicts:                      # decided (Q6); see AGENTS.md 5.7
     ai_with_human_review: "ИИ-инструмент + проверка человеком"
     human_with_support: "Решает человек, ИИ или скрипт готовит данные"
     ml_model: "Нужна ML-модель (крайняя мера, самый сложный вариант)"
+    no_change: "Изменения не требуются"
     human: "Требует внимания человека"
 
 classic_ml:                    # DECIDED (Q14): valid but a last resort; code gates, baseline never proposes it
