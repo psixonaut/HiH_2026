@@ -7,6 +7,7 @@ from .contract import (
     BaselineTable, Evidence, ModelStatus, Process, RawScore, RoleStatus,
     ScoringConfig, StepScore, Technology,
 )
+from .evidence import verify_evidence
 
 
 MockScenario = Literal["consensus", "arbiter", "review", "unavailable"]
@@ -48,11 +49,11 @@ class MockScoringService:
 
     def score_process(self, process: Process, cfg: ScoringConfig) -> list[StepScore]:
         return [
-            self._score_step(index, step, cfg)
-            for index, step in enumerate(process["steps"])
+            self._score_step(process, index, cfg) for index in range(len(process["steps"]))
         ]
 
-    def _score_step(self, index: int, step: dict, cfg: ScoringConfig) -> StepScore:
+    def _score_step(self, process: Process, index: int, cfg: ScoringConfig) -> StepScore:
+        step = process["steps"][index]
         signals = cfg.signals_by_step.get(step["step_id"], [])
         table = self._baseline.by_action_type
         entry = table.get(step["action_type"], table["other"])
@@ -61,7 +62,8 @@ class MockScoringService:
         if policy == "manual_only":
             technology = "manual"
         keep = technology in {"none", "manual"}
-        evidence = _step_evidence(index, step, signals, technology)
+        proposed = _step_evidence(index, step, signals, technology)
+        evidence = verify_evidence(process, step["step_id"], proposed)
         control = None
         if policy == "human_review" and not keep:
             control = f"Исполнитель «{step['role']}» сверяет результат с источником и утверждает его."
@@ -69,7 +71,7 @@ class MockScoringService:
         return StepScore(
             step_id=step["step_id"], automation_policy=policy,
             rules_baseline=entry.score, recommended_technology=technology,
-            signals=signals, verified_evidence=evidence, human_control=control,
+            signals=signals, verified_evidence=evidence.verified_evidence, human_control=control,
             finding=(
                 f"У шага «{step['name']}» есть показатели, которые требуют проверки."
                 if signals else f"Для шага «{step['name']}» диагностика не отметила отклонений."
@@ -83,10 +85,10 @@ class MockScoringService:
                 "В этом примере время шага сохраняется." if keep else
                 "Время ручной работы может сократиться после проверки и принятия предложения."
             ),
-            **self._resolution(entry.score, technology, cfg.mode == "rules_only"),
+            **self._resolution(entry.score, technology, cfg.mode == "rules_only", evidence.evidence_quality),
         )
 
-    def _resolution(self, baseline: float, technology: Technology, rules_only: bool) -> dict:
+    def _resolution(self, baseline: float, technology: Technology, rules_only: bool, quality: float) -> dict:
         if rules_only or self._scenario == "unavailable":
             issues = {} if rules_only else dict.fromkeys(("scorer_1", "scorer_2", "arbiter"), "unavailable")
             return {
@@ -99,7 +101,7 @@ class MockScoringService:
             }
 
         def vote(score: float) -> RawScore:
-            return RawScore(score=score, confidence=1.0, evidence_quality=1.0, recommended_technology=technology)
+            return RawScore(score=score, confidence=1.0, evidence_quality=quality, recommended_technology=technology)
 
         if self._scenario == "consensus":
             return {

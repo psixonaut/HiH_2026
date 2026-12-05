@@ -107,6 +107,17 @@ def test_rules_only_request_skips_all_simulated_model_votes(scenario):
     assert result.model_issues == {}
 
 
+def test_mock_report_uses_verified_quotes_and_measured_quality(monkeypatch):
+    proposed = [
+        {"field": "steps[0].processing_min", "quote": "0.0", "supports": "keep-current"},
+        {"field": "steps[0].waiting_min", "quote": "450", "supports": "AI-suitable"},
+    ]
+    monkeypatch.setattr("src.scoring.mock._step_evidence", lambda *args: proposed)
+    result, = MockScoringService("arbiter").score_process(new_process(1), ScoringConfig(signals_by_step={}))
+    assert [citation.quote for citation in result.verified_evidence] == ["0.0"]
+    assert {vote.evidence_quality for vote in result.raw_scores.values()} == {0.5}
+
+
 def test_public_cases_show_unchanged_service_steps_and_human_control():
     cases = load_example_processes()
     service = MockScoringService()

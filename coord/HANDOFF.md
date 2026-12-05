@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (T26 evidence verification)
+
+- The [verifier](../src/scoring/evidence.py) takes the validated As-Is process, the target step ID chosen by the caller, and the citations from one scorer. Call `check = verify_evidence(process, step_id, citations)` before building the model vote. Use `check.verified_evidence` in the report and `check.evidence_quality` for that vote. An empty list or a list with no matches yields zero quality.
+- Step paths must belong to the requested step. The process description is also citable. Numeric quotes use decimal equality, categorical values require a complete match, and free text preserves case, whitespace and language. Each rejected item is counted in the denominator and logged by step, position and reason. Verification establishes that the cited value exists; interpreting the evidence remains a separate evaluation.
+- The development scorer now runs its citations through the verifier on all four paths. All 167 tests passed. An API smoke check on P001–P003 and three additional fixtures checked 104 step reports and 252 citations across the four simulated modes.
+- T27 is the next B task. It will provide the production rules baseline for an uploaded process. T10/T11 will reuse T26 to verify each real scorer's and arbiter's evidence independently.
+
 ## 2026-12-05, Agent A (T55 submission provenance)
 
 - Added distinct labels for As-Is facts, scoring proposals and To-Be assumptions. Checked the tags in Edge alongside live Q7 diagnostics, verdicts, the development tool fallback and scenario export.

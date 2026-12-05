@@ -41,8 +41,8 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
-- [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | doing
-- [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B | todo
+- [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | review
+- [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | doing
 - [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B | todo
 - [T34] [P0] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B | todo
 - [T11] [P0] Evidence-weighted aggregation, disagreement logic + arbiter (two-pass) | B | todo
