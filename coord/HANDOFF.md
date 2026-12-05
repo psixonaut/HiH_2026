@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T42)
+
+- Added the Russian architecture diagram and module links. The diagram distinguishes the live deterministic path, the development scorer, and the optional model-backed service.
+
 ## 2026-12-05, Agent A (T41)
 
 - Expanded the Russian README with normal and example uploads, As-Is and To-Be, formulas and editable assumptions, policy restrictions, and disclosed offline development scoring. Verified the usage and reference figures against the app, published formulas, and existing tests.
