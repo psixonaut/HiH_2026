@@ -111,7 +111,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T62] [P2] What-if and variants: save named To-Be variants in the session and compare them side by side; sensitivity chart of gross saving versus volume and hourly rate | A | todo
 - [T63] [P2-fast] CSV import and export of the steps table, going through the same validation | A (Codex) | done
 - [T64] [P2-fast] Risk assessment per recommendation: deterministic flags from the data (high `error_rate`, `human_review`, long waiting) with short text; optional model-written wording by B, always labeled as a proposal | A+B (Codex) | done
-- [T65] [P2] Report export as HTML/PDF: As-Is, problems, recommendations, To-Be, KPIs, with facts/proposals/assumptions labeled and the "effect is a hypothesis, gross labor saving, not ROI" note | A (Codex) | doing
+- [T65] [P2-fast] Report export as HTML/PDF: As-Is, problems, recommendations, To-Be, KPIs, with facts/proposals/assumptions labeled and the "effect is a hypothesis, gross labor saving, not ROI" note | A (Codex) | done
 - [T66] [P2] Advanced graph editing mode (add, remove, merge steps, change links) kept strictly separate from the base To-Be, with its own validation | A | todo
 - [T67] [P2] Free-text to process JSON: draft a process from a description, always shown as a draft, validated against the schema, user confirms before use; disabled when no model is available | B | todo
 - [T68] [P2] Dialog with the process: questions answered only from the loaded JSON, with cited fields checked by the evidence verifier; says "not in the data" when it is not | B | todo
