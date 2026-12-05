@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T57 graph comparison views)
+
+- Changed stages have a text marker and timing delta chips. The graph can show the timings side by side or as an overlay on a common scale. Stage order, links and As-Is evidence targets remain intact.
+- Edge verified the P001 scenario, both views, all original links and Reset at 320 and 1366 pixels.
+
 ## 2026-12-05, Agent A (T54 KPI calculation cards)
 
 - Replaced the KPI table with five cards showing As-Is and To-Be, a directional delta with units, and a disclosure with the published formula and current operands. The server comparison exposes the waiting delta separately from the published delta contract.
