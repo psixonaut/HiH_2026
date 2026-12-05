@@ -44,13 +44,15 @@ The [Glyphy reference](https://getdesign.md/design-md/glyphy) informs the warm c
 ## Layout
 
 - At narrow widths, stack upload and content, show section links in two columns and keep tables scrollable within their panels.
+- Keep the process graph left to right at every width. Use an independently scrollable rail with directional links and previous/next controls. Place To-Be timing inside the corresponding As-Is stage.
 
 ## Components
 
 - Keep the upload area near-black and its primary action gold. Use the warm bands for opening sample processes and jumping to sections of the loaded analysis.
 - Use cream panels and fine borders for the As-Is graph, KPI table and scenario editor. Reserve the small stickers for actual information such as step position, policy, diagnostic signals and provenance.
+- Use one amber triangle marker with a text label for triggered diagnostics, reported model failures and required review. Policy labels and descriptions of diagnostic criteria use their own treatments.
 - Preserve clear focus on both light and dark surfaces.
 
 ### Model activity
 
-The dark scoring inset follows the supplied angular reference. It shows two compact model votes, a larger arbiter and a slim rules baseline. Keep the four accents consistent between their headers, values and position markers. Include the role name and use text for unavailable results, failures, consensus and the disclosed fallback. The pending animation represents the overall request and respects reduced-motion preferences.
+The dark scoring inset follows the supplied angular reference. It shows two compact model votes, a larger arbiter and a slim rules baseline. Keep the four accents consistent between their headers, values and position markers. Reuse the named role badges in model health, score provenance and technology choices. Describe unavailable results, failures, consensus and the disclosed fallback in text. The pending animation represents the overall request and respects reduced-motion preferences.

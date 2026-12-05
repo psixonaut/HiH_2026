@@ -66,7 +66,13 @@
               <ul id="diagnostics-thresholds"></ul>
             </details>
           </div>
-          <ol class="process-graph" id="process-graph" hidden></ol>
+          <div class="graph-controls" id="graph-controls" role="group" aria-labelledby="graph-title" hidden>
+            <button type="button" class="secondary-button" id="previous-step" aria-controls="process-graph"
+              data-label="previousStep"></button>
+            <button type="button" class="secondary-button" id="next-step" aria-controls="process-graph"
+              data-label="nextStep"></button>
+          </div>
+          <ol class="process-graph" id="process-graph" role="list" aria-labelledby="graph-title" hidden></ol>
         </section>
       </div>
     </div>

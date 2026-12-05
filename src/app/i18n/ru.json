@@ -30,6 +30,8 @@
   "uploaded": "Процесс загружен.",
   "uploadFailed": "Не удалось загрузить процесс.",
   "asIsGraph": "Текущий процесс · As-Is",
+  "previousStep": "Предыдущий этап",
+  "nextStep": "Следующий этап",
   "examplesTitle": "Примеры процессов",
   "examplesHelp": "Откройте готовый учебный JSON, чтобы увидеть этапы, показатели и редактор сценария.",
   "examplesLoading": "Загружаем примеры…",
@@ -178,7 +180,8 @@
   "modelRoles": {
     "scorer_1": "Первая модель",
     "scorer_2": "Вторая модель",
-    "arbiter": "Арбитр"
+    "arbiter": "Арбитр",
+    "baseline": "Правила"
   },
   "modelStates": {
     "available": "Доступна",

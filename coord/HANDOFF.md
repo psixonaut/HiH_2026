@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T94 horizontal stages and markers)
+
+- The stage rail reads left to right at every width. Arrows follow the input links, previous and next controls scroll by a stage, and As-Is and To-Be share each stage card. Scenario edits and Reset retain the rail position. Verified evidence links bring the cited stage into view.
+- Role badges use the same named colors in the scoring panel, health disclosure, provenance and technology choices. Triggered diagnostics, reported model failures and required human review use the shared amber triangle and keep their explanatory labels.
+- Edge covered widths from 320 to 1366 px, keyboard navigation, an emulated mobile swipe, one and 30 stages, P001 scenario import and Reset, P003, evidence links and mock results with arbitration, review, unavailability and technology choices. All 264 tests passed. The Impeccable layout scan returned no findings.
+
 ## 2026-12-05, Agent A (T93 Q13 no-change standard)
 
 - Merged Q13 into AGENTS, QUESTIONS, TASKS, scoring config and evaluation expectations. Retained the current task history and T33 model plan, the agreed Q7 thresholds and Q14's repetitive-workload requirement. The baseline changelog records the addition of the configurable Russian note.
