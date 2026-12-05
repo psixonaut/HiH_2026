@@ -123,7 +123,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T72] [P2-fast] Glossary and onboarding tooltips (active time, waiting time, cycle, `human_review`, `manual_only`, gross saving) | A (Codex) | done
 - [T73] [P2-fast] English UI toggle using a second translations file next to `ru.json` | A | todo
 - [T74] [P2-fast] Playwright script that produces screenshots of key screens for P001-P003, for the README and the presentation | A (Codex) | done
-- [T75] [P2-fast] Responsive and print-friendly layout, keyboard navigation and contrast pass | A | todo
+- [T75] [P2-fast] Responsive and print-friendly layout, keyboard navigation and contrast pass | A (Codex) | doing
 
 ## Implementation audit (2026-12-05)
 
