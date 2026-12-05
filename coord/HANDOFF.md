@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T88 user technology choice)
+
+- Added Q10 choices without changing B's shared `StepScore` file. For T87, the app reads optional `needs_user_decision` and `technology_options`. An option carries `scorer`, `technology`, `reason`, `verified_evidence`, optional `human_control`, and `why_not_simpler` for ML. Acceptable choices are verified against the snapshot and checked against policy. T90's top-level `why_not_simpler` uses supporting citations from the result.
+- The workbench shows the provisional arbiter or rules-prior technology and prepares an empty scenario draft with it. The user can confirm an option and retain their time assumptions. The report records the human choice in its session. Time effects remain user assumptions. Existing explicit scenario edits take precedence over a provisional draft.
+- Verified 176 tests and Edge on mobile and desktop with synthetic alternatives. Tests cover retained human control, rejected evidence, revision and session isolation, and stable KPIs on a technology-only edit. T87/T90/T37 still need the real scorer.
+
 ## 2026-12-05, Agent A (T89 Q10/Q14 rules and classic ML gate)
 
 - Merged the new decisions without overwriting Q13, Q7's live diagnostics, Russian fallback reasons, or B's T26 and T27 updates. The incoming tasks use T87–T90 to preserve existing task IDs.

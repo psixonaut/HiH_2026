@@ -243,7 +243,7 @@ async function loadExamples() {
 }
 
 async function openProcess(readBody, fromExample = false) {
-  if (openingProcess || scenarioEditor.inert) return;
+  if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
   openingProcess = true;
   const status = byId("upload-status");
   renderIssues([]);
@@ -323,9 +323,13 @@ scoreButton.addEventListener("click", async () => {
       return;
     }
     byId("mock-notice").hidden = data.backend !== "development_mock";
+    process.scoreReport = data;
     process.evidenceFields = new Set(data.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
     applyEvidenceHighlights();
     renderScores(process.as_is.steps, data);
+    for (const step of data.steps) {
+      if (step.needs_user_decision) copySuggestion(step, {provisional: true});
+    }
     status.textContent = labels.scoringReady;
   } catch {
     if (activeProcess === process) status.textContent = labels.scoringFailed;
@@ -394,12 +398,13 @@ function renderScoringMetadata({backend, model_status, baseline}) {
   }
 }
 
-function renderScores(steps, report) {
+function renderScores(steps, report, openStep = null) {
   byId("step-scores").replaceChildren(...report.steps.map((score, index) => {
     const item = document.createElement("li");
     item.dataset.policy = steps[index].automation_policy;
     item.dataset.signals = score.signals.length ? "yes" : "no";
     const details = document.createElement("details");
+    details.open = openStep === score.step_id;
     const summary = element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`);
     if (score.verdict_label) {
       const badge = element("span", score.already_automated ? labels.alreadyAutomatedVerdict : score.verdict_label);
@@ -440,6 +445,12 @@ function renderScores(steps, report) {
       [labels.technologyAdjusted, score.technology_adjustment],
     ]));
     details.append(proposal);
+    if (score.needs_user_decision || score.human_decision) {
+      const notice = element("p", score.needs_user_decision ? labels.decisionProvisional
+        : `${labels.decisionAccepted} · ${labels.modelRoles[score.human_decision]}`);
+      notice.className = "decision-status";
+      details.append(notice, renderTechnologyOptions(score, report.decision_revision));
+    }
     if (score.classic_ml_cost_note) details.append(element("p", labels.classicMLDataAssumption));
     if (score.suggested_ai_tool) {
       details.append(scoreFields([[
@@ -462,10 +473,84 @@ function renderScores(steps, report) {
     item.append(details);
     return item;
   }));
-  byId("score-filter-policy").value = "";
-  byId("score-filter-problem").value = "";
+  if (!openStep) {
+    byId("score-filter-policy").value = "";
+    byId("score-filter-problem").value = "";
+  }
   filterScores();
   byId("score-results").hidden = false;
+}
+
+function renderTechnologyOptions(score, revision) {
+  const section = document.createElement("section");
+  section.className = "technology-alternatives";
+  section.append(element("h3", labels.technologyAlternatives));
+  const options = document.createElement("ul");
+  for (const option of score.technology_options) {
+    const item = document.createElement("li");
+    item.append(
+      element("strong", labels.technologies[option.technology]),
+      element("p", labels.modelRoles[option.scorer]),
+      element("p", option.reason),
+    );
+    if (option.human_control) item.append(element("p", `${labels.human_control} · ${option.human_control}`));
+    const evidence = document.createElement("ul");
+    evidence.append(...option.verified_evidence.map(citation => element("li", `${citation.field} · «${citation.quote}»`)));
+    item.append(evidence);
+    const selected = score.human_decision === option.scorer;
+    const button = element("button", selected ? labels.decisionSelected : labels.decisionChoose);
+    button.type = "button";
+    button.className = "secondary-button";
+    button.setAttribute("aria-label", `${button.textContent} · ${labels.technologies[option.technology]}`);
+    button.disabled = selected;
+    button.dataset.technologyChoice = "";
+    button.addEventListener("click", () => chooseTechnology(score, option, revision));
+    item.append(button);
+    options.append(item);
+  }
+  section.append(options);
+  return section;
+}
+
+async function chooseTechnology(score, option, revision) {
+  const process = activeProcess;
+  const report = process.scoreReport;
+  if (process.savingChoice || scenarioEditor.inert || openingProcess) return;
+  const status = byId("score-status");
+  process.savingChoice = true;
+  scoreButton.disabled = true;
+  setProcessControlsDisabled(true);
+  const buttons = [...document.querySelectorAll("[data-technology-choice]:enabled")];
+  for (const button of buttons) button.disabled = true;
+  status.textContent = labels.decisionSaving;
+  try {
+    const response = await fetch("/api/score/choice", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session_id: process.session_id, revision, step_id: score.step_id, scorer: option.scorer}),
+    });
+    const selected = await response.json();
+    if (activeProcess !== process || process.scoreReport !== report) return;
+    if (!response.ok) {
+      status.textContent = typeof selected.detail === "string" ? selected.detail : labels.decisionFailed;
+      return;
+    }
+    report.steps = report.steps.map(step => step.step_id === selected.step_id ? selected : step);
+    process.evidenceFields = new Set(report.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
+    applyEvidenceHighlights();
+    renderScores(process.as_is.steps, report, selected.step_id);
+    status.textContent = labels.decisionAccepted;
+    copySuggestion(selected);
+  } catch {
+    if (activeProcess === process) status.textContent = labels.decisionFailed;
+  } finally {
+    process.savingChoice = false;
+    if (activeProcess === process) {
+      scoreButton.disabled = false;
+      setProcessControlsDisabled(false);
+      for (const button of buttons) button.disabled = false;
+    }
+  }
 }
 
 function renderScoreData(step, score) {
@@ -532,15 +617,30 @@ function renderModelVotes(rawScores, mock) {
   return disclosure;
 }
 
-function copySuggestion(score) {
+function copySuggestion(score, {provisional = false} = {}) {
   if (openingProcess || scenarioEditor.inert) return;
   const group = Array.from(byId("step-overrides").children).find(item => item.dataset.stepId === score.step_id);
-  group.open = true;
   const technology = group.querySelector("[name=technology]");
+  const rationale = group.querySelector("[name=rationale]");
+  if (provisional && (technology.value || rationale.value)) return;
   technology.value = score.recommended_technology;
-  group.querySelector("[name=rationale]").value = score.rationale;
-  const control = group.querySelector("[name=human_control]");
+  rationale.value = score.rationale;
+  let control = group.querySelector("[name=human_control]");
+  if (!control && score.human_control) {
+    control = document.createElement("textarea");
+    control.rows = 2;
+    rationale.closest("label").after(field("human_control", control));
+  }
   if (control) control.value = score.human_control ?? "";
+  const previous = group.querySelector(".decision-status");
+  previous?.remove();
+  if (score.needs_user_decision) {
+    const notice = element("p", labels.decisionProvisional);
+    notice.className = "decision-status";
+    group.querySelector(".override-controls").prepend(notice);
+  }
+  if (provisional) return;
+  group.open = true;
   byId("scenario-status").textContent = labels.suggestionCopied;
   technology.focus();
 }
@@ -582,6 +682,12 @@ function renderScenarioEditor() {
     }
     const controls = document.createElement("div");
     controls.className = "override-controls";
+    const report = activeProcess.scoreReport?.steps.find(score => score.step_id === step.step_id);
+    if (report?.needs_user_decision && item.technology === report.recommended_technology && item.rationale === report.rationale) {
+      const notice = element("p", labels.decisionProvisional);
+      notice.className = "decision-status";
+      controls.append(notice);
+    }
     const policy = document.createElement("p");
     policy.textContent = labels.policies[step.automation_policy];
     const technology = document.createElement("select");
@@ -677,7 +783,7 @@ function editedScenario() {
 }
 
 async function submitScenario(body, action = "scenario") {
-  if (openingProcess || scenarioEditor.inert) return;
+  if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
   const sessionId = activeProcess.session_id;
   const status = byId("scenario-status");
   const errorList = byId("scenario-issues");

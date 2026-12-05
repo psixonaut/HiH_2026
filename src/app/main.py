@@ -35,6 +35,7 @@ def create_app(scoring_service: ScoringService | None = None) -> FastAPI:
     app = FastAPI(title=label("appName"))
     app.state.snapshots = {}
     app.state.scoring_service = scoring_service
+    app.state.scoring_decisions = {}
     app.include_router(processes_router)
     app.include_router(scoring_router)
     app.include_router(about_router)

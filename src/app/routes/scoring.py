@@ -2,6 +2,7 @@
 
 import logging
 from typing import Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
@@ -9,8 +10,8 @@ from pydantic import BaseModel
 from src.app.routes.processes import get_snapshot
 from src.constraints.scoring import MissingHumanControl
 from src.i18n import label
-from src.report.scoring import ScoringReport, build_scoring_report
-from src.scoring.contract import BaselineTable, ModelStatus, ScoringService
+from src.report.scoring import ScoredStep, ScoringReport, build_scoring_report
+from src.scoring.contract import BaselineTable, ModelRole, ModelStatus, ScoringService
 from src.scoring.mock import MockScoringService
 
 
@@ -35,6 +36,14 @@ class ScoringMetadata(BaseModel):
 class ScoreResponse(ScoringReport):
     backend: Backend
     simulated_model_status: ModelStatus | None = None
+    decision_revision: str | None = None
+
+
+class TechnologyChoice(BaseModel):
+    session_id: str
+    revision: str
+    step_id: str
+    scorer: ModelRole
 
 
 def _backend(service: ScoringService | None) -> Backend:
@@ -70,6 +79,8 @@ def score_process(body: ScoreRequest, request: Request) -> ScoreResponse:
     snapshot = get_snapshot(request, body.session_id)
     service = request.app.state.scoring_service
     backend = _backend(service)
+    decisions = request.app.state.scoring_decisions
+    previous = decisions.pop(body.session_id, None)
     if service is None:
         return ScoreResponse(backend=backend, steps=[])
     try:
@@ -81,4 +92,22 @@ def score_process(body: ScoreRequest, request: Request) -> ScoreResponse:
         logger.exception("Scoring failed")
         raise HTTPException(status_code=503, detail=label("scoringFailed")) from error
     simulated_status = _read_model_status(service) if backend == "development_mock" else None
-    return ScoreResponse(steps=report.steps, backend=backend, simulated_model_status=simulated_status)
+    if previous:
+        report.restore_choices(previous[1])
+    revision = uuid4().hex if report.has_choices else None
+    if revision:
+        decisions[body.session_id] = (revision, report)
+    return ScoreResponse(steps=report.steps, backend=backend, simulated_model_status=simulated_status,
+                         decision_revision=revision)
+
+
+@router.post("/score/choice")
+def choose_technology(body: TechnologyChoice, request: Request) -> ScoredStep:
+    get_snapshot(request, body.session_id)
+    record = request.app.state.scoring_decisions.get(body.session_id)
+    if record is None or record[0] != body.revision:
+        raise HTTPException(status_code=409, detail=label("decisionExpired"))
+    try:
+        return record[1].select_technology(body.step_id, body.scorer)
+    except KeyError as error:
+        raise HTTPException(status_code=422, detail=label("decisionInvalid")) from error

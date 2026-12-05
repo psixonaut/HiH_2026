@@ -26,7 +26,7 @@ class MissingHumanControl(ValueError):
     """A scorer suggested an automated action without the required human check."""
 
 
-def apply_scoring_policy(step: dict, result: StepScore) -> ReportedStep:
+def apply_scoring_policy(step: dict, result: StepScore, *, keep_control: bool = False) -> ReportedStep:
     policy = step["automation_policy"]
     if result.step_id != step["step_id"] or result.automation_policy != policy:
         raise ValueError("Scoring result does not match the input step")
@@ -40,6 +40,8 @@ def apply_scoring_policy(step: dict, result: StepScore) -> ReportedStep:
     if policy == "human_review":
         final_score = max(result.score, _HUMAN_REVIEW_FLOOR)
     control_required = policy == "human_review" and report["recommended_technology"] not in MANUAL_TECHNOLOGIES
+    if keep_control and policy != "manual_only" and result.human_control:
+        control_required = True
     if control_required and not result.human_control:
         raise MissingHumanControl(label("missingScoreControl"))
     report["human_control"] = result.human_control if control_required else None

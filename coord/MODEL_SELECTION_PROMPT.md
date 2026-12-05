@@ -64,7 +64,9 @@ Required output per step (strict JSON):
 
 Numeric evidence quotes are the value as text (e.g. `"18"`). The score covers automation by rules, RPA or AI. The technology field says how. Use input evidence when retaining an already-automated step. `human_control` is always present. `suggested_ai_tool` uses an allowed catalog ID from `config/ai_tools.yaml` or is null. The catalog describes a team hypothesis about available tools.
 
-Classic ML is eligible only when the input supports both a large workload and a repetitive task. The project's rubric treats it as the highest-cost and hardest-to-implement option. Its `suggested_ai_tool` is null.
+Classic ML is a last resort for a large, repetitive workload with a configured heavy-time or high-error signal. Return `why_not_simpler` as a Russian sentence grounded in verified input evidence. Use `suggested_ai_tool: null` for this option. The app applies the configured volume and policy checks.
+
+Different technology recommendations with sufficiently close scores are forwarded as evidenced alternatives for the user to choose. A technology mismatch alone does not call the arbiter. The app keeps the safer human control while the choice is provisional (Q10).
 
 Key behavioral requirements for the models:
 
