@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T44)
+
+- Published the P01-P16 and brief T01-T10 coverage map, reference metrics, and the development browser rehearsal. Confirmed 98 tests and a fresh Edge rehearsal on the main implementation. Production T37 remains open.
+
 ## 2026-12-05, Agent A (T77 task audit and main handoff)
 
 - Landed policy and scoring report enforcement (#22), the development scoring workbench (#23), and example import and process stickers (#24) through GitHub PRs on the human's instruction. Marked the implemented tasks and the accepted T00/T09 handoff in TASKS.md.
