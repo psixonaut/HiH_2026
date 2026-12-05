@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from src.case_data import load_example_processes
 from src.i18n import message
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
 from src.report.diagnostics import Diagnostics, diagnose_process
@@ -49,6 +50,11 @@ async def upload_process(request: Request) -> UploadedProcess:
         as_is_metrics=metrics,
         diagnostics=diagnose_process(as_is),
     )
+
+
+@router.get("/examples")
+def list_process_examples() -> list[dict]:
+    return list(load_example_processes().values())
 
 
 def get_snapshot(request: Request, session_id: str) -> ProcessSnapshot:

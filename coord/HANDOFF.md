@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T51 workbench examples and process stickers)
+
+- Added a picker for the three canonical synthetic examples. Each example uses the same validated import path as an uploaded file. The graph shows the source label for an example, step count, numbered step order, policy restrictions and input-based diagnostic markers.
+- Verified 98 pytest tests and a JavaScript syntax check. In Edge, all three examples opened by keyboard, the P001 comparison still showed 313 to 248 minutes, and P003 had no diagnostic stickers. Also checked a custom upload, invalid JSON, and layouts from 320 to 1,366 pixels.
+- Read the local T50 guidance. The tool mapping and public naming remain open under QUESTIONS.md #9. Review T51 after the scoring workbench PR #23.
+
 ## 2026-12-05, Agent A (T36/T19/T23 development workbench)
 
 - Added `POST /api/score` and the Russian scoring workbench. The server applies policy to each result and preserves the pre-policy score. The workbench labels the development mock, separates simulated votes and model status from input evidence, and can transfer a recommendation to the scenario editor without setting any time assumptions.

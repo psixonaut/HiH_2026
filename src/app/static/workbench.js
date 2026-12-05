@@ -10,11 +10,16 @@ const graph = byId("process-graph");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
+const examplesPanel = byId("process-examples");
+const examplesToggle = byId("toggle-examples");
 let activeProcess;
 let currentScenario;
+let openingProcess = false;
 const number = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
 const percent = new Intl.NumberFormat("ru-RU", {style: "percent", maximumFractionDigits: 2});
+const plural = new Intl.PluralRules("ru-RU");
 const formatNumber = value => value == null ? labels.unavailable : number.format(value);
+const stepsCount = count => labels.stepsCount[plural.select(count)].replace("{count}", number.format(count));
 
 function renderIssues(details, target = issues) {
   target.replaceChildren(...details.map(issue => {
@@ -33,10 +38,10 @@ function element(tag, text) {
 }
 
 function renderProcess(process, toBe) {
-  const name = byId("process-name");
-  name.textContent = process.name;
-  name.hidden = false;
-  byId("empty-graph").hidden = true;
+  byId("process-name").textContent = process.name;
+  byId("process-length").textContent = stepsCount(process.steps.length);
+  byId("process-origin").hidden = !activeProcess.fromExample;
+  byId("graph-panel").hidden = false;
   graph.replaceChildren(...process.steps.map((step, index) => {
     const node = document.createElement("li");
     node.className = "process-step";
@@ -45,26 +50,34 @@ function renderProcess(process, toBe) {
       node.dataset.nextStep = step.next_steps[0];
     }
 
-    const heading = document.createElement("h3");
-    heading.textContent = step.name;
-    const role = document.createElement("p");
-    role.textContent = step.role;
+    const position = element("span", String(index + 1).padStart(2, "0"));
+    position.className = "sticker step-position";
+    position.setAttribute("aria-hidden", "true");
+    const heading = element("h3", step.name);
+    const role = element("p", step.role);
     const errorRate = step.error_rate == null ? labels.unavailable : percent.format(step.error_rate);
-    const signals = element("p", `${labels.policies[step.automation_policy]} · ${labels.errorRate} ${errorRate}`);
+    const facts = element("p", `${labels.errorRate} ${errorRate}`);
+    facts.className = "step-facts";
+    const policy = element("span", labels.policies[step.automation_policy]);
+    if (step.automation_policy !== "allow") policy.className = `sticker policy-${step.automation_policy}`;
+    facts.prepend(policy);
     const times = document.createElement("div");
     times.className = "step-times";
     times.append(stepTimes(labels.asIs, step));
     if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
-    node.append(heading, role, signals, times);
+    node.append(position, heading, role, facts, times);
     const flags = activeProcess.diagnostics.signals_by_step;
     const fields = Object.hasOwn(flags, step.step_id) ? flags[step.step_id] : [];
+    const diagnostics = document.createElement("div");
+    diagnostics.className = "step-diagnostics";
     for (const field of fields) {
       const observation = diagnosticValue(field, step[field]);
       const threshold = diagnosticValue(field, activeProcess.diagnostics.thresholds[field]);
-      const flag = element("p", `${labels.diagnosticLabels[field]}: ${observation} ≥ ${threshold}`);
-      flag.className = "diagnostic-flag";
-      node.append(flag);
+      const flag = element("span", `${labels.diagnosticLabels[field]} · ${observation} ≥ ${threshold}`);
+      flag.className = "sticker diagnostic-flag";
+      diagnostics.append(flag);
     }
+    if (fields.length) node.append(diagnostics);
     return node;
   }));
   graph.hidden = false;
@@ -136,16 +149,61 @@ form.addEventListener("submit", async event => {
   const file = byId("process-file").files[0];
   if (!file) return;
 
-  const upload = form.querySelector("button");
+  await openProcess(() => file.arrayBuffer());
+});
+
+function showExamples(visible) {
+  examplesPanel.hidden = !visible;
+  examplesToggle.setAttribute("aria-expanded", String(visible));
+  examplesToggle.textContent = visible ? labels.hideExamples : labels.showExamples;
+}
+
+examplesToggle.addEventListener("click", () => showExamples(examplesPanel.hidden));
+
+async function loadExamples() {
+  const status = byId("examples-status");
+  try {
+    const response = await fetch("/api/processes/examples");
+    if (!response.ok) throw new Error();
+    const examples = await response.json();
+    byId("example-list").replaceChildren(...examples.map(example => {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "example-button";
+      button.dataset.processControl = "";
+      button.dataset.exampleId = example.process_id;
+      button.disabled = openingProcess || scenarioEditor.inert;
+      const ticket = element("span", example.process_id);
+      ticket.className = "sticker example-ticket";
+      const name = element("strong", example.name);
+      const count = element("span", stepsCount(example.steps.length));
+      count.className = "example-count";
+      const action = element("span", labels.openExample);
+      action.className = "example-action";
+      button.append(ticket, name, count, action);
+      button.addEventListener("click", () => openProcess(() => JSON.stringify(example), true));
+      row.append(button);
+      return row;
+    }));
+    status.hidden = true;
+  } catch {
+    status.textContent = labels.examplesFailed;
+  }
+}
+
+async function openProcess(readBody, fromExample = false) {
+  if (openingProcess || scenarioEditor.inert) return;
+  openingProcess = true;
   const status = byId("upload-status");
   renderIssues([]);
-  upload.disabled = true;
+  setProcessControlsDisabled(true);
   status.textContent = labels.uploading;
   try {
     const response = await fetch("/api/processes", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: await file.arrayBuffer(),
+      body: await readBody(),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -153,7 +211,7 @@ form.addEventListener("submit", async event => {
       status.textContent = labels.uploadFailed;
       return;
     }
-    activeProcess = data;
+    activeProcess = {...data, fromExample};
     renderProcess(data.as_is);
     renderMetrics(data.as_is_metrics);
     renderDiagnostics(data.diagnostics);
@@ -168,13 +226,24 @@ form.addEventListener("submit", async event => {
     renderIssues([], byId("scenario-issues"));
     renderScenarioEditor();
     byId("scenario-panel").hidden = false;
+    if (fromExample) form.reset();
+    showExamples(false);
+    examplesToggle.hidden = false;
     status.textContent = labels.uploaded;
+    if (fromExample) byId("process-name").focus();
   } catch {
     status.textContent = labels.uploadFailed;
   } finally {
-    upload.disabled = false;
+    openingProcess = false;
+    setProcessControlsDisabled(false);
   }
-});
+}
+
+function setProcessControlsDisabled(disabled) {
+  for (const button of document.querySelectorAll("[data-process-control], #scenario-panel button")) {
+    button.disabled = disabled;
+  }
+}
 
 scoreButton.addEventListener("click", async () => {
   const process = activeProcess;
@@ -272,7 +341,7 @@ function renderSimulatedVotes(rawScores) {
 }
 
 function copySuggestion(score) {
-  if (scenarioEditor.inert) return;
+  if (openingProcess || scenarioEditor.inert) return;
   const group = Array.from(byId("step-overrides").children).find(item => item.dataset.stepId === score.step_id);
   group.open = true;
   const technology = group.querySelector("[name=technology]");
@@ -416,14 +485,14 @@ function editedScenario() {
 }
 
 async function submitScenario(body, action = "scenario") {
+  if (openingProcess || scenarioEditor.inert) return;
   const sessionId = activeProcess.session_id;
   const status = byId("scenario-status");
   const errorList = byId("scenario-issues");
   renderIssues([], errorList);
   status.textContent = labels.scenarioCalculating;
-  const buttons = document.querySelectorAll("#process-form button, #scenario-panel button");
   scenarioEditor.inert = true;
-  for (const button of buttons) button.disabled = true;
+  setProcessControlsDisabled(true);
   try {
     const response = await fetch(`/api/processes/${sessionId}/${action}`, {
       method: "POST",
@@ -455,7 +524,7 @@ async function submitScenario(body, action = "scenario") {
     if (activeProcess.session_id === sessionId) status.textContent = labels.scenarioFailed;
   } finally {
     scenarioEditor.inert = false;
-    for (const button of buttons) button.disabled = false;
+    setProcessControlsDisabled(false);
   }
 }
 
@@ -473,3 +542,5 @@ scenarioEditor.addEventListener("submit", async event => {
 byId("reset-scenario").addEventListener("click", async () => {
   await submitScenario(undefined, "reset");
 });
+
+loadExamples();

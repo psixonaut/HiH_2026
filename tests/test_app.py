@@ -20,6 +20,17 @@ def test_workbench_and_russian_labels_are_served_locally():
     assert client.get("/i18n/ru.json").json()["appName"] == "Архитектор процессов"
 
 
+def test_workbench_examples_are_canonical_processes_and_use_normal_import():
+    response = client.get("/api/processes/examples")
+    assert response.status_code == 200
+    examples = response.json()
+    assert {process["process_id"]: process for process in examples} == load_example_processes()
+    for example in examples:
+        upload = client.post("/api/processes", json=example)
+        assert upload.status_code == 201
+        assert upload.json()["as_is"] == example
+
+
 def test_p01_upload_stores_an_isolated_validated_snapshot():
     process = load_example_processes()["P001"]
     response = client.post("/api/processes", json=process)

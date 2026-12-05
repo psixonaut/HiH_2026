@@ -18,27 +18,44 @@
         <form id="process-form">
           <label for="process-file" data-label="processFile"></label>
           <input id="process-file" type="file" accept=".json,application/json" required>
-          <button type="submit" data-label="upload"></button>
+          <button type="submit" data-label="upload" data-process-control></button>
         </form>
         <p id="upload-status" role="status"></p>
         <ul id="issues" role="alert" hidden></ul>
+        <button type="button" class="secondary-button" id="toggle-examples" data-label="showExamples"
+          data-process-control aria-controls="process-examples" aria-expanded="false" hidden></button>
       </aside>
-      <section class="panel graph-panel" aria-labelledby="graph-title">
-        <header class="panel-heading">
-          <h2 id="graph-title" data-label="asIsGraph"></h2>
-          <p id="process-name" hidden></p>
-        </header>
-        <p class="empty" id="empty-graph" data-label="emptyGraph"></p>
-        <div id="diagnostics" hidden>
-          <p id="diagnostics-status" role="status"></p>
-          <details>
-            <summary data-label="diagnosticsTitle"></summary>
-            <p data-label="diagnosticsMethod"></p>
-            <ul id="diagnostics-thresholds"></ul>
-          </details>
-        </div>
-        <ol class="process-graph" id="process-graph" hidden></ol>
-      </section>
+      <div class="process-surface">
+        <section class="panel example-panel" id="process-examples" aria-labelledby="examples-title">
+          <header class="panel-heading example-heading">
+            <h2 id="examples-title" data-label="examplesTitle"></h2>
+            <p data-label="examplesHelp"></p>
+          </header>
+          <p id="examples-status" role="status" data-label="examplesLoading"></p>
+          <ul id="example-list" class="example-list"></ul>
+        </section>
+        <section class="panel graph-panel" id="graph-panel" aria-labelledby="graph-title" hidden>
+          <header class="panel-heading">
+            <div class="graph-heading">
+              <h2 id="graph-title" data-label="asIsGraph"></h2>
+              <div class="graph-stickers">
+                <span class="sticker" id="process-origin" data-label="exampleOrigin" hidden></span>
+                <span class="sticker" id="process-length"></span>
+              </div>
+            </div>
+            <p id="process-name" tabindex="-1"></p>
+          </header>
+          <div id="diagnostics" hidden>
+            <p id="diagnostics-status" role="status"></p>
+            <details>
+              <summary data-label="diagnosticsTitle"></summary>
+              <p data-label="diagnosticsMethod"></p>
+              <ul id="diagnostics-thresholds"></ul>
+            </details>
+          </div>
+          <ol class="process-graph" id="process-graph" hidden></ol>
+        </section>
+      </div>
     </div>
     <section class="panel kpi-panel" id="kpi-panel" aria-labelledby="kpi-title" hidden>
       <header class="panel-heading"><h2 id="kpi-title" data-label="kpiTitle"></h2></header>
