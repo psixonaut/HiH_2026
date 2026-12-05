@@ -9,6 +9,7 @@ for (const element of document.querySelectorAll("[data-label]")) {
 
 const byId = id => document.getElementById(id);
 const form = byId("process-form");
+const pasteForm = byId("paste-form");
 const graph = byId("process-graph");
 const graphControls = byId("graph-controls");
 const previousStep = byId("previous-step");
@@ -44,7 +45,7 @@ function renderIssues(details, target = issues) {
       location.append(element("code", pointer));
       item.prepend(location);
     }
-    const hint = labels.validationHints[issue.code];
+    const hint = issue.code && labels.validationHints[issue.code];
     if (hint) {
       const recovery = element("p", hint);
       recovery.className = "issue-recovery";
@@ -256,6 +257,39 @@ form.addEventListener("submit", async event => {
   await openProcess(() => file.arrayBuffer());
 });
 
+pasteForm.addEventListener("submit", event => {
+  event.preventDefault();
+  openProcess(() => byId("process-json").value);
+});
+
+form.addEventListener("dragover", event => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  if (!openingProcess && !scenarioEditor.inert && !activeProcess?.savingChoice) form.classList.add("drop-active");
+});
+form.addEventListener("dragleave", event => {
+  if (!form.contains(event.relatedTarget)) form.classList.remove("drop-active");
+});
+form.addEventListener("drop", event => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  form.classList.remove("drop-active");
+  if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
+  const [file] = event.dataTransfer.files;
+  if (event.dataTransfer.files.length !== 1) {
+    renderIssues([{path: [], message: labels.dropOneProcess}]);
+    byId("upload-status").textContent = "";
+    return;
+  }
+  openProcess(() => file.arrayBuffer());
+});
+
+byId("start-over").addEventListener("click", () => {
+  form.reset();
+  pasteForm.reset();
+  location.reload();
+});
+
 function showExamples(visible) {
   examplesPanel.hidden = !visible;
   examplesToggle.setAttribute("aria-expanded", String(visible));
@@ -337,11 +371,14 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
     renderIssues([], byId("scenario-issues"));
     renderScenarioEditor();
     byId("scenario-panel").hidden = false;
-    if (fromExample) form.reset();
+    form.reset();
+    pasteForm.reset();
+    byId("paste-process").open = false;
+    byId("start-over").hidden = false;
     showExamples(false);
     examplesToggle.hidden = false;
     status.textContent = labels.uploaded;
-    if (fromExample) byId("process-name").focus();
+    byId("process-name").focus();
   } catch {
     status.textContent = labels.uploadFailed;
   } finally {

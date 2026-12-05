@@ -93,7 +93,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 
 ## UX improvements (P1, only after P0 is green end to end)
 Source: the brief's "UX и визуализация" (10 pts: readable As-Is and To-Be schemes, clear KPIs) and "Документация и защита". Never break P0.
-- [T76] [P1] Input UX follow-up: drag-and-drop and paste-JSON upload, and a clear "start over" action. The P001/P002/P003 example buttons are already covered by T51 and must continue using the same validation as uploads | A | todo
+- [T76] [P1] Input UX follow-up: drag-and-drop and paste-JSON upload, and a clear "start over" action. The P001/P002/P003 example buttons are already covered by T51 and must continue using the same validation as uploads | A (Codex) | done
 - [T52] [P1] Validation UX: errors point to the exact step/field with a "how to fix" hint; a built-in "broken JSON" example so the demo can show validation (the brief asks to show a validation example) | A (Codex) | done
 - [T94] [P1] Horizontal As-Is and To-Be stage navigation with shared model and issue markers | A (Codex) | done
 - [T53] [P1] As-Is graph readability: node colors by `automation_policy`, active vs waiting bar per step, bottleneck badges from the problem signals, hover tooltips with the step's fields, long Russian names wrapped | A | todo

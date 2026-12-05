@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T76 process input options)
+
+- Added file drop, paste and start-over controls. All process inputs use the same validated import path. A rejected paste leaves the active process available.
+- Edge verified invalid paste, valid paste, dropped JSON and start over at widths of 320 and 1366 pixels.
+
 ## 2026-12-05, Agent A (T74 demonstration screenshots)
 
 - Added an optional [Playwright runner](../scripts/demo_screenshots.py) with [README instructions](../README.md#снимки-для-демонстрации). It captures the process graph, KPIs and recommendations for each public example using the offline workbench, including the comparison for P001 with the case scenario applied. The runner is installed separately from the app.

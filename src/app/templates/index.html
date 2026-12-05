@@ -28,15 +28,25 @@
         <h2 id="source-title" data-label="source"></h2>
         <form id="process-form">
           <label for="process-file" data-label="processFile"></label>
-          <input id="process-file" type="file" accept=".json,application/json" required>
+          <input id="process-file" type="file" accept=".json,application/json" aria-describedby="drop-process-hint" required>
+          <p id="drop-process-hint" data-label="dropProcess"></p>
           <button type="submit" data-label="upload" data-process-control></button>
         </form>
+        <details id="paste-process">
+          <summary data-label="pasteProcess"></summary>
+          <form id="paste-form">
+            <label for="process-json" data-label="processJson"></label>
+            <textarea id="process-json" rows="6" required spellcheck="false"></textarea>
+            <button type="submit" data-label="upload" data-process-control></button>
+          </form>
+        </details>
         <p id="upload-status" role="status"></p>
         <ul id="issues" role="alert" hidden></ul>
         <button type="button" class="secondary-button" id="invalid-example" data-label="invalidExample"
           data-process-control></button>
         <button type="button" class="secondary-button" id="toggle-examples" data-label="showExamples"
           data-process-control aria-controls="process-examples" aria-expanded="false" hidden></button>
+        <button type="button" class="secondary-button" id="start-over" data-label="startOver" data-process-control hidden></button>
       </aside>
       <div class="process-surface">
         <section class="panel example-panel" id="process-examples" aria-labelledby="examples-title">
