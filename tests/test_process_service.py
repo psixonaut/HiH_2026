@@ -78,6 +78,8 @@ class Server:
         vote = {
             "step_id": step["step_id"], "score": score, "confidence": 0.5 if second else 0.9,
             "recommended_technology": "manual" if manual else "rules_api",
+            "software_task": None if manual else "Сверить поля со справочником.",
+            "human_task": "Проверить расхождения и утвердить акт." if step["automation_policy"] == "human_review" else None,
             "rationale": "Приёмщик проводит проверку." if manual else "Поля можно проверить по правилам.",
             "limitation": "Расхождения разбирает сотрудник.",
             "effect_hypothesis": "Часть повторяющихся проверок может занять меньше времени.",
@@ -87,6 +89,9 @@ class Server:
                           "quote": "absent" if self.failure == "unverified_evidence" else step["action_type"],
                           "supports": "human-needed" if manual else "AI-suitable"}],
         }
+        if self.failure == "coherence_conflict" and role == "scorer_2" and step["step_id"] == "open":
+            vote.update(score=0.2, software_task=None, human_task="Диспетчер вручную вводит код.",
+                        recommended_technology="manual")
         if role == "arbiter":
             vote.update(selection="scorer_1", change="")
         return chat_response(json.dumps(vote, ensure_ascii=False))
@@ -171,3 +176,29 @@ def test_long_running_service_step_is_still_scored():
     scores = server.service().score_process(process, ScoringConfig(signals_by_step={}))
     assert scores[2].step_id == "notify" and scores[2].resolved_by == "consensus"
     assert ("scorer_1", "notify") in server.requests and ("scorer_2", "notify") in server.requests
+
+
+def test_persistent_conflict_has_zero_weight_and_routes_matching_scores_to_arbitration():
+    process = repair_process()
+    process["steps"] = [dict(process["steps"][0], next_steps=[])]
+    server = Server()
+    server.failure = "coherence_conflict"
+    service = server.service()
+    result, = service.score_process(process, ScoringConfig(signals_by_step={}))
+    assert result.coherence_conflict and result.coherence_conflict_roles == ["scorer_2"]
+    assert result.effective_weights["scorer_2"] == 0
+    assert result.effective_weights["scorer_1"] == pytest.approx(0.9)
+    assert result.raw_scores["scorer_2"].confidence == 0.5
+    assert result.raw_scores["scorer_2"].evidence_quality == 1
+    assert result.software_task == "Сверить поля со справочником."
+    assert result.resolved_by == "arbiter" and result.arbitration.selected_id == "scorer_1"
+    assert server.requests.count(("scorer_2", "open")) == 2
+
+    app = create_app(scoring_service=service, fallback_service=RulesBaselineService())
+    with TestClient(app) as client:
+        session_id = client.post("/api/processes", json=process).json()["session_id"]
+        response = client.post("/api/score", json={"session_id": session_id})
+    assert response.status_code == 200
+    step, = response.json()["steps"]
+    assert step["source"] == "models" and step["resolved_by"] == "arbiter"
+    assert step["raw_scores"]["scorer_1"]["score"] == step["raw_scores"]["scorer_2"]["score"] == 0.2

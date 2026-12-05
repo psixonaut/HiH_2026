@@ -4,6 +4,7 @@ import json
 from time import monotonic
 
 from .arbitration import Decision, ReviewRound
+from .coherence import CoherenceSettings, default_coherence
 from .contract import Process, StepScore
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig
 from .model_vote import INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema
@@ -13,6 +14,7 @@ def _recommendation(vote: ParsedVote) -> dict:
     # Scorers reassess the work, without being anchored to a numerical score or a model ID.
     return {
         "technology": vote.raw_score.recommended_technology, "proposal": vote.rationale,
+        "software_task": vote.software_task, "human_task": vote.human_task,
         "human_control": vote.human_control, "limitation": vote.limitation,
         "effect_hypothesis": vote.effect_hypothesis, "why_not_simpler": vote.why_not_simpler,
         "verified_evidence": [item.model_dump() for item in vote.verified_evidence],
@@ -23,6 +25,7 @@ class DisputeCallbacks:
     def __init__(
         self, client: LMStudioClient, models: dict[str, SmallModelConfig], process: Process, index: int,
         baseline: StepScore, *, fields: list[str], retries: int, reasoning_tokens: int,
+        coherence: CoherenceSettings | None = None,
         on_stage: Callable[[str, str], None] | None = None,
     ) -> None:
         self.client, self.models = client, models
@@ -30,6 +33,7 @@ class DisputeCallbacks:
         self.retries, self.reasoning_tokens = retries, reasoning_tokens
         self.on_stage = on_stage
         self.fields = fields
+        self.coherence = coherence if coherence is not None else default_coherence()
         self.call_seconds: list[dict] = []
 
     def _messages(self, instruction: str, **extra) -> list[dict]:
@@ -69,9 +73,19 @@ class DisputeCallbacks:
             raise ModelCallError("unverified_evidence", "Для оценки нужна подтверждённая цитата из входных данных.")
         return vote
 
+    def _small_vote(self, role: str, stage: str, messages: list[dict[str, str]]) -> ParsedVote:
+        schema = vote_schema()
+        vote = self._structured(role, stage, messages, schema, self._parse)
+        if self.baseline.automation_policy == "manual_only":
+            return vote
+
+        def correct(revised_messages):
+            return self._parse(self._call(role, "coherence_retry", revised_messages, schema))
+
+        return self.coherence.check_vote(vote, messages, correct)
+
     def initial(self, role: str) -> ParsedVote:
-        messages = self._messages(INITIAL_VOTE_INSTRUCTION)
-        return self._structured(role, "initial", messages, vote_schema(), self._parse)
+        return self._small_vote(role, "initial", self._messages(INITIAL_VOTE_INSTRUCTION))
 
     def reassess(self, role: str, candidate: ParsedVote, change: str) -> ParsedVote:
         messages = self._messages(
@@ -80,7 +94,7 @@ class DisputeCallbacks:
             "Объясни, поддерживаешь ли план; если возражаешь, укажи конкретную причину.",
             proposal_to_review=_recommendation(candidate), proposed_change=change,
         )
-        return self._structured(role, "reassessment", messages, vote_schema(), self._parse)
+        return self._small_vote(role, "reassessment", messages)
 
     def decide(self, options: dict[str, ParsedVote], rounds: list[ReviewRound], can_revise: bool) -> Decision:
         option_ids = list(options)
@@ -96,7 +110,7 @@ class DisputeCallbacks:
             "options": {key: vote.model_dump(mode="json") for key, vote in options.items()},
             "reviews": [{"candidate_id": item.candidate_id, "change": item.change,
                          "reviews": {key: v.model_dump(mode="json") for key, v in item.reviews.items()},
-                         "unavailable_reviewers": list(item.errors)} for item in rounds],
+                         "review_errors": item.errors} for item in rounds],
             "rules_score": self.baseline.rules_baseline,
             "rules_technology": self.baseline.recommended_technology,
         }

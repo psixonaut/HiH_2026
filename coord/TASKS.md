@@ -84,7 +84,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 
 ## Decisions Q16 and Q17
 
-- [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B (Codex) | doing
+- [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B (Codex) | review
 - [T100] [P1] Implement the optional manual-bias pilot with Q18 score-source ordering and trigger-before-call behavior, one extra arbiter check, verified evidence, a structured result and Q15 handling | B | todo
 - [T101] [P1] Show the coherence flag and Q18 manual-bias result from the scoring service. Display the source, supplied scores, gap, threshold, reason and a visible unverified label when needed. Depends on T99/T100 and the shared contract | A | todo
 - [T102] [P1] Extend T35 to report how often the coherence and manual-bias checks trigger and their outcomes | B | todo

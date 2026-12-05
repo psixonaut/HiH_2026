@@ -39,12 +39,12 @@ def baseline():
     return RulesBaselineService().score_process(process, ScoringConfig(signals_by_step={}))[1]
 
 
-def resolve(baseline, left, right, decide=unexpected):
+def resolve(baseline, left, right, decide=unexpected, reassess=unexpected):
     attempts = {
         role: item if isinstance(item, Attempt) else Attempt(attempts=1, vote=item)
         for role, item in zip(("scorer_1", "scorer_2"), (left, right))
     }
-    return resolve_step(baseline, attempts, callbacks=SimpleNamespace(decide=decide, reassess=unexpected),
+    return resolve_step(baseline, attempts, callbacks=SimpleNamespace(decide=decide, reassess=reassess),
                         settings=SETTINGS)
 
 
@@ -116,3 +116,73 @@ def test_single_valid_vote_arbitrated_and_failed_judge_falls_back_with_typed_iss
     assert result.model_issues == {"scorer_2": "invalid_output", "arbiter": "unavailable"}
     assert result.raw_scores == {"scorer_1": valid.raw_score}
     assert "Сервер недоступен" in result.fallback_reason
+
+
+def test_conflict_zeroes_only_effective_weight_and_independent_arbiter_can_adopt_plan(baseline):
+    left = vote(0.1, technology="manual").model_copy(update={
+        "software_task": None, "human_task": "Специалист сверяет документы.",
+        "coherence_conflict": True, "coherence_correction_issue": "timeout",
+        "coherence_correction_detail": "Истекло время коррекции.",
+    })
+    right = vote(0.1).model_copy(update={"software_task": "Проверка реквизитов по правилам."})
+    assessment = vote(0.9, technology="manual").model_copy(update={
+        "software_task": "Другое распределение.", "human_task": "Другое действие.",
+    })
+
+    def decide(options, *_):
+        assert options["scorer_1"] == left
+        return Decision("scorer_1", assessment)
+
+    result = resolve(baseline, left, right, decide)
+    assert result.resolved_by == "arbiter" and result.score == 0.9
+    assert result.raw_scores["scorer_1"] == left.raw_score
+    assert result.arbitration.selected_proposal.verified_evidence == left.verified_evidence
+    assert result.effective_weights == {"scorer_1": 0.0, "scorer_2": 1.0}
+    assert result.coherence_conflict and result.coherence_conflict_roles == ["scorer_1"]
+    assert result.model_issues == {"scorer_1": "timeout"}
+    assert result.human_task == left.human_task and result.software_task is None
+    assert result.technology_options[0].coherence_conflict
+    assert result.technology_options[0].human_task == left.human_task
+    assert not result.arbitration.vote.coherence_conflict
+    assert result.arbitration.arbiter_assessment.human_task == assessment.human_task
+
+
+def test_work_split_follows_selected_plan_and_stays_empty_for_provisional_baseline(baseline):
+    left = vote(0.2, confidence=0.8).model_copy(update={"software_task": "Сопоставить значения."})
+    right = vote(0.3).model_copy(update={"software_task": "Проверить поля.", "human_task": "Разобрать исключения."})
+    agreed = resolve(baseline, left, right)
+    assert (agreed.software_task, agreed.human_task) == (right.software_task, right.human_task)
+    right.raw_score = right.raw_score.model_copy(update={"recommended_technology": "llm_assistant"})
+    provisional = resolve(baseline, left, right)
+    assert provisional.needs_user_decision and not provisional.coherence_conflict
+    assert provisional.software_task is None and provisional.human_task is None
+    assert [option.software_task for option in provisional.technology_options] == [left.software_task, right.software_task]
+
+
+def test_conflicted_review_is_traceable_and_does_not_authorize_new_work_split(baseline):
+    left = vote(0.1).model_copy(update={"software_task": "Сопоставить реквизиты."})
+    right = vote(0.8).model_copy(update={"human_task": "Сверить оригиналы вручную."})
+    candidate = left.model_copy(update={"software_task": "Подготовить черновик."})
+
+    def decide(options, rounds, can_revise):
+        if not rounds:
+            # Even with matching technology/control and reused wording, the assigned task changed.
+            return Decision(None, candidate, left.rationale)
+        assert not can_revise and "revision_1" not in options
+        return Decision("scorer_1", left)
+
+    def reassess(role, plan, _change):
+        if role == "scorer_2":
+            return plan.model_copy(update={
+                "software_task": None, "human_task": "Проверить вручную.", "coherence_conflict": True,
+            })
+        return plan
+
+    result = resolve(baseline, left, right, decide, reassess)
+    assert result.resolved_by == "arbiter" and result.needs_human_review
+    assert result.software_task == left.software_task
+    assert result.coherence_conflict_roles == ["scorer_2"]
+    record = result.arbitration.rounds[0]
+    assert record.reviews["scorer_2"].coherence_conflict and record.errors["scorer_2"]
+    # Weights of the two original assessments remain independent of revision errors.
+    assert result.effective_weights == {"scorer_1": 1.0, "scorer_2": 1.0}

@@ -7,6 +7,7 @@ from threading import Lock
 from pydantic import Field, TypeAdapter
 from yaml import safe_load
 
+from .coherence import CoherenceSettings
 from .contract import ContractModel, ModelIssue, ModelStatus, Process, RoleStatus, ScoringConfig
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig, SmallRole, load_small_models
 from .model_vote import INITIAL_VOTE_INSTRUCTION, ParsedVote, parse_vote, vote_messages, vote_schema
@@ -31,6 +32,8 @@ class SmallModelRunners:
         self.models = load_small_models(models_path)
         self.client = client if client is not None else LMStudioClient()
         scoring = safe_load(scoring_path.read_text(encoding="utf-8"))
+        self.coherence = CoherenceSettings.model_validate(scoring["coherence_check"])
+        self.automated = scoring["rules_baseline"]["already_automated"]
         self.fields = TypeAdapter(list[str]).validate_python(scoring["evidence"]["allowed_fields"], strict=True)
         self.retries = TypeAdapter(int).validate_python(scoring["retries_on_invalid_output"], strict=True)
         if self.retries < 0:
@@ -120,7 +123,18 @@ class SmallModelRunners:
                     if not vote.verified_evidence:
                         return Attempt(attempts=attempt, vote=vote, issue="unverified_evidence",
                                        detail="Ни одна цитата оценщика не подтвердилась."), False
-                    return Attempt(attempts=attempt, vote=vote), False
+                    step = process["steps"][index]
+                    code_resolved = step["automation_policy"] == "manual_only" or (
+                        step["automation_policy"] == "allow" and not signals
+                        and step["role"] in self.automated["roles"]
+                        and step["processing_min"] <= self.automated["max_processing_min"]
+                    )
+                    if not code_resolved:
+                        def correct(revised_messages):
+                            content = self.client.complete(model, revised_messages, self.schema)
+                            return parse_vote(content, process, index)
+                        vote = self.coherence.check_vote(vote, messages, correct)
+                    return Attempt(attempts=attempt + int(vote.coherence_retry_attempted), vote=vote), False
             if attempt <= self.retries:
                 # A deterministic retry must change the prompt. Never include a peer's vote.
                 messages[0]["content"] = (

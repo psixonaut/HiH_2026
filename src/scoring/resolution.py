@@ -19,6 +19,9 @@ class ScorerOption(ContractModel):
     verified_evidence: list[Evidence]
     human_control: Text | None
     why_not_simpler: Text | None
+    software_task: Text | None
+    human_task: Text | None
+    coherence_conflict: bool
 
 
 class ResolvedStep(StepScore):
@@ -27,6 +30,11 @@ class ResolvedStep(StepScore):
     initial_attempts: dict[SmallRole, Attempt]
     arbitration: ArbitrationResult | None = None
     selected_id: str | None = None
+    software_task: Text | None = None
+    human_task: Text | None = None
+    coherence_conflict: bool = False
+    coherence_conflict_roles: list[SmallRole] = Field(default_factory=list)
+    effective_weights: dict[SmallRole, float] = Field(default_factory=dict)
     technology_user_choice: bool = False
     control_user_choice: bool = False
     needs_user_decision: bool = False
@@ -36,6 +44,8 @@ class ResolvedStep(StepScore):
 
 
 def _weight(vote: ParsedVote) -> Decimal:
+    if vote.coherence_conflict:
+        return Decimal(0)
     return Decimal(str(vote.raw_score.confidence)) * Decimal(str(vote.raw_score.evidence_quality))
 
 
@@ -54,13 +64,16 @@ def _consensus(votes: dict[SmallRole, ParsedVote], settings: dict) -> float | No
 def _option(role: ModelRole, vote: ParsedVote) -> ScorerOption:
     return ScorerOption(scorer=role, technology=vote.raw_score.recommended_technology,
                         reason=vote.rationale, verified_evidence=vote.verified_evidence,
-                        human_control=vote.human_control, why_not_simpler=vote.why_not_simpler)
+                        human_control=vote.human_control, why_not_simpler=vote.why_not_simpler,
+                        software_task=vote.software_task, human_task=vote.human_task,
+                        coherence_conflict=vote.coherence_conflict)
 
 
 def _proposal(vote: ParsedVote) -> dict:
     return {
         "recommended_technology": vote.raw_score.recommended_technology,
         "rationale": vote.rationale, "limitation": vote.limitation,
+        "software_task": vote.software_task, "human_task": vote.human_task,
         "effect_hypothesis": vote.effect_hypothesis, "human_control": vote.human_control,
         "verified_evidence": vote.verified_evidence, "why_not_simpler": vote.why_not_simpler,
         "suggested_ai_tool": vote.suggested_ai_tool.model_dump() if vote.suggested_ai_tool else None,
@@ -89,6 +102,7 @@ def resolve_step(
     values = baseline.model_dump()
     issues = {role: row.issue for role, row in attempts.items() if row.issue}
     votes = {}
+    conflicts = set()
     raw_scores = {}
     for role, attempt in attempts.items():
         vote = attempt.vote
@@ -98,10 +112,15 @@ def resolve_step(
             issues[role] = "invalid_output"
             continue
         raw_scores[role] = vote.raw_score
+        if vote.coherence_conflict:
+            conflicts.add(role)
         if not vote.verified_evidence or vote.raw_score.evidence_quality <= 0:
             issues[role] = "unverified_evidence"
         if role not in issues:
             votes[role] = vote
+        # A failed correction gives this score zero weight but preserves the evidenced plan for arbitration.
+        if vote.coherence_correction_issue and role not in issues:
+            issues[role] = vote.coherence_correction_issue
 
     technology_mismatch = len({v.raw_score.recommended_technology for v in votes.values()}) > 1
     control_mismatch = len({bool(v.human_control) for v in votes.values()}) > 1
@@ -119,6 +138,8 @@ def resolve_step(
     elif votes:
         arbitration = run_arbitration(votes, decide=callbacks.decide, reassess=callbacks.reassess,
                                       max_rounds=settings["arbitration"]["max_revision_rounds"])
+        for review_round in arbitration.rounds:
+            conflicts.update(role for role, review in review_round.reviews.items() if review.coherence_conflict)
         issues.update(arbitration.model_issues)
         review_reason = _review_reason(arbitration, votes, baseline, settings["consensus"]["escalate_threshold"])
         if arbitration.vote is None:
@@ -146,6 +167,8 @@ def resolve_step(
     return ResolvedStep.model_validate({
         **values, "raw_scores": raw_scores, "model_issues": issues, "initial_attempts": attempts,
         "arbitration": arbitration, "selected_id": selected_id,
+        "coherence_conflict": bool(conflicts), "coherence_conflict_roles": sorted(conflicts),
+        "effective_weights": {role: float(_weight(votes[role])) if role in votes else 0.0 for role in attempts},
         "technology_user_choice": needs_choice and technology_mismatch,
         "control_user_choice": needs_choice and control_mismatch,
         "needs_user_decision": needs_choice, "technology_options": options,

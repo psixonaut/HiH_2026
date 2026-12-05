@@ -8,7 +8,8 @@ def vote(technology="manual", control="Сотрудник проверяет д�
     return ParsedVote(
         step_id="verify", rationale=rationale, limitation="Требуется проверка.",
         effect_hypothesis="Время зависит от объёма.", human_control=control,
-        suggested_ai_tool=None, why_not_simpler=None,
+        software_task=None if technology == "manual" else "Подготовить сведения.",
+        human_task="Проверить и утвердить результат.", suggested_ai_tool=None, why_not_simpler=None,
         raw_score=RawScore(score=score, confidence=0.8, evidence_quality=1.0,
                            recommended_technology=technology),
         verified_evidence=[Evidence(field="steps[0].role", quote="Специалист", supports="human-needed")],
@@ -33,6 +34,7 @@ def test_selecting_original_preserves_controls_and_uses_arbiters_own_score_and_e
     assert result.vote.human_control == original["scorer_1"].human_control
     assert result.vote.raw_score.score == 0.74
     assert result.vote.rationale == original["scorer_1"].rationale
+    assert result.vote.human_task == original["scorer_1"].human_task
     assert result.selected_proposal.verified_evidence == original["scorer_1"].verified_evidence
     assert result.vote.verified_evidence == assessed.verified_evidence
     assert result.arbiter_assessment.rationale == assessed.rationale

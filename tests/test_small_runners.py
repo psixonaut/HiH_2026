@@ -37,6 +37,7 @@ def answer(step_data, *, score=0.9, rationale="Решение принимает
         "score": score,
         "confidence": 0.8,
         "recommended_technology": "manual",
+        "software_task": None, "human_task": "Сотрудник проверяет документы.",
         "rationale": rationale,
         "limitation": "Проверка остаётся ручной.",
         "effect_hypothesis": "Предполагаем сохранить порядок работы.",
@@ -271,3 +272,96 @@ def test_three_role_status_reads_each_endpoint_once_without_generation(role_ids,
     assert status.arbiter.state == "available" and status.arbiter.model_name == "test-arbiter"
     assert status.scorer_1.state == "available" and status.scorer_2.state == "unavailable"
     assert urls == [f"{url}/models" for url in dict.fromkeys([small_model.endpoint, endpoint])]
+
+
+@pytest.mark.parametrize(("score", "software", "human", "conflict"), [
+    (0.2499, None, "Проверить комплект.", True),
+    (0.25, None, "Проверить комплект.", False),
+    (0.7499, "Проверить поля.", None, False),
+    (0.75, "Проверить поля.", None, True),
+])
+def test_work_split_boundary_retries_only_the_conflicting_scorer(process, role_ids, score, software, human, conflict):
+    process["steps"][0]["automation_policy"] = "allow"
+    step_id = process["steps"][0]["step_id"]
+    peer_note = "Фраза, которую второй оценщик не должен видеть."
+
+    def reply(body, data):
+        if body["model"] == role_ids["scorer_1"]:
+            vote = answer(data, rationale=peer_note)
+        else:
+            assert peer_note not in str(body["messages"])
+            vote = dict(answer(data, score=score), software_task=software, human_task=human)
+        return completion(json.dumps(vote, ensure_ascii=False))
+
+    runner, calls = wire(reply)
+    row = runner.collect(process, cfg(process), step_id=step_id)[step_id]
+    assert [body["model"] for body, _ in calls] == [role_ids["scorer_1"]] + [role_ids["scorer_2"]] * (1 + conflict)
+    assert row["scorer_2"].vote.coherence_conflict is conflict
+    assert row["scorer_2"].vote.raw_score.score == score
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_correction_can_reconcile_the_score_and_can_be_disabled(process, role_ids, enabled, tmp_path):
+    process["steps"][0]["automation_policy"] = "allow"
+    first_id = process["steps"][0]["step_id"]
+    config = safe_load(_SCORING_CONFIG.read_text())
+    config["coherence_check"]["enabled"] = enabled
+    path = tmp_path / "scoring.yaml"
+    path.write_text(safe_dump(config))
+    calls_to_second = 0
+
+    def reply(body, data):
+        nonlocal calls_to_second
+        vote = answer(data)
+        if body["model"] == role_ids["scorer_2"]:
+            calls_to_second += 1
+            vote["score"] = 0.1 if calls_to_second == 1 else 0.85
+        return completion(json.dumps(vote, ensure_ascii=False))
+
+    runner, _ = wire(reply, scoring_path=path)
+    outcome = runner.collect(process, cfg(process), step_id=first_id)[first_id]["scorer_2"]
+    assert calls_to_second == (2 if enabled else 1)
+    assert outcome.vote.raw_score.score == (0.85 if enabled else 0.1)
+    assert not outcome.vote.coherence_conflict and outcome.issue is None
+
+
+def test_missing_both_tasks_uses_invalid_output_budget(process, role_ids, tmp_path):
+    process["steps"][0]["automation_policy"] = "allow"
+    step_id = process["steps"][0]["step_id"]
+    config = safe_load(_SCORING_CONFIG.read_text())
+    config["retries_on_invalid_output"] = 2
+    path = tmp_path / "scoring.yaml"
+    path.write_text(safe_dump(config))
+
+    def reply(body, data):
+        vote = answer(data)
+        if body["model"] == role_ids["scorer_1"]:
+            vote.update(software_task=None, human_task=None)
+        return completion(json.dumps(vote))
+
+    runner, calls = wire(reply, scoring_path=path)
+    attempts = runner.collect(process, cfg(process), step_id=step_id)[step_id]
+    assert attempts["scorer_1"].issue == "invalid_output" and attempts["scorer_1"].vote is None
+    assert [body["model"] for body, _ in calls] == [role_ids["scorer_1"]] * 3 + [role_ids["scorer_2"]]
+
+
+def test_timed_out_coherence_retry_preserves_the_evidenced_vote_and_its_original_score(process, role_ids):
+    process["steps"][0]["automation_policy"] = "allow"
+    step_id = process["steps"][0]["step_id"]
+
+    def reply(body, data):
+        if body["model"] == role_ids["scorer_1"]:
+            if "previous_assessment" in data:
+                assert data["previous_assessment"]["score"] == 0.1
+                return httpx.Response(504)
+            return completion(json.dumps(answer(data, score=0.1)))
+        return completion(json.dumps(answer(data)))
+
+    runner, calls = wire(reply)
+    row = runner.collect(process, cfg(process), step_id=step_id)[step_id]
+    vote = row["scorer_1"].vote
+    assert len(calls) == 3 and row["scorer_2"].vote
+    assert vote.coherence_conflict and vote.coherence_retry_attempted
+    assert vote.coherence_correction_issue == "timeout"
+    assert vote.coherence_previous_assessment.score == vote.raw_score.score == 0.1
+    assert vote.raw_score.confidence == 0.8 and vote.raw_score.evidence_quality == 1

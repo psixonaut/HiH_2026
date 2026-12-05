@@ -50,6 +50,15 @@ class ProcessScoringService:
     def models_available(self) -> ModelStatus:
         return self.runners.models_available(arbiter=self.arbiter)
 
+    def deterministic_reason(self, step: dict, baseline: StepScore) -> str | None:
+        if step["automation_policy"] == "manual_only":
+            return "Шаг оставлен ручным по обязательной политике. Модели не вызывались."
+        if (step["automation_policy"] == "allow" and baseline.recommended_technology == "none"
+                and not baseline.signals and step["role"] in self._table.already_automated_roles
+                and step["processing_min"] <= self._table.max_processing_min):
+            return "Шаг уже автоматизирован, диагностические пороги не превышены. Модели не вызывались."
+        return None
+
     def score_process(self, process: Process, cfg: ScoringConfig) -> list[StepScore]:
         results = self.baseline.score_process(process, cfg)
         if cfg.mode == "rules_only":
@@ -57,13 +66,8 @@ class ProcessScoringService:
 
         eligible = []
         for index, (step, baseline) in enumerate(zip(process["steps"], results, strict=True)):
-            if step["automation_policy"] == "manual_only":
-                reason = "Шаг оставлен ручным по обязательной политике. Модели не вызывались."
-            elif (step["automation_policy"] == "allow" and baseline.recommended_technology == "none"
-                  and not baseline.signals and step["role"] in self._table.already_automated_roles
-                  and step["processing_min"] <= self._table.max_processing_min):
-                reason = "Шаг уже автоматизирован, диагностические пороги не превышены. Модели не вызывались."
-            else:
+            reason = self.deterministic_reason(step, baseline)
+            if reason is None:
                 eligible.append(index)
                 continue
             results[index] = baseline.model_copy(update={"fallback_reason": reason})
@@ -77,7 +81,7 @@ class ProcessScoringService:
                 callbacks = DisputeCallbacks(
                     self.client, self.models, process, index, baseline,
                     fields=self.settings["evidence"]["allowed_fields"], retries=self.runners.retries,
-                    reasoning_tokens=self.reasoning_tokens,
+                    reasoning_tokens=self.reasoning_tokens, coherence=self.runners.coherence,
                 )
                 results[index] = resolve_step(baseline, votes[baseline.step_id], callbacks=callbacks,
                                               settings=self.settings)

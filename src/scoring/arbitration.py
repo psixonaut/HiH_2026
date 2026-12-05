@@ -81,9 +81,14 @@ def _adopt(decision: Decision, selected: ParsedVote, change: str | None) -> Pars
     rationale = selected.rationale
     if change and change not in rationale:
         rationale = f"{rationale} Доработка: {change}"
-    proposal = selected.model_dump(exclude={"raw_score", "verified_evidence", "rationale"})
-    return ParsedVote(**proposal, raw_score=decision.vote.raw_score,
-                      verified_evidence=decision.vote.verified_evidence, rationale=rationale)
+    # The score, its evidence and correction history belong to the judge. Keep the chosen plan intact.
+    return decision.vote.model_copy(update={
+        "rationale": rationale,
+        "software_task": selected.software_task, "human_task": selected.human_task,
+        "human_control": selected.human_control, "limitation": selected.limitation,
+        "effect_hypothesis": selected.effect_hypothesis, "why_not_simpler": selected.why_not_simpler,
+        "suggested_ai_tool": selected.suggested_ai_tool,
+    }, deep=True)
 
 
 def _normalize(text: str | None) -> str:
@@ -92,7 +97,9 @@ def _normalize(text: str | None) -> str:
 
 def _same_plan(left: ParsedVote, right: ParsedVote) -> bool:
     return (left.raw_score.recommended_technology == right.raw_score.recommended_technology
-            and _normalize(left.human_control) == _normalize(right.human_control))
+            and _normalize(left.human_control) == _normalize(right.human_control)
+            and _normalize(left.software_task) == _normalize(right.software_task)
+            and _normalize(left.human_task) == _normalize(right.human_task))
 
 
 def run_arbitration(
@@ -160,6 +167,11 @@ def run_arbitration(
                 review = reassess(role, candidate.model_copy(deep=True), record.change)
                 _require_evidence(review, step_id)
                 record.reviews[role] = review
+                if review.coherence_conflict:
+                    record.errors[role] = (review.coherence_correction_detail or
+                                           "После уточнения оценка не согласована с распределением работы.")
+                    if review.coherence_correction_issue:
+                        record.issues[role] = review.coherence_correction_issue
             except _CALL_ERRORS as exc:
                 record.errors[role] = str(exc)
                 record.issues[role] = _issue(exc)

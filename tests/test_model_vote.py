@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -24,6 +25,7 @@ def answer(**updates):
     return {
         "step_id": " проверка ", "score": 0.2, "confidence": 0.75,
         "recommended_technology": "llm_assistant",
+        "software_task": "Подготовить черновик пояснения.", "human_task": "Сверить и утвердить пояснение.",
         "rationale": "Для проверки остатков можно подготовить черновик пояснения.",
         "limitation": "Сотруднику потребуется сверить остатки.",
         "effect_hypothesis": "Черновик может сократить время подготовки.",
@@ -59,6 +61,8 @@ def test_lm_studio_schema_is_closed_and_contains_no_external_or_local_refs(proce
     assert '"$ref"' not in json.dumps(schema) and "$defs" not in schema
     validator = Draft202012Validator(schema)
     assert set(schema["required"]) == set(schema["properties"])
+    assert {"software_task", "human_task"}.issubset(schema["required"])
+    assert "coherence_conflict" not in schema["properties"]
     good = answer(suggested_ai_tool={"id": "deepseek", "reason": "Подготовить черновик."})
     assert validator.is_valid(good)
     assert not validator.is_valid(good | {"evidence_quality": 1})
@@ -122,3 +126,50 @@ def test_invalid_target_cannot_read_or_bind_a_different_step(process, index):
         vote_messages(process, index, [])
     with pytest.raises(ValueError):
         parse_vote(json.dumps(answer()), process, index)
+
+
+@pytest.mark.parametrize("removed, updates", [
+    (["software_task"], {}), (["human_task"], {}), ([], {"software_task": None, "human_task": None}),
+    ([], {"software_task": "  "}), ([], {"coherence_conflict": False}),
+    ([], {"coherence_retry_attempted": True}),
+])
+def test_fresh_vote_requires_the_work_split_and_rejects_model_authored_flags(process, removed, updates):
+    wire = answer(**updates)
+    for key in removed:
+        del wire[key]
+    with pytest.raises(ValueError):
+        parse_vote(json.dumps(wire), process, 1)
+
+
+def test_cli_rechecks_current_split_and_explicitly_preserves_missing_historical_tasks(process, tmp_path):
+    from eval.check_arbitration import _digest, _replay, _summary
+
+    step = process["steps"][1]
+    models = {k: SimpleNamespace(api_id=k) for k in ("scorer_1", "scorer_2")}
+    wire = answer(software_task=None, human_task="Кладовщик заполняет и проверяет документ.", score=0.1)
+    record = parse_vote(json.dumps(wire), process, 1).model_dump(mode="json")
+    archive = {"schema_version": 2, "step_id": step["step_id"], "process_sha256": _digest(process),
+               "votes": {role: dict(vote=dict(record), model_id=role, citation_count=2) for role in models}}
+    path = tmp_path / "votes.json"
+
+    def replay():
+        path.write_text(json.dumps(archive))
+        return _replay(path, process, step, models)
+
+    current = replay()["scorer_1"]
+    assert current.coherence_conflict and current.human_task == wire["human_task"]
+    for role in models:
+        raw = archive["votes"][role]["vote"]
+        for field in ("software_task", "human_task", "coherence_conflict", "coherence_retry_attempted",
+                      "coherence_correction_issue", "coherence_correction_detail", "coherence_previous_assessment"):
+            del raw[field]
+    with pytest.raises(ValueError):
+        replay()
+    del archive["schema_version"]
+    historical = replay()["scorer_1"]
+    assert historical.verified_evidence == current.verified_evidence
+    assert _summary(historical)["coherence_conflict"] is None
+    assert not _summary(historical)["work_split_recorded"]
+    archive["votes"]["scorer_1"]["vote"]["verified_evidence"][0]["quote"] = "invented"
+    with pytest.raises(ValueError):
+        replay()
