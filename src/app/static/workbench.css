@@ -231,6 +231,8 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 }
 .graph-controls button { min-height: 2.75rem; padding: .45rem .7rem; font-size: .82rem; }
 .graph-controls button:disabled { cursor: default; }
+#comparison-view-control { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .5rem 1.5rem 0; }
+#comparison-view { font: inherit; max-width: 100%; padding: .3rem; }
 .process-graph {
   --graph-gutter: 1.5rem;
   display: grid;
@@ -264,6 +266,8 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 }
 .process-step[data-policy="allow"] { --policy-tint: var(--sticker-mint); }
 .process-step[data-policy="manual_only"] { --policy-tint: var(--sticker-salmon); }
+.process-step.step-changed { border-color: var(--focus); }
+.stage-changed-label { display: block; margin-block-end: .4rem; color: var(--focus); font-size: .82rem; }
 .process-step[data-next-step]::after {
   position: absolute;
   inset-block-start: 1.15rem;
@@ -314,6 +318,15 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 .time-processing, .time-label-processing::before { background: var(--focus); }
 .time-waiting, .time-label-waiting::before { background: var(--ribbon-gold); }
 .time-label::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .3rem; border-radius: 50%; }
+.stage-delta { background: var(--paper); color: var(--focus); font-variant-numeric: tabular-nums; }
+.process-graph[data-comparison-view="side-by-side"] { grid-auto-columns: min(23rem, 86%); }
+.process-graph[data-comparison-view="side-by-side"] .step-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.timing-overlay { display: none; }
+.process-graph[data-comparison-view="overlay"] .step-times { grid-template-columns: 1fr; }
+.process-graph[data-comparison-view="overlay"] .time-block .time-bar { display: none; }
+.process-graph[data-comparison-view="overlay"] .timing-overlay { display: grid; align-items: center; }
+.timing-overlay .time-bar { grid-area: 1 / 1; height: 1.05rem; opacity: .35; }
+.timing-overlay .time-bar + .time-bar { position: relative; height: .48rem; opacity: 1; }
 .source-fact { background: var(--sticker-blue); }
 .source-proposal { background: var(--sticker-yellow); }
 .source-assumption { background: var(--tint); }

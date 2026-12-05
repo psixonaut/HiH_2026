@@ -20,6 +20,7 @@ const scoreButton = byId("run-scoring");
 const modelPanel = createModelPanel(labels);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
+const comparisonView = byId("comparison-view");
 let activeProcess;
 let currentScenario;
 let openingProcess = false;
@@ -81,9 +82,20 @@ previousStep.addEventListener("click", () => scrollGraph(-1));
 nextStep.addEventListener("click", () => scrollGraph(1));
 graph.addEventListener("scroll", updateGraphControls, {passive: true});
 new ResizeObserver(updateGraphControls).observe(graph);
+comparisonView.addEventListener("change", () => {
+  const first = graph.firstElementChild;
+  const anchor = Array.from(graph.children).find(step => step.offsetLeft - first.offsetLeft + step.offsetWidth > graph.scrollLeft);
+  graph.dataset.comparisonView = comparisonView.value;
+  if (anchor) graph.scrollTo({left: anchor.offsetLeft - first.offsetLeft, behavior: "instant"});
+  updateGraphControls();
+});
 
 function renderProcess(process, toBe, {resetScroll = false} = {}) {
   const scrollLeft = resetScroll ? 0 : graph.scrollLeft;
+  if (resetScroll) comparisonView.value = "side-by-side";
+  byId("comparison-view-control").hidden = !toBe;
+  graph.dataset.comparisonView = toBe ? comparisonView.value : "";
+  const overrides = new Map(currentScenario?.step_overrides.map(item => [item.step_id, item.technology]));
   byId("process-name").textContent = process.name;
   byId("process-length").textContent = stepsCount(process.steps.length);
   byId("process-origin").hidden = !activeProcess.fromExample;
@@ -127,7 +139,27 @@ function renderProcess(process, toBe, {resetScroll = false} = {}) {
     const times = document.createElement("div");
     times.className = "step-times";
     times.append(stepTimes(labels.asIs, step, source));
-    if (toBe) times.append(stepTimes(labels.toBe, toBe.steps[index]));
+    if (toBe) {
+      const after = toBe.steps[index];
+      const technology = overrides.get(step.step_id);
+      const changed = step.processing_min !== after.processing_min || step.waiting_min !== after.waiting_min
+        || Boolean(technology && technology !== "none");
+      if (changed) {
+        node.classList.add("step-changed");
+        const status = element("strong", labels.stageChanged);
+        status.className = "stage-changed-label";
+        node.append(status);
+      }
+      times.append(stepTimes(labels.toBe, after, null, step));
+      const scale = Math.max(step.processing_min + step.waiting_min, after.processing_min + after.waiting_min);
+      if (scale > 0) {
+        const overlay = document.createElement("div");
+        overlay.className = "timing-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+        overlay.append(stepTimeBar(step, scale), stepTimeBar(after, scale));
+        times.append(overlay);
+      }
+    }
     node.append(header, facts);
     if (step.description) node.append(inputField("p", step.description, `${source}.description`));
     node.append(policyFacts, times);
@@ -205,28 +237,41 @@ function renderDiagnostics(diagnostics) {
   byId("diagnostics").hidden = false;
 }
 
-function stepTimes(title, step, source) {
-  const block = document.createElement("div");
-  block.className = "time-block";
-  const badge = element("span", source ? labels.factBadge : labels.assumptionBadge);
-  badge.className = source ? "sticker source-fact" : "sticker source-assumption";
+function stepTimeBar(step, scale = step.processing_min + step.waiting_min) {
   const bar = document.createElement("div");
   bar.className = "time-bar";
   bar.setAttribute("aria-hidden", "true");
   bar.hidden = step.processing_min === 0 && step.waiting_min === 0;
+  if (scale > 0) bar.style.inlineSize = `${(step.processing_min + step.waiting_min) / scale * 100}%`;
+  for (const time of ["processing", "waiting"]) {
+    const value = document.createElement("span");
+    value.className = `time-part time-${time}`;
+    value.style.flexGrow = step[`${time}_min`];
+    bar.append(value);
+  }
+  return bar;
+}
+
+function stepTimes(title, step, source, before) {
+  const block = document.createElement("div");
+  block.className = "time-block";
+  const badge = element("span", source ? labels.factBadge : labels.assumptionBadge);
+  badge.className = source ? "sticker source-fact" : "sticker source-assumption";
   block.append(element("strong", title), badge);
   for (const time of ["processing", "waiting"]) {
     const minutes = `${time}_min`;
     const label = inputField("span", `${labels[time]} ${formatNumber(step[minutes])} ${labels.minutes}`,
       source && `${source}.${minutes}`);
     label.className = `time-label time-label-${time}`;
+    const change = before ? step[minutes] - before[minutes] : 0;
+    if (change) {
+      const delta = element("span", `${change > 0 ? "+" : ""}${formatNumber(change)} ${labels.minutes}`);
+      delta.className = "sticker stage-delta";
+      label.append(" ", delta);
+    }
     block.append(label);
-    const value = document.createElement("span");
-    value.className = `time-part time-${time}`;
-    value.style.flexGrow = step[minutes];
-    bar.append(value);
   }
-  block.append(bar);
+  block.append(stepTimeBar(step));
   return block;
 }
 
