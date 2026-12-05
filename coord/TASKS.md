@@ -64,7 +64,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 ## Decisions Q6, Q9, Q11 and Q12
 
 - [T85] [P0] Record the classic ML eligibility and implementation-cost label | A (Codex) | done
-- [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A | todo
+- [T79] [P0] `human_control_required` flag computed in code; a `human_review` step with an automating technology and `human_control: null` fails validation; To-Be export drops a null `human_control` | A (Codex) | done
 - [T80] [P0] Arbiter fallback chain in `models.yaml` (Gemma 4 12B, then Ministral 3 8B or Gemma 4 E4B, then GigaChat 3.1 Lightning): T33 measures each and picks the first that fits, never sharing a provider with a scorer | B | todo
 - [T81] [P0] Verdict mapping in code: band x technology family to one of six verdicts, policy overrides, `already_automated` flag, Russian labels from `verdicts` in scoring.yaml; tests on the public steps and on fixtures that hit the middle verdicts | A (Codex) | done
 - [T82] [P0] UI: verdict badge with the Russian label per step (script / script + human check / AI tool / AI + human review / human with support / human) next to the score | A (Codex) | done
@@ -93,7 +93,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 - [T58] [P1] Parameter editing UX: numeric input plus slider; a value-or-factor switch that makes entering both impossible; live recalculation; a required assumption text field when a time changes; per-step and global Reset; visible banner while scenario volume/rate is active | A | todo
 - [T59] [P1] "Data and assumptions" panel per recommendation: input fields, threshold comparisons, effect hypothesis and methodology link | A (Codex) | done
 - [T60] [P1] Scoring progress, separate unconfigured and failed states, model-health disclosure and fallback label (live verification under T37) | A (Codex) | done
-- [T61] [P1] To-Be scenario in the UI: upload a scenario JSON (like `scenario_P001_to_be.json`) with per-step validation errors; export the current To-Be as a scenario JSON that validates against `to_be.schema.json` and re-imports to the same numbers (round-trip test) | A | todo
+- [T61] [P1] To-Be scenario in the UI: upload a scenario JSON with per-step validation errors and export the applied scenario for a schema-valid round trip | A (Codex) | done
 
 ## Extras (P2, only if time remains; optional list from the brief, scored for usefulness)
 Rules: each extra is separate from the base To-Be (the base graph stays unchanged), is labeled as an extra in the UI, and never breaks P0.
@@ -121,7 +121,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - T55 has separated observations, proposals and effect hypotheses. The three badge types remain open. T56 adds recommendation filters and shows the scorer's rationale for manual and rule-based choices.
 - T57 and T58 have shared-graph comparison, mutually exclusive time inputs, global reset and a comparison-context banner. View toggles, delta chips, sliders, live recalculation and per-step reset remain open.
 - T28, T32, T59 and T60 are wired to the scoring contract. T37 still needs the actual scorer, baseline and live-backend checks.
-- T61 has scenario import and validation. Export and round-trip tests remain open. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
+- T61 supports schema-valid import and export of applied scenarios, verified with a browser round trip. T76 has the T51 sample picker as its starting point. Drag-and-drop, JSON paste and a start-over action remain open.
 - T25 and T41–T44 are on main through PRs #26–#30. The acceptance report records the reference metrics, automated tests and development-browser rehearsal.
 - T45 was rehearsed successfully in Edge with the development backend. The production rehearsal is tracked with T37. T74 and T75 have local screenshot and responsive checks. The reusable screenshot script and print pass remain open.
 

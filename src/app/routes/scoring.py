@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from src.app.routes.processes import get_snapshot
+from src.constraints.scoring import MissingHumanControl
 from src.i18n import label
 from src.report.scoring import ScoringReport, build_scoring_report
 from src.scoring.contract import BaselineTable, ModelStatus, ScoringService
@@ -73,6 +74,9 @@ def score_process(body: ScoreRequest, request: Request) -> ScoreResponse:
         return ScoreResponse(backend=backend, steps=[])
     try:
         report = build_scoring_report(snapshot, service, mode=body.mode)
+    except MissingHumanControl as error:
+        logger.warning("Scoring response omitted required human control")
+        raise HTTPException(status_code=503, detail=str(error)) from error
     except Exception as error:
         logger.exception("Scoring failed")
         raise HTTPException(status_code=503, detail=label("scoringFailed")) from error

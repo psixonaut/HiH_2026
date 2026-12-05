@@ -40,6 +40,7 @@ def test_score_endpoint_exposes_development_provenance(scenario, resolution, sta
     assert manual["score"] < 1 and manual["constraint_applied"]
     controlled = next(step for step in result["steps"] if step["automation_policy"] == "human_review")
     assert controlled["human_control"]
+    assert controlled["human_control_required"]
     assert app.state.snapshots[upload["session_id"]].read() == process
 
 
@@ -115,6 +116,21 @@ def test_unconfigured_app_returns_blank_scoring_and_keeps_comparison_available()
     assert response.json() == {"backend": "unconfigured", "steps": [], "simulated_model_status": None}
     assert upload["as_is_metrics"]["cycle_minutes"] == 313
     assert client.post(f"/api/processes/{session}/reset").json()["to_be"] == process
+
+
+def test_missing_human_control_returns_actionable_scoring_error():
+    class Service(MockScoringService):
+        def score_process(self, process, cfg):
+            scores = super().score_process(process, cfg)
+            return [score.model_copy(update={"human_control": None}) for score in scores]
+
+    client = TestClient(create_app(scoring_service=Service()))
+    upload = client.post("/api/processes", json=load_example_processes()["P001"]).json()
+    session = upload["session_id"]
+    response = client.post("/api/score", json={"session_id": session})
+    assert response.status_code == 503
+    assert "кто и как проверяет результат" in response.json()["detail"]
+    assert client.post(f"/api/processes/{session}/reset").status_code == 200
 
 
 def test_app_factory_accepts_a_scorer_and_keeps_health_failure_independent():

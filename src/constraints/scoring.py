@@ -19,6 +19,11 @@ _MANUAL_SCORE = TypeAdapter(UnitScore).validate_python(_POLICY_CONFIG["manual_on
 class ReportedStep(StepScore):
     final_score: UnitScore
     constraint_applied: bool
+    human_control_required: bool
+
+
+class MissingHumanControl(ValueError):
+    """A scorer suggested an automated action without the required human check."""
 
 
 def apply_scoring_policy(step: dict, result: StepScore) -> ReportedStep:
@@ -32,16 +37,16 @@ def apply_scoring_policy(step: dict, result: StepScore) -> ReportedStep:
         final_score = _MANUAL_SCORE
         if result.recommended_technology != "manual":
             report.update(_manual_recommendation("manualScoreRationale"))
-        report["human_control"] = None
     if policy == "human_review":
         final_score = max(result.score, _HUMAN_REVIEW_FLOOR)
-        if result.recommended_technology not in MANUAL_TECHNOLOGIES and result.human_control is None:
-            report.update(_manual_recommendation("missingScoreControl"))
-            report["needs_human_review"] = True
-            report["review_reason"] = " ".join(filter(None, (result.review_reason, label("missingScoreControl"))))
+    control_required = policy == "human_review" and report["recommended_technology"] not in MANUAL_TECHNOLOGIES
+    if control_required and not result.human_control:
+        raise MissingHumanControl(label("missingScoreControl"))
+    report["human_control"] = result.human_control if control_required else None
     return ReportedStep.model_validate({
         **report,
         "final_score": final_score,
+        "human_control_required": control_required,
         "constraint_applied": (
             final_score != result.score or report["recommended_technology"] != result.recommended_technology
             or report["human_control"] != result.human_control
