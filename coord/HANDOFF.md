@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T97 final P1 and P2 verification)
+
+- The live editor waits until the debounce fires before reading or validating the draft. Apply opens the step containing the first invalid field. Reconciled T29 as complete after verifying that the existing evidence suite covers invented quotes, missing fields and translated quotes.
+- Edge verified that an incomplete mode change sends no request, Apply reveals the missing assumption, and the valid edit recalculates once. All 284 tests passed.
+- The remaining P1 work is owned by Agent B. T14 needs a full-service regression for malformed responses, timeouts and zero-evidence proposals. Component coverage exists, and the zero-evidence arbitration case recorded below still needs coverage at the service boundary. T35 needs process-level evaluation on P001–P003. T40 needs the evaluation runner to consume the sanity expectations and apply hard and soft checks.
+- The remaining P2 work is owned by Agent B. T67 needs the model-backed free-text draft generator. T68 needs the process-grounded question-and-answer capability with verified citations. T70 needs the executive-summary generator and its documented deterministic fallback.
+
 ## 2026-12-05, Agent A (T66 separate graph drafts)
 
 - Added a switchable graph draft editor that copies As-Is for adding, removing, merging and relinking stages. A dedicated validation endpoint checks its schema and graph without creating a process session. Draft download requires a successful check.

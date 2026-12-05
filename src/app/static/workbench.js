@@ -1120,10 +1120,12 @@ function queueScenario() {
   const live = byId("live-scenario").checked;
   byId("scenario-status").textContent = live ? labels.scenarioDraft : labels.scenarioManualDraft;
   if (!live) return;
-  const draft = editedScenario();
-  if (scenarioEditor.querySelector(":invalid") || draft.step_overrides.some(edit => !edit.technology || !edit.rationale?.trim())) return;
-  renderIssues([], byId("scenario-issues"));
-  scenarioTimer = setTimeout(() => submitScenario(JSON.stringify(draft), "scenario", true), 400);
+  scenarioTimer = setTimeout(() => {
+    const draft = editedScenario();
+    if (scenarioEditor.querySelector(":invalid") || draft.step_overrides.some(edit => !edit.technology || !edit.rationale?.trim())) return;
+    renderIssues([], byId("scenario-issues"));
+    submitScenario(JSON.stringify(draft), "scenario", true);
+  }, 400);
 }
 
 async function submitScenario(body, action = "scenario", live = false) {
@@ -1197,6 +1199,10 @@ scenarioEditor.addEventListener("submit", async event => {
   await submitScenario(JSON.stringify(editedScenario()));
 });
 scenarioEditor.addEventListener("input", queueScenario);
+scenarioEditor.addEventListener("invalid", event => {
+  const section = event.target.closest("details");
+  if (section) section.open = true;
+}, true);
 
 byId("reset-scenario").addEventListener("click", async () => {
   await submitScenario(undefined, "reset");
