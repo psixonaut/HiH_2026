@@ -67,6 +67,7 @@ def test_structured_request_uses_exact_model_id_and_keeps_reasoning_out(model):
         assert payload["temperature"] == 0.0 and payload["seed"] == 1
         assert payload["top_k"] == 1 and payload["max_tokens"] == model.max_tokens and payload["stream"] is False
         assert payload["response_format"]["type"] == "json_schema"
+        assert payload["reasoning_effort"] == "none"
         spec = payload["response_format"]["json_schema"]
         assert spec["name"] and spec["strict"] is True and spec["schema"] == schema
         message = {"role": "assistant", "content": content, "reasoning_content": "discard me"}
@@ -74,6 +75,21 @@ def test_structured_request_uses_exact_model_id_and_keeps_reasoning_out(model):
 
     client = LMStudioClient(transport=httpx.MockTransport(handle))
     assert client.complete(model, messages, schema) == content
+
+
+def test_arbiter_free_pass_is_separate_from_structured_output(model):
+    def handle(request):
+        payload = json.loads(request.content)
+        assert "response_format" not in payload and "reasoning_effort" not in payload
+        assert payload["max_tokens"] == 200
+        return httpx.Response(200, json={"choices": [{
+            "message": {"content": "Краткий вывод"}, "finish_reason": "stop"
+        }]})
+
+    client = LMStudioClient(transport=httpx.MockTransport(handle))
+    assert client.generate(model, [], None, max_tokens=200, thinking=True) == "Краткий вывод"
+    with pytest.raises(ValueError):
+        client.generate(model, [], {"type": "object"}, thinking=True)
 
 
 def test_catalog_preserves_ids_and_empty_list_is_valid(model):

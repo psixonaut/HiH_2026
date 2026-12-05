@@ -117,18 +117,28 @@ class LMStudioClient:
     def complete(
         self, model: SmallModelConfig, messages: list[dict[str, str]], schema: dict[str, Any],
     ) -> str:
-        # Disable reasoning in the runtime settings/preset for the selected build.
+        return self.generate(model, messages, schema)
+
+    def generate(
+        self, model: SmallModelConfig, messages: list[dict[str, str]], schema: dict[str, Any] | None,
+        *, max_tokens: int | None = None, thinking: bool = False,
+    ) -> str:
+        if thinking and schema is not None:
+            raise ValueError("Arbiter reasoning and structured output require separate requests")
         payload = {
             "model": model.api_id,
             "messages": messages,
             "temperature": model.temperature,
             "seed": model.seed,
-            "max_tokens": model.max_tokens,
+            "max_tokens": model.max_tokens if max_tokens is None else max_tokens,
             "stream": False,
-            "response_format": {"type": "json_schema", "json_schema": {
-                "name": "step_score", "strict": True, "schema": schema,
-            }},
         }
+        if not thinking:
+            payload["reasoning_effort"] = "none"
+        if schema is not None:
+            payload["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "step_score", "strict": True, "schema": schema,
+            }}
         if model.temperature == 0:
             payload["top_k"] = 1
         data = self._request("POST", f"{model.endpoint}/chat/completions", payload)
