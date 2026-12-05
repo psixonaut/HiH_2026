@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 
 from src.i18n import label
-from src.report.diagnostics import diagnostic_thresholds
+from src.analysis.diagnostics import diagnostic_criteria
 
 
 router = APIRouter()
@@ -15,15 +15,19 @@ _TEMPLATE = Template((Path(__file__).resolve().parents[1] / "templates" / "about
 
 @router.get("/about", response_class=HTMLResponse, include_in_schema=False)
 def about() -> str:
-    thresholds = diagnostic_thresholds()
-    diagnostics = label("diagnosticLabels")
+    diagnostics = label("signalLabels")
+    share_labels = label("signalShareLabels")
     values = {
         "appName": label("appName"),
         "workbench": label("workbench"),
         **label("about"),
     }
-    for field, threshold in thresholds.items():
-        number = threshold * 100 if field == "error_rate" else threshold
-        unit = "%" if field == "error_rate" else label("minutes")
-        values[field] = f"{diagnostics[field]} ≥ {number:g} {unit}".replace(".", ",")
+    for signal, rule in diagnostic_criteria().items():
+        number = rule.minimum * 100 if rule.field == "error_rate" else rule.minimum
+        unit = "%" if rule.field == "error_rate" else label("minutes")
+        criterion = f"{diagnostics[signal]} ≥ {number:g} {unit}".replace(".", ",")
+        if rule.share_minimum is not None:
+            share = f"{rule.share_minimum * 100:g}".replace(".", ",")
+            criterion += f" · ≥ {share} % {share_labels[rule.share_basis]}"
+        values[signal] = criterion
     return _TEMPLATE.substitute({key: escape(value) for key, value in values.items()})

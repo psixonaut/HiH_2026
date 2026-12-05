@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from src.case_data import load_example_processes
 from src.i18n import message
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
-from src.report.diagnostics import Diagnostics, diagnose_process
+from src.analysis.diagnostics import Diagnostics, diagnose_process
 from src.to_be.comparison import Comparison, ProcessSnapshot
 from src.validate.issues import InvalidDocument, ValidationIssue
 

@@ -31,15 +31,11 @@ def test_workbench_examples_are_canonical_processes_and_use_normal_import():
         assert upload.json()["as_is"] == example
 
 
-def test_about_shows_active_thresholds_and_discloses_development_mode(monkeypatch):
-    from src.report import diagnostics
-
-    monkeypatch.setattr(diagnostics, "_THRESHOLDS", {
-        "processing_min": 42.5, "waiting_min": 6, "error_rate": 0.125,
-    })
+def test_about_shows_active_thresholds_and_discloses_development_mode():
     response = client.get("/about")
     assert response.status_code == 200
-    for criterion in ("Активное время ≥ 42,5 мин", "Ожидание ≥ 6 мин", "Доля ошибок ≥ 12,5 %"):
+    for criterion in ("Длительное ожидание ≥ 30 мин · ≥ 15 % времени цикла", "Высокая доля ошибок ≥ 5 %",
+                      "Высокая активная нагрузка ≥ 10 мин · ≥ 25 % активного времени"):
         assert criterion in response.text
     assert "rules_fallback" in response.text
     assert 'href="/about"' in client.get("/").text
@@ -154,20 +150,30 @@ def test_p10_manual_step_cannot_reduce_active_time_but_can_reduce_waiting(field)
     assert changed["waiting_min"] == 0 < manual["waiting_min"]
 
 
-def test_p09_optimized_process_has_no_threshold_signals():
-    process = load_example_processes()["P003"]
+@pytest.mark.parametrize(("process_id", "expected"), [
+    ("P001", {"s2": ["high_error_rate", "heavy_active"], "s4": ["long_wait"], "s5": ["long_wait"]}),
+    ("P002", {"s1": ["heavy_active"], "s3": ["high_error_rate", "heavy_active"], "s4": ["long_wait"]}),
+    ("P003", {}),
+])
+def test_q7_signals_on_canonical_examples(process_id, expected):
+    process = load_example_processes()[process_id]
     response = client.post("/api/processes", json=process)
 
     assert response.status_code == 201
-    assert response.json()["diagnostics"]["signals_by_step"] == {}
+    assert response.json()["diagnostics"]["signals_by_step"] == expected
 
 
 def test_diagnostics_disclose_thresholds_and_flag_equal_values():
     process = load_example_processes()["P003"]
-    original = client.post("/api/processes", json=process).json()["diagnostics"]
-    step = process["steps"][0]
-    step["waiting_min"] = original["thresholds"]["waiting_min"]
-    step.pop("error_rate")
-
-    response = client.post("/api/processes", json=process)
-    assert response.json()["diagnostics"]["signals_by_step"] == {step["step_id"]: ["waiting_min"]}
+    first, second, *_ = process["steps"]
+    for step in process["steps"]:
+        step["processing_min"] = step["waiting_min"] = 0
+        step.pop("error_rate")
+    first["waiting_min"] = 30
+    second["waiting_min"] = 170
+    result = client.post("/api/processes", json=process).json()["diagnostics"]
+    assert result["signals_by_step"][first["step_id"]] == ["long_wait"]
+    assert result["shares_by_step"][first["step_id"]]["long_wait"] == 0.15
+    second["waiting_min"] = 171
+    result = client.post("/api/processes", json=process).json()["diagnostics"]
+    assert first["step_id"] not in result["signals_by_step"]

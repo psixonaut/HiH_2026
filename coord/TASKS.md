@@ -21,7 +21,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T31] [P0] Enforce 0.3 floor for human_review + keep raw and floored score | A (Codex) | done
 - [T13] [P0] Report output (per-step final score, resolved_by, rationale, human_control) | A (Codex) | done
 - [T15] [P0] Map all TESTS_PUBLIC.md cases P01-P16 to pytest and browser checks | A | done
-- [T38] [P0] Apply the Q7-approved `config/scoring.yaml` diagnostic criteria in `src/analysis/`. Disclose absolute and share criteria in the workbench and About page, and test P001-P003 including no signals for P003 | A | todo
+- [T38] [P0] Apply the Q7-approved `config/scoring.yaml` diagnostic criteria in `src/analysis/`. Disclose absolute and share criteria in the workbench and About page, and test P001-P003 including no signals for P003 | A (Codex) | done
 
 ## A: web app (backend + frontend)
 - [T16] [P0] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done

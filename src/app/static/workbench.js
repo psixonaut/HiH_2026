@@ -82,10 +82,8 @@ function renderProcess(process, toBe) {
     const fields = Object.hasOwn(flags, step.step_id) ? flags[step.step_id] : [];
     const diagnostics = document.createElement("div");
     diagnostics.className = "step-diagnostics";
-    for (const field of fields) {
-      const observation = diagnosticValue(field, step[field]);
-      const threshold = diagnosticValue(field, activeProcess.diagnostics.thresholds[field]);
-      const flag = element("span", `${labels.diagnosticLabels[field]} · ${observation} ≥ ${threshold}`);
+    for (const signal of fields) {
+      const flag = element("span", signalText(signal, step));
       flag.className = "sticker diagnostic-flag";
       diagnostics.append(flag);
     }
@@ -124,13 +122,25 @@ function diagnosticValue(field, value) {
   return field === "error_rate" ? percent.format(value) : `${formatNumber(value)} ${labels.minutes}`;
 }
 
+function signalText(signal, step) {
+  const {criteria, shares_by_step} = activeProcess.diagnostics;
+  const rule = Object.hasOwn(criteria, signal) ? criteria[signal] : null;
+  if (!rule) return signal;
+  const value = step && Object.hasOwn(step, rule.field) ? diagnosticValue(rule.field, step[rule.field]) : "";
+  let text = `${labels.signalLabels[signal]} · ${value ? value + " " : ""}≥ ${diagnosticValue(rule.field, rule.minimum)}`;
+  if (rule.share_basis) {
+    const share = shares_by_step[step?.step_id]?.[signal];
+    const observed = share == null ? "" : `${percent.format(share)} `;
+    text += ` · ${observed}≥ ${percent.format(rule.share_minimum)} ${labels.signalShareLabels[rule.share_basis]}`;
+  }
+  return text;
+}
+
 function renderDiagnostics(diagnostics) {
   const found = Object.keys(diagnostics.signals_by_step).length > 0;
   byId("diagnostics-status").textContent = found ? labels.signalsFound : labels.noSignificantProblems;
   byId("diagnostics-thresholds").replaceChildren(
-    ...Object.entries(diagnostics.thresholds).map(([field, value]) => element(
-      "li", `${labels.diagnosticLabels[field]} ≥ ${diagnosticValue(field, value)}`,
-    )),
+    ...Object.keys(diagnostics.criteria).map(signal => element("li", signalText(signal))),
   );
   byId("diagnostics").hidden = false;
 }
@@ -437,10 +447,7 @@ function renderScoreData(step, score) {
   const data = document.createElement("details");
   data.open = true;
   data.append(element("summary", labels.scoreDataTitle));
-  const thresholds = activeProcess.diagnostics.thresholds;
-  const signals = score.signals.map(field => Object.hasOwn(thresholds, field) && Object.hasOwn(step, field)
-    ? `${labels.diagnosticLabels[field]} · ${diagnosticValue(field, step[field])} ≥ ${diagnosticValue(field, thresholds[field])}`
-    : labels.diagnosticLabels[field] ?? field);
+  const signals = score.signals.map(signal => signalText(signal, step));
   if (signals.length) data.append(scoreFields([[labels.scoreSignals, signals.join("; ")]]));
   const evidence = document.createElement("ul");
   evidence.append(...score.verified_evidence.map(citation => {
