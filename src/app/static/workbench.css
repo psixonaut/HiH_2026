@@ -135,6 +135,9 @@ button:disabled { background: #65564f; border-color: #65564f; cursor: wait; }
 .step-scores > li { border-top: 1px solid var(--border); padding: .75rem 0; }
 .score-content summary { cursor: pointer; font-weight: 700; color: var(--focus); }
 .step-scores summary { color: var(--ink); }
+.score-verdict { margin-inline-start: .55rem; margin-block: .2rem; background: var(--sticker-blue); }
+.score-verdict[data-verdict="script"] { background: var(--tint); }
+.score-verdict[data-verdict="human"] { background: var(--sticker-salmon); }
 .step-scores dl { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: .5rem 1rem; max-width: 60rem; margin-block: 1rem; }
 .step-scores dt { font-weight: 700; }
 .step-scores dd { margin: 0; line-height: 1.4; }

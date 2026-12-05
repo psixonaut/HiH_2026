@@ -396,7 +396,14 @@ function renderScores(steps, report) {
     item.dataset.policy = steps[index].automation_policy;
     item.dataset.signals = score.signals.length ? "yes" : "no";
     const details = document.createElement("details");
-    details.append(element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`));
+    const summary = element("summary", `${steps[index].name} · ${formatNumber(score.final_score)}`);
+    if (score.verdict_label) {
+      const badge = element("span", score.already_automated ? labels.alreadyAutomatedVerdict : score.verdict_label);
+      badge.className = "sticker score-verdict";
+      badge.dataset.verdict = score.verdict;
+      summary.append(badge);
+    }
+    details.append(summary);
     const provenance = element("p", labels.scoreResolution[score.resolved_by]);
     provenance.className = "score-provenance";
     details.append(provenance);
