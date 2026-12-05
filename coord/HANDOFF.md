@@ -6,6 +6,10 @@ Newest entry on top. Write one entry at the end of every work session.
 
 - Added the Russian architecture diagram and module links. The diagram distinguishes the live deterministic path, the development scorer, and the optional model-backed service.
 
+## 2026-12-05, Agent A (T41)
+
+- Expanded the Russian README with normal and example uploads, As-Is and To-Be, formulas and editable assumptions, policy restrictions, and disclosed offline development scoring. Verified the usage and reference figures against the app, published formulas, and existing tests.
+
 ## 2026-12-05, Agent A (T77 task audit and main handoff)
 
 - Landed policy and scoring report enforcement (#22), the development scoring workbench (#23), and example import and process stickers (#24) through GitHub PRs on the human's instruction. Marked the implemented tasks and the accepted T00/T09 handoff in TASKS.md.
