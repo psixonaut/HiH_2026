@@ -1,9 +1,10 @@
-# Which AI tool to suggest when a step is worth AI-fying (technology is LLM-based).
-# Tool descriptions come from the human (the three tools available at the bank); NOT verified by the agents.
-# Mapping is deterministic code reading this table (Agent A). Everything here is a SUGGESTION, shown as a
-# hypothesis in the UI. It is not an integration and no real data is ever sent anywhere.
-# Names are display strings only; rename freely (see coord/QUESTIONS.md #9 about naming bank tools in a public demo).
+# Catalog of the three AI tools plus a fallback table. DECIDED (Q9): the SCORERS choose the tool and bring it up
+# as a suggestion (AGENTS.md 5.9); the catalog below goes into their prompt as the allowed ids.
+# This is OUR OWN ASSUMPTION about available tools, NOT official bank architecture; the UI and README must say so.
+# The rules table is only the fallback when models are off or the arbiter is unavailable.
+# Descriptions come from the human and are not verified by the agents. Names are display strings only.
 enabled: true
+selection: scorers_suggest        # scorers return suggested_ai_tool; arbiter resolves a mismatch; rules below = fallback
 
 tools:
   qwen3:
@@ -23,7 +24,7 @@ tools:
 # classic_ml, template_automation. Never for manual_only steps (technology is forced to manual in code).
 applies_to_technologies: [ocr_llm_human_review, llm_assistant]
 
-rules:                              # first match wins; proposed, human to confirm
+rules:                              # FALLBACK ONLY, first match wins; proposed, human to confirm
   - when: {technology: ocr_llm_human_review}
     tool: glm
     reason: "Document extraction followed by checks is a multi-step workflow; a multifunctional tool fits."
@@ -36,4 +37,4 @@ rules:                              # first match wins; proposed, human to confi
 default_tool: glm                   # LLM-based technology but no rule matched
 
 # Text the UI must always show next to the suggestion.
-disclaimer_ru: "Рекомендация носит предположительный характер; интеграция не выполняется; перед использованием проверьте требования к данным и согласованию."
+disclaimer_ru: "Это предположение команды о доступных инструментах, а не официальная архитектура банка. Рекомендация предположительная; интеграция не выполняется; перед использованием проверьте требования к данным и согласованию."

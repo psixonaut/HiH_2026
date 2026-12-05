@@ -7,39 +7,44 @@ status: proposed
 # (Alibaba / Liquid AI / Google) to reduce correlated bias. Keep this when swapping models.
 
 scorer_1:
-  name: Qwen3.5-4B # MLX 4-bit via LM Studio (~3.5 GB)
-  endpoint: http://localhost:1234/v1 # OpenAI-compatible server
+  name: Qwen3.5-4B            # MLX 4-bit via LM Studio (~3.5 GB)
+  endpoint: http://localhost:1234/v1   # OpenAI-compatible server
   temperature: 0.0
   seed: 42
-  thinking: false # never combine thinking with strict JSON
+  thinking: false             # never combine thinking with strict JSON
   language_note: Qwen family is strong on Russian (verify on P001-P003)
 
 scorer_2:
-  name: LFM3-1.7B # ~2.25 GB, fast, strong at following output schemas
+  name: LFM3-1.7B             # ~2.25 GB, fast, strong at following output schemas
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 43
   thinking: false
   language_note: Russian quality UNVERIFIED. If rationales are weak, switch to the alternative below.
-  alternative: Phi-4 Mini or another non-Alibaba, non-Google small model # if LFM3 Russian is poor; keep three providers (ask the human)
+  alternative: Phi-4 Mini or another non-Alibaba, non-Google small model   # if LFM3 Russian is poor; keep three providers (ask the human)
 
 arbiter:
-  name: Gemma 4 12B # Google; ~6.7 GB at 4-bit, loaded on demand, only for disputed steps
+  name: Gemma 4 12B           # Google; ~6.7 GB at 4-bit, loaded on demand, only for disputed steps
   endpoint: http://localhost:1234/v1
   temperature: 0.0
   seed: 44
-  two_pass: true # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
+  two_pass: true              # pass 1: free reasoning; pass 2: short non-thinking call emitting JSON
   max_reasoning_tokens: 900
   language_note: Russian quality UNVERIFIED, check in T33
-  alternative: Qwen3.5-9B (MLX 4-bit, ~5.6 GB) # stronger documented benchmarks, but same provider as scorer_1
-  fallback_if_too_slow_or_tight: Qwen3.5-9B
+  # DECIDED (Q11): keep the three-provider rule. The arbiter must not share a provider with either scorer.
+  # If Gemma 4 12B is too slow or too large, use the next candidate, in this order:
+  fallback_order:
+    - name: Ministral 3 8B Instruct   # Mistral, ~5.2-5.6 GB, Russian unverified
+      or: Gemma 4 E4B                 # Google, ~5 GB, faster but weaker
+    - name: GigaChat 3.1 Lightning    # Sber, MIT, GGUF Q4_K_M ~6.5 GB, strongest Russian evidence, weak reasoning
+  not_allowed: Qwen3.5-9B             # same provider as scorer_1 (Alibaba)
 
 lm_studio:
-  context_length: 16384 # do not use the 262k default
+  context_length: 16384       # do not use the 262k default
   flash_attention: true
   kv_cache_quant: q8
 
 # Optional later (not part of the MVP): d1-2B as an extra probability-based signal.
 # Needs a custom runner; gives probabilities but no rationale.
 
-rationale_language: ru # evidence quotes stay in the original input language
+rationale_language: ru        # evidence quotes stay in the original input language

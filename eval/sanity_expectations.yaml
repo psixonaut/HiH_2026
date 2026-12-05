@@ -2,10 +2,8 @@
 # NOT human gold labels. "hard" follows directly from case rules and must always pass.
 # "soft" are proposals: each states its source; a human must confirm before they count as gold.
 # Scores: 0 = automation suitable, 1 = human only (see AGENTS.md 5.7, QUESTIONS #6).
-# Agent A handoff (2026-12-05): the proposed problem-signal lists were reproduced from the
-# canonical P001-P003 JSON and scoring.yaml thresholds. The live diagnostics still use
-# config/diagnostics.json. Scoring outputs, technology choices, and human-control expectations
-# remain to be checked with the scoring pipeline in T35/T37.
+# Signal expectations describe the proposed scoring.yaml criteria. The live app still reads
+# config/diagnostics.json. T35 and T37 cover scoring and recommendation verification.
 
 hard:                     # derived from automation_policy and the case rules
   P001:
@@ -39,3 +37,13 @@ problem_signals_expected:   # with the thresholds in config/scoring.yaml (hand-c
   P001: {long_wait: [s4, s5], high_error_rate: [s2], heavy_active: [s2]}
   P002: {long_wait: [s4], high_error_rate: [s3], heavy_active: [s1, s3]}
   P003: {}
+
+verdict_expectations:       # AGENTS.md 5.7; hard ones follow the case rules, soft ones are proposals
+  hard:
+    manual_only_steps: human                         # P001 s4, s5, P002 s4, P003 s3
+    human_review_steps_never: [script, ai_tool]      # P001 s2, P002 s3 need a human check or review
+    P003_s1_s2_s4: {verdict: script, already_automated: true}
+    suggested_ai_tool_null_when_verdict_in: [script, script_with_human_check, human]
+  soft:
+    P001: {s1: script, s2: ai_with_human_review, s3: script, s6: script}
+    P002: {s1: script, s2: script, s3: ai_with_human_review, s5: script}

@@ -2,7 +2,7 @@
 
 > Paste everything below the line into an AI assistant that has **web search**. Ask it to use search; the answer must be current as of **December 2026**.
 
-**Repository handoff (Agent A, 2026-12-05).** The FastAPI core, As-Is and To-Be flows, and KPI calculations are implemented and tested. This file is the research brief for Agent B's T33. Candidate verification, hardware measurements, and model evaluation are pending. Use the original files in `case_files/processes/` for runs and `eval/sanity_expectations.yaml` for the proposed checks. The score interpretation is still open in `coord/QUESTIONS.md` #6.
+**Repository handoff (Agent A, 2026-12-05).** This is the research brief for T33. Candidate verification, hardware measurements, and model evaluation are pending. Use `case_files/processes/` for runs and `eval/sanity_expectations.yaml` for the proposed checks. Q6 settles the automation score and deterministic verdicts. Q11 and `config/models.yaml` set the independent-provider fallback order.
 
 ---
 
@@ -10,7 +10,7 @@ You are a research assistant helping a small team choose **three open-weight lan
 
 ## 1. The project
 
-We are building a Python web app (FastAPI) that helps decide **whether each step of a business process should be done with AI**. Input is a JSON process broken into steps. For every step the system produces a score from **0.0 (do it with AI) to 1.0 (human only, no AI)**, with evidence and a short rationale. The UI language is **Russian** (the source data is in Russian too).
+We are building a Python web app (FastAPI) that helps decide **how each step of a business process can be carried out**. Input is a JSON process broken into steps. Each result includes a score from **0.0 (can be automated) to 1.0 (human only)**, evidence and a short rationale. The app derives a verdict from the score, technology and policy. The UI language is Russian.
 
 Pipeline per step:
 
@@ -56,12 +56,13 @@ Required output per step (strict JSON):
   "recommended_technology": "ocr_llm_human_review",  // one of: manual, rules_api, rpa, classic_ml, ocr_llm_human_review, llm_assistant, template_automation, none
   "limitation": "<one sentence, Russian>",
   "effect_hypothesis": "<one sentence, Russian>",
-  "human_control": "<role or mechanism, required for human_review steps>",
+  "human_control": "<role or mechanism when required, or null>",
+  "suggested_ai_tool": {"id": "glm", "reason": "<one Russian sentence grounded in the step>"},
   "rationale": "<= 2 sentences, in Russian, referring to the evidence"
 }
 ```
 
-Numeric evidence quotes are the value as text (e.g. `"18"`). The score means **automation suitability** (rules, RPA or AI); the technology field says how. The case gives no credit for using an LLM where rules or templates suffice, and some steps are already automated (role "Сервис") or must stay manual (`manual_only`), so "no change" and `manual` are valid answers that the models must be able to give.
+Numeric evidence quotes are the value as text (e.g. `"18"`). The score covers automation by rules, RPA or AI. The technology field says how. Use input evidence when retaining an already-automated step. `human_control` is always present. `suggested_ai_tool` uses an allowed catalog ID from `config/ai_tools.yaml` or is null. The catalog describes a team hypothesis about available tools.
 
 Key behavioral requirements for the models:
 
@@ -96,7 +97,10 @@ Key behavioral requirements for the models:
 | Scorer 1 | Qwen3.5-4B, MLX 4-bit, thinking off | Alibaba | ~2.9 GB on disk; strong reasoning for size; Liquid's own table shows GPQA-D about 75.8 |
 | Scorer 2 | LFM3-1.7B, MLX 4-bit | Liquid AI | ~1 GB at 4-bit; lists Russian among supported languages; built for structured output; reasoning on by default and disabling it can be inconsistent; GPQA-D about 63.4 (vendor-reported) |
 | Arbiter | Gemma 4 12B, 4-bit | Google | ~6.7 GB; no benchmark numbers found yet; Russian quality unverified |
-| Arbiter alternative | Qwen3.5-9B, MLX 4-bit | Alibaba | ~5.6 GB; widely cited as the 16 GB default; but same provider as Scorer 1 |
+| Arbiter fallback, first tier | Ministral 3 8B Instruct or Gemma 4 E4B | Mistral or Google | Verify builds, Russian quality and memory on the target machine |
+| Arbiter fallback, second tier | GigaChat 3.1 Lightning | Sber | Verify build, license, Russian quality and memory on the target machine |
+
+Q11 excludes the Qwen3.5-9B arbiter because it shares a provider with scorer 1.
 
 Already considered and rejected: gpt-oss-20b (needs roughly 15 GB), any 24B to 35B model (does not fit or is single-digit tokens/s), Gemma 4 E4B as a scorer (weaker than Qwen3.5-4B in Liquid's comparison table). An optional later add-on is a probability-based scoring model such as `d1-2B` (returns calibrated probabilities in one forward pass, no rationale); it is not part of the MVP.
 
