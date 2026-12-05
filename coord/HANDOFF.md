@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T54 KPI calculation cards)
+
+- Replaced the KPI table with five cards showing As-Is and To-Be, a directional delta with units, and a disclosure with the published formula and current operands. The server comparison exposes the waiting delta separately from the published delta contract.
+- Edge verified the P001 formulas and comparison at 320 and 1366 pixels. All 280 tests passed.
+
 ## 2026-12-05, Agent A (T53 graph readability)
 
 - Added policy tints, labeled work and waiting bars and a field summary on hover. The stage text, diagnostics and evidence remain readable without relying on color.

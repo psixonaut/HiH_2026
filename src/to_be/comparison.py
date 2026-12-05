@@ -17,6 +17,7 @@ class Comparison:
     as_is_metrics: ProcessMetrics
     to_be_metrics: ProcessMetrics
     delta: MetricChanges
+    waiting_saved_per_case_min: float
 
 
 @dataclass(frozen=True)
@@ -55,4 +56,5 @@ def _compare(as_is: dict, to_be: dict, overrides: dict) -> Comparison:
         as_is_metrics=before,
         to_be_metrics=after,
         delta=compare_metrics(before, after),
+        waiting_saved_per_case_min=before.waiting_minutes - after.waiting_minutes,
     )

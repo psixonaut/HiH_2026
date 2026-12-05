@@ -90,6 +90,7 @@ def test_scenario_api_imports_case_sample_and_rejects_missing_human_control():
     result = response.json()
     assert result["comparison"]["as_is"] == process
     assert result["comparison"]["to_be_metrics"]["cycle_minutes"] == 248
+    assert result["comparison"]["waiting_saved_per_case_min"] == 39
     assert result["comparison"]["delta"]["gross_labor_saving_rub_per_month"] == 520_000
     assert result["scenario"] == scenario
 
