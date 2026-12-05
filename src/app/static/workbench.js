@@ -95,6 +95,7 @@ function renderProcess(process, toBe, {resetScroll = false} = {}) {
     const node = document.createElement("li");
     node.className = "process-step";
     node.dataset.stepId = step.step_id;
+    node.dataset.policy = step.automation_policy;
     if (step.next_steps.length) {
       node.dataset.nextStep = step.next_steps[0];
     }
@@ -110,11 +111,15 @@ function renderProcess(process, toBe, {resetScroll = false} = {}) {
     const role = inputField("span", step.role, `${source}.role`);
     const action = inputField("span", labels.actionTypes[step.action_type], `${source}.action_type`);
     const errorRate = step.error_rate == null ? labels.unavailable : percent.format(step.error_rate);
+    heading.title = [step.role, labels.actionTypes[step.action_type], labels.policies[step.automation_policy],
+      `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`,
+      `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`,
+      `${labels.errorRate} ${errorRate}`, step.description].filter(Boolean).join("\n");
     const facts = document.createElement("p");
     facts.className = "step-facts";
     facts.append(role, action);
     const policy = inputField("span", labels.policies[step.automation_policy], `${source}.automation_policy`);
-    if (step.automation_policy !== "allow") policy.className = `sticker policy-${step.automation_policy}`;
+    policy.className = `sticker policy-${step.automation_policy}`;
     const error = inputField("span", `${labels.errorRate} ${errorRate}`, step.error_rate == null ? null : `${source}.error_rate`);
     const policyFacts = document.createElement("p");
     policyFacts.className = "step-facts";
@@ -205,12 +210,23 @@ function stepTimes(title, step, source) {
   block.className = "time-block";
   const badge = element("span", source ? labels.factBadge : labels.assumptionBadge);
   badge.className = source ? "sticker source-fact" : "sticker source-assumption";
-  block.append(
-    element("strong", title),
-    badge,
-    inputField("span", `${labels.processing} ${formatNumber(step.processing_min)} ${labels.minutes}`, source && `${source}.processing_min`),
-    inputField("span", `${labels.waiting} ${formatNumber(step.waiting_min)} ${labels.minutes}`, source && `${source}.waiting_min`),
-  );
+  const bar = document.createElement("div");
+  bar.className = "time-bar";
+  bar.setAttribute("aria-hidden", "true");
+  bar.hidden = step.processing_min === 0 && step.waiting_min === 0;
+  block.append(element("strong", title), badge);
+  for (const time of ["processing", "waiting"]) {
+    const minutes = `${time}_min`;
+    const label = inputField("span", `${labels[time]} ${formatNumber(step[minutes])} ${labels.minutes}`,
+      source && `${source}.${minutes}`);
+    label.className = `time-label time-label-${time}`;
+    block.append(label);
+    const value = document.createElement("span");
+    value.className = `time-part time-${time}`;
+    value.style.flexGrow = step[minutes];
+    bar.append(value);
+  }
+  block.append(bar);
   return block;
 }
 
