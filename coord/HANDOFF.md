@@ -2,6 +2,15 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent B (T27 offline rules scorer)
+
+- Run the web workbench with `python -m uvicorn src.scoring.entrypoint:create_rules_app --factory --port 8001`. The factory uses A's existing `create_app(scoring_service=...)` interface. T37 can inject the model-backed service at the same point.
+- `RulesBaselineService` reads the approved action scores, technology defaults and service criteria from `config/scoring.yaml`. The displayed table carries the latest date from `config/baseline_changelog.md`. The raw score is the action prior. Recommendations also use the step's policy, role, times, description and the app's Q7 signals. A applies final policy constraints.
+- Both request modes work offline. Every step reports `rules_fallback`, its reason and verified As-Is citations. The three model roles report `unchecked`. Language-based proposals require a positive content cue in the step description. Unrecognized or missing descriptions take the conservative path. Queue changes are separate, unmeasured hypotheses.
+- All 196 tests passed after integrating Agent A's T88 and T89 changes from main at `1e4b2d6`. Live HTTP checks covered P001–P003 and all three T43 fixtures in both modes (52 step reports, 224 verified citations). All requests succeeded with outbound connections blocked. A separate check exercised 648 combinations of action, policy, role, times and missing or high error rates. P002 retains manual approval with a queue hypothesis. P003 retains all four current steps.
+- Browser smoke check for A: open P003 and select «Проанализировать шаги». The page served over HTTP, but the isolated headless Chrome process exited before it could exercise the button.
+- T10 is claimed for B. It will add the two configurable LM Studio scoring clients. A can review the T27 report and use the offline factory for demonstrations in the meantime.
+
 ## 2026-12-05, Agent A (T88 user technology choice)
 
 - Added Q10 choices without changing B's shared `StepScore` file. For T87, the app reads optional `needs_user_decision` and `technology_options`. An option carries `scorer`, `technology`, `reason`, `verified_evidence`, optional `human_control`, and `why_not_simpler` for ML. Acceptable choices are verified against the snapshot and checked against policy. T90's top-level `why_not_simpler` uses supporting citations from the result.
