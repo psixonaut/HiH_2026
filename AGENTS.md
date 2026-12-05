@@ -9,15 +9,15 @@ Your human will tell you which agent you are. If they don't, ask. Stay in your l
 
 ## Current handoff
 
-The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T39 tracks the proposed diagnostic rules in `config/scoring.yaml`.
+The deterministic core is on `main`. Agent A delivered process and scenario validation, the As-Is graph, server-side KPIs, manual To-Be editing and comparison, reset, and the Russian interface. The live app currently reads its absolute diagnostic thresholds from `config/diagnostics.json`. T38 tracks the proposed diagnostic rules in `config/scoring.yaml`.
 
-Agent B starts with T00 (the scoring contract) and T09 (the mock scorer). See `coord/HANDOFF.md` for the tested workflows and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
+T00 (the scoring contract) and T09 (the mock scorer) are on main and accepted for app integration. Agent A's policy, development scoring workbench, example picker and graph markers are on main. Agent B has claimed T26 (evidence verification). See `coord/HANDOFF.md` for current status and tested workflows, and `eval/MODEL_SELECTION_PROMPT.md` for the research brief.
 
 ---
 
 ## 1. What we are building
 
-**AI Process Architect** analyzes a synthetic business process and proposes justified changes. It can recommend GenAI, classical ML, rules, APIs, RPA, manual work, or keeping the process as it is.
+An **"AI-fication helper"**: given a JSON breakdown of a business process into steps, it decides for each step how suitable it is for AI.
 
 **Score per step: `0.0` = do it with AI … `1.0` = human only, no AI.**
 
@@ -33,7 +33,7 @@ process JSON ──► validate (schema + logic)
 
 Design inspiration: classification against a fixed rubric, not open-ended generation. Prefer scoring and structured output over chat. Specific model choices are configurable and live in `config/models.yaml`. Don't hardcode them.
 
-The organizer's Hack iN Home 2026 Alfa-Bank participant brief defines the product, demo, and submission requirements. Use `case_files/` for the published schemas, exact formulas, and public tests (section 3). The score, model pipeline, Russian UI, and FastAPI stack are project decisions. The brief leaves the implementation stack and use of LLMs to the team.
+The project must also satisfy the case rules in `case_files/` (section 3).
 
 **End deliverable: a Python web application** (runs locally, opened in the browser). The scoring pipeline above is the engine behind it. The app lets a user upload a process JSON, validate it, see the As-Is graph, see per-step AI-suitability scores with reasons, build and compare a To-Be, edit parameters, and get KPIs recalculated.
 
@@ -98,6 +98,48 @@ Key facts from the case that your code must respect:
 
 ---
 
+## 3a. Official case brief: rules and grading (source: `Альфа_Банк_HIH_Участникам.pdf`)
+
+The jury grades against this brief. When anything in this repo conflicts with it, the brief wins; tell the human.
+
+**Deadline: code freeze 11:00 on 06.12.2026** (a submission link will be provided). Public tests are released the morning of 06.12.
+
+The participant brief does not specify a timezone or include the submission link. The score, model pipeline, Russian UI, and FastAPI stack are project decisions. The brief leaves the implementation stack and use of LLMs to the team.
+
+**Deliverables:** working MVP; repository with source; README with run instructions; architecture diagram; presentation; metrics and test results; screencast (video, 1 to 2 minutes); names of the presenters (max two people).
+
+**Mandatory MVP (all five must work):**
+1. JSON import and validation, with understandable errors for bad JSON or bad links.
+2. As-Is visualization: the original graph with active time and waiting per step.
+3. Explainable analysis: problems, features used, recommendations, technologies, risks. "No significant problems" is a valid result.
+4. To-Be visualization on the **same graph**: change parameters and technologies, compare with As-Is, keep manual control where needed.
+5. Calculation and assumptions: change a user coefficient or step time and recompute KPIs strictly by the published formulas.
+
+**Every recommendation must show:** the problem found, the features used, the chosen technology, arguments, limitations, and assumptions. The effect is always labeled a **hypothesis/assumption**, never confirmed. Facts, proposals and assumptions must be visibly separated in the UI.
+
+**Scenario the jury will run (the demo script):** launch, upload a JSON the team has never seen, build As-Is and KPIs, analyze problems and recommendations (a "don't change" outcome is possible), show To-Be on the same graph, edit a coefficient or parameter, show a deterministic recalculation. Also show what data and assumptions the recommendations rest on, and an example of validation. Defense also checks: a new process, automation constraints, justification of technology choice, and an already-optimized process.
+
+**Control scenarios in the brief (T01-T10; they overlap with P01-P16 in `TESTS_PUBLIC.md`):** import 6 steps / 5 links; As-Is 68+245=313; To-Be 42+206=248 with the graph unchanged; volume 1000 to 2000 doubles monthly labor but not per-case time; rate 1200 to 1500 scales cost proportionally; bad JSON or link gives a clear message; **automatic decisions forbidden where policy says so (human-in-the-loop kept)**; a rule-based check gets a suitable non-AI solution and is **not penalized**; a new process works with no hardcoded example; an already-optimal process may end with a reasoned "no change".
+
+**Critical errors that cost points (never do these):** hardcoded answers; "optimization at any cost" (inventing problems); unreliable or overstated effect; broken import; wrong formulas. Also not allowed: real bank or personal data, connections to bank systems, hidden manual substitution of results, presenting a hypothetical effect as confirmed.
+
+**LLM rules from the brief:** an LLM is not required and earns no points by itself; paid APIs earn nothing extra; rules, classic algorithms and ML are fine. A fallback mode is allowed, but it **must be disclosed in the UI and must not replace real processing of new data** (so `rules_fallback` computes from the input fields, never from canned answers per process id). Only one process is handled at a time. KPI results must be reproducible: same input and assumptions, same numbers.
+
+**Grading (100 points), so you know where effort pays:** MVP completeness 20, working on JSON/validation/new process/formulas/repeatability 20, optimization quality (justified problems or their absence, realistic assumptions) 20, technology choice and explainability 10, UX and visualization 10, originality (graph edits, CSV, what-if, other useful extras) 10, documentation and defense (README, methodology, honest demo) 10. Extras (free-text process creation, process dialog, graph rebuilding, what-if, comparing variants, risk assessment, JSON/PDF export) add points only for usefulness and never replace the MVP.
+
+**Preferred stack in the brief includes** Python / FastAPI, and React Flow / Mermaid / NetworkX for graphs. Respect component licenses, and don't use bank branding or present the work as a bank product.
+
+Follow third-party API terms and the organizer's publication rules for code, synthetic examples, and demo materials.
+
+### Delivery priorities (derived from the deadline; the human confirms in `coord/QUESTIONS.md` #8)
+
+- **P0 (must be done and demo-ready first):** the full MVP that works **without any LLM**: validation, graph, KPIs, To-Be, calculator, deterministic problem signals, rules-baseline recommendations with technology, limits and hypothesis text, disclosed fallback label, About page, README, tests on P001-P003 and on extra unseen processes.
+- **P1 (only after P0 is green end to end):** the LLM pipeline (two scorers, evidence verifier, arbiter), model evaluation, evidence highlighting.
+- **P2 (only if time remains):** extras from the brief's optional list.
+- Never let P1 or P2 work break P0. The app must always start and run the full demo with models switched off.
+
+---
+
 ## 4. How `automation_policy` maps to scoring
 
 | Policy | Rule enforced in code (after models run) |
@@ -137,7 +179,7 @@ A score without evidence is just an opinion. Every score must point at **evidenc
 ```
 
 - `score`, `confidence` in [0,1].
-- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Keep `human_control` where policy requires it. See `coord/QUESTIONS.md` #9 for how to represent it in other responses.
+- `recommended_technology` must be one of the eight values in section 3. Every recommendation states the problem or opportunity, supporting signals, chosen technology and reason, limitations or risks, and effect assumptions. Keep `human_control` where policy requires it. See `coord/QUESTIONS.md` #12 for how to represent it in other responses.
 - Numeric evidence: the quote is the value as text (`18`, `0.08`); the verifier compares numbers after normalization (`18` equals `18.0`).
 - Evidence may cite only input fields: `action_type`, `automation_policy`, `processing_min`, `waiting_min`, `error_rate`, `role`, `description` (process or step). Quotes from free text must be **exact substrings**.
 - If the scorer can output a probability distribution over levels (d1-style), keep it: expected value gives `score`, entropy gives `confidence`.
@@ -186,7 +228,17 @@ The baseline prior table in `config/scoring.yaml` (`rules_baseline`) is reviewed
 
 ### 5.8 Problem signals (deterministic, owned by Agent A)
 
-The brief requires findings grounded in input data and visible reasons. Keep detection deterministic and disclose the rule criteria. The proposal in `config/scoring.yaml` (`problem_detection`, T39) combines absolute minutes and process shares for long waiting and heavy active time, with a separate rate threshold for errors. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
+The brief requires findings grounded in input data and visible reasons. Keep detection deterministic and disclose the rule criteria. The proposal in `config/scoring.yaml` (`problem_detection`, T38) combines absolute minutes and process shares for long waiting and heavy active time, with a separate rate threshold for errors. On a `manual_only` step, use findings to support organizational changes such as adjusting the queue. The scorer receives signals as context. The UI identifies which values triggered the rules and explains when no significant issue was found.
+
+### 5.9 Which AI tool to suggest (deterministic, Agent A)
+
+For a step whose final technology is LLM-based (`ocr_llm_human_review` or `llm_assistant`), the proposed deterministic lookup uses one of three human-supplied profiles: deep research, everyday tasks and multifunctional work. The profiles are unverified. Approval to publish tool names remains open in `coord/QUESTIONS.md` #9.
+
+- Use the first matching rule in `config/ai_tools.yaml` after technology and policy are final. Use the step's `action_type` and final technology as evidence for the choice.
+- Skip suggestions for `manual`, `none`, `rules_api`, `rpa`, `classic_ml`, and `template_automation`, and for every `manual_only` step. A suggestion on a `human_review` step requires `human_control`.
+- Label the suggestion as a hypothesis and display the reason and disclaimer from the configuration. The lookup is local. It requires no bank connection or data transfer. Keep descriptions within the supplied profiles.
+- Show the suggestion in the UI and project report or export. The published `to_be.schema.json` disallows additional properties, so keep the suggestion out of To-Be scenario files.
+- Cover document extraction and routine drafting in the fixture tests. A step without a tool suggestion is valid.
 
 Thresholds and weights are **hypotheses**, not calibrated values. Keep them in config, document them, and show them in the app.
 
@@ -196,7 +248,7 @@ Thresholds and weights are **hypotheses**, not calibrated values. Keep them in c
 
 ```
 case_files/          read-only case material
-config/              models.yaml, scoring.yaml, baseline_changelog.md
+config/              models.yaml, scoring.yaml, ai_tools.yaml, baseline_changelog.md
 src/
   validate/          schema + logical validation
   scoring/           small-model runners, evidence verifier, rules_baseline.py, arbiter, aggregation
@@ -220,12 +272,12 @@ Adjust if the human prefers another structure, but keep the separation: **valida
 
 ## 6a. Web app requirements
 
-The brief requires a working graphical application. The only required input format is JSON using the published process schema. Support one synthetic process at a time in the workbench, including a process the team has never seen.
+Mandatory MVP from the case README. The UI must support all of these:
 
 1. Upload a process JSON; show schema errors and logical errors in plain language (P06, P07).
-2. Visualize the As-Is from the input steps and links. Show roles, active time, and waiting time per step (P01).
-3. Show the findings and signals behind the analysis, including a reasoned result when no meaningful change is warranted (P09). Where the app shows a score, explain it using verified evidence.
-4. For each recommendation, show the problem, supporting signals, selected technology, justification, risks or limitations, and effect assumptions. Show the human review mechanism wherever the policy requires it.
+2. Visualize the As-Is as a linear graph built from the input data (P01). Show the role, active time and waiting time for each step.
+3. Show per-step signals (times, waiting, `error_rate`, policy) and the AI-suitability score with its rationale; or clearly say "no significant problems" when that is the honest answer (P09).
+4. Show the recommended technology per step with justification, limitation, and effect hypothesis; show `human_control` for `human_review` steps.
 5. Let the user accept or adjust the recommendations and change the scenario's technologies or parameters. Visualize To-Be on the same steps and links as As-Is and compare them side by side or on a shared graph.
 6. Let the user edit step times (direct value **or** factor, never both), monthly volume, and hourly rate. KPIs recalculate deterministically. The original As-Is is never overwritten, and a Reset button restores it. Show a clear banner when scenario conditions (`comparison_context`) are active.
 7. Accept `scenario_P001_to_be.json`-style files and show validation errors for bad ones (P11, P13).
@@ -235,27 +287,12 @@ Engineering rules for the app:
 - **Thin API layer.** Routes only call `src/` modules (validate, scoring, constraints, kpi, to_be, report). No business logic inside routes or JS.
 - **KPIs are computed on the server** with the published formulas. The frontend only displays them.
 - **State:** the As-Is snapshot is stored server-side (or in-memory per session) as immutable; To-Be is a separate copy. No database needed for the MVP.
-- **Graceful degradation:** import, both visualizations, analysis with explained recommendations or a reasoned no-change result, and KPI calculation must work without the bank's infrastructure. When a model is unavailable, the deterministic fallback analyzes the uploaded process and the interface discloses `source: "rules_fallback"`. A model outage must leave the workbench usable.
+- **Graceful degradation:** if no model server is reachable, the app must still start and work (validation, graph, KPIs, To-Be calculator). Scoring then falls back to a deterministic rule-based baseline, clearly labeled `source: "rules_fallback"` in the UI. The brief requires the fallback to be disclosed and to really process the new input, never canned answers. A dead model must never crash the demo.
 - **Slow model calls** run in the background or with a progress indicator; the UI never freezes.
 - **Run command:** `uvicorn src.app.main:app --reload`. Keep it documented in `README.md` (repo root), together with install steps (`pip install -r requirements.txt`).
 - **Language: Russian (decided).** All UI text is in Russian, kept in one translations file (`src/app/i18n/ru.json`, keys not hardcoded strings in templates/JS) so other languages can be added later. Validation errors, KPI labels, and rationales shown to the user are Russian. Scoring prompts instruct models to write rationales in Russian, while evidence quotes stay **exact in the original input language** (never translated, or the substring check fails). Check early that the chosen small models write acceptable Russian; log findings in `coord/HANDOFF.md`.
 - Show the thresholds and algorithm used for problem detection in the UI or an "About" page. The case requires that teams disclose them.
 - No external CDN dependency that breaks offline use if avoidable. Vendor small JS libs into `src/app/static/`.
-
-### Data and publication
-
-- Use synthetic data for development, evaluation, and the demo. Keep real personal and banking data out of the system, and keep the project independent of Alfa-Bank systems.
-- Comply with component licenses, API terms, and organizer publication rules when publishing code, synthetic examples, or demo materials. Get approval for bank branding or any public representation of the prototype as a bank product.
-- Keep demo processing visible and reproducible. Hidden manual substitution and prewritten answers for the unseen input are prohibited. Show potential effects as hypotheses with their supporting assumptions.
-- Free-text or CSV input, chat, graph editing, multiple scenario comparison, advanced what-if analysis, risk scoring, and JSON/PDF export are optional. Useful extras can earn credit after the required workflow works.
-
-### Submission and defense
-
-- The brief lists code freeze as **6 December 2026 at 11:00**. It does not specify a timezone or provide a submission link.
-- Submit a working MVP, its source repository, a README with startup instructions, an architecture diagram, a presentation, metrics or test results, a 1–2 minute screencast of the working flow, and the full names of the presenters (maximum two people).
-- Rehearse in this order: start the app, import an unseen process JSON, build As-Is and calculate its KPIs, explain the findings and recommendations or the no-change result, show To-Be on the same graph, edit a factor or parameter, and show deterministic recalculation. Also show a validation error and the actual evidence and assumptions behind the results.
-- Verify the same analysis and calculation flow with the fallback available and the model server disabled. The demo must process the unseen input in the disclosed mode.
-- Prioritize the organizer's recommended 100-point rubric. MVP completeness, correctness and repeatability, and optimization quality are 20 points each. Technology choice, UX and visualization, useful originality, and documentation and defense are 10 points each.
 
 ---
 
@@ -265,8 +302,8 @@ Engineering rules for the app:
 
 | | **Agent A: Full-stack engineer** | **Agent B: AI engineer** |
 |---|---|---|
-| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/analysis/` (problem signals), `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
-| Owns (config/docs) | `coord/TASKS.md` (task list upkeep) | `config/models.yaml`, `config/scoring.yaml`, `config/baseline_changelog.md` |
+| Owns (code) | `src/app/**` (FastAPI routes, templates, static JS/CSS, `i18n/ru.json`), `src/validate/`, `src/analysis/` (problem signals and AI-tool suggestion), `src/kpi/`, `src/to_be/`, `src/constraints/`, `src/report/`, `requirements.txt`, root `README.md` | `src/scoring/**` (model runners, prompts, evidence verifier, aggregation, arbiter, `rules_baseline.py`, `contract.py`), `eval/` (evaluation scripts) |
+| Owns (config/docs) | `coord/TASKS.md` (task list upkeep), `config/ai_tools.yaml` | `config/models.yaml`, `config/scoring.yaml`, `config/baseline_changelog.md` |
 | Owns (tests) | tests for everything A owns, plus the public tests P01-P16 | tests for everything B owns (mock models, malformed output, fabricated evidence, aggregation paths) |
 | Core skills used | FastAPI, JS/HTML/CSS, graph visualization, JSON Schema, deterministic math, Russian UI | Prompting for small models, structured output, evidence checks, calibration, latency/memory on Apple Silicon (M3 Air, 16 GB), LM Studio |
 | Must never | put model logic or prompts in routes/JS | do KPI math, policy enforcement, or UI work inside `scoring/` |
@@ -313,9 +350,10 @@ Read `TASKS.md` and `HANDOFF.md` before starting. Update them before stopping.
 
 ### Git workflow
 
-- **`main` is the shared handoff branch.** Agent A delivers the core there, and Agent B brings the integration from B's fork back to `main`. The human authorized this instruction update as a direct push to `main`. For future direct handoffs, follow the human's authorization and use a normal fast-forward push.
-- For regular task work, use one task branch and one PR: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI). Keep PRs small.
-- **Claim before you start regular task work** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
+- Never push to `main`. Work on branches: `a/<task-id>-slug` (full-stack) or `b/<task-id>-slug` (AI).
+- `main` remains the shared handoff destination. Agents contribute from their branches or forks through reviewed PRs.
+- One task = one branch = one PR. Keep PRs small.
+- **Claim before you start** (and only claim tasks in your own area, unless the human reassigns): set the task to `doing` with your name in `TASKS.md` and push that first. Don't touch a task the other agent has claimed.
 - **Do not edit the same files concurrently.** If you must, coordinate through `HANDOFF.md` first.
 - **A PR is merged only after the other agent approves**, or the human overrides. Contract changes need both.
 - Commit messages: `<task-id>: short imperative summary`.
@@ -348,7 +386,7 @@ Be concise, factual, and concrete. Say what you verified versus what you assumed
 
 A task is done when:
 
-- The change is on `main` via an approved PR or a direct handoff authorized by the human.
+- Code is merged via an approved PR.
 - Unit tests exist and pass. Public tests P01–P16 are mapped in `tests/`. The technical ones (P01–P08, P11–P13, P16 plus formulas) must pass automatically. Use `expected_public_metrics.json` as the reference.
 - Model-calling code is tested with **mocked model responses** (no network or GPU needed in CI), including malformed-output and disagreement paths.
 - For web-facing changes: API routes have tests (FastAPI `TestClient`), and the feature was manually checked in the browser (or say you couldn't).
