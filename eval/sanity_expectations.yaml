@@ -59,3 +59,13 @@ technology_mismatch_expectations:   # Q10: two scorers with different technologi
   needs_user_decision: true
   options_shown: all_proposed
   human_control_kept_if_either_requires: true
+
+coherence_expectations:     # Q17
+  low_score_without_software_task: conflict
+  high_score_without_human_task: conflict
+  persists_after_one_retry: {scorer_weight: 0, flag: coherence_conflict}
+  never_runs_on: [manual_only, already_automated]
+manual_bias_check_expectations:   # Q16 pilot
+  never_triggers_for: [manual_only]
+  public_examples_may_trigger: [P002.s3]            # rules score 0.2, only if both scorers say manual
+  at_most_extra_calls_per_step: 1

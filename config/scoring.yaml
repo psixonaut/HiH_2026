@@ -11,6 +11,24 @@ consensus:
   min_weight: 0.3              # below this a scorer is not trusted alone -> arbiter
   escalate_threshold: 0.4      # arbiter vs rules baseline AND both small models -> needs_human_review
 
+coherence_check:               # Q17: match the score to software_task and human_task
+  enabled: true
+  low_score: 0.25
+  high_score: 0.75
+  max_retries: 1
+  on_persist: zero_weight_and_flag
+
+manual_bias_check:             # Q16: pilot, one additional arbiter check
+  enabled: true
+  pilot: true
+  applies_to_policies: [human_review]
+  requires_both_scorers_manual: true
+  min_arbiter_score: 0.75
+  min_gap_from_rules_score: 0.40
+  require_evidenced_alternative: true
+  max_extra_calls_per_step: 1
+  on_unsupported: send_through_Q15
+
 evidence:
   allowed_fields: [action_type, automation_policy, processing_min, waiting_min, error_rate, role, description]
   require_exact_substring_for_text: true
