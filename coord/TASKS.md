@@ -55,5 +55,6 @@ Claim a regular task by setting `doing` and pushing before starting work. Only c
 - [T35] `eval/` script: run pipeline on P001-P003, report agreement rate, arbiter rate, JSON validity, latency | B | todo
 
 ## Integration (both)
+- [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | doing
 - [T37] Run the integrated browser flow on P001-P003, plus an unseen process and a validation error. Rehearse explained recommendations and deterministic recalculation with the model available and with the disclosed fallback | A+B | todo
 - [T42] Prepare the submission package and defense checklist in AGENTS.md section 6a | A+B | todo
