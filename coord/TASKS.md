@@ -109,7 +109,7 @@ Source: the brief's "UX и визуализация" (10 pts: readable As-Is and
 ## Extras (P2, only if time remains; optional list from the brief, scored for usefulness)
 Rules: each extra is separate from the base To-Be (the base graph stays unchanged), is labeled as an extra in the UI, and never breaks P0.
 - [T62] [P2] What-if and variants: save named To-Be variants in the session and compare them side by side; sensitivity chart of gross saving versus volume and hourly rate | A | todo
-- [T63] [P2-fast] CSV import and export of the steps table, going through the same validation | A (Codex) | doing
+- [T63] [P2-fast] CSV import and export of the steps table, going through the same validation | A (Codex) | done
 - [T64] [P2] Risk assessment per recommendation: deterministic flags from the data (high `error_rate`, `human_review`, long waiting) with short text; optional model-written wording by B, always labeled as a proposal | A+B | todo
 - [T65] [P2] Report export as HTML/PDF: As-Is, problems, recommendations, To-Be, KPIs, with facts/proposals/assumptions labeled and the "effect is a hypothesis, gross labor saving, not ROI" note | A | todo
 - [T66] [P2] Advanced graph editing mode (add, remove, merge steps, change links) kept strictly separate from the base To-Be, with its own validation | A | todo

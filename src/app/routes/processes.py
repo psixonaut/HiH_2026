@@ -2,8 +2,10 @@ import json
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import Response
 from pydantic import BaseModel
 
+from src.app.process_csv import read_process_csv, write_process_csv
 from src.case_data import load_example_processes
 from src.i18n import message
 from src.kpi.calculator import ProcessMetrics, calculate_metrics
@@ -39,7 +41,16 @@ async def read_json(request: Request) -> object:
 
 @router.post("", status_code=201)
 async def upload_process(request: Request) -> UploadedProcess:
-    snapshot = ProcessSnapshot.capture(await read_json(request))
+    return store_process(request, await read_json(request))
+
+
+@router.post("/csv", status_code=201)
+async def upload_csv(request: Request) -> UploadedProcess:
+    return store_process(request, read_process_csv(await request.body()))
+
+
+def store_process(request: Request, process: object) -> UploadedProcess:
+    snapshot = ProcessSnapshot.capture(process)
     as_is = snapshot.read()
     metrics = calculate_metrics(as_is)
     session_id = uuid4().hex
@@ -62,6 +73,12 @@ def get_snapshot(request: Request, session_id: str) -> ProcessSnapshot:
     if snapshot is None:
         raise HTTPException(status_code=404, detail=message("unknown_session"))
     return snapshot
+
+
+@router.get("/{session_id}/steps.csv")
+def export_steps(request: Request, session_id: str) -> Response:
+    content = write_process_csv(get_snapshot(request, session_id).read())
+    return Response(content, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="process-steps.csv"'})
 
 
 @router.post("/{session_id}/scenario")

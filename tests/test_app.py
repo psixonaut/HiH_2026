@@ -79,6 +79,26 @@ def test_upload_returns_plain_language_json_parse_error():
     assert "Строка 1" in issue["message"]
 
 
+def test_csv_round_trip_and_normal_process_validation():
+    process = load_example_processes()["P001"]
+    process["name"] = '=SUM(1,2), "цитата"\nновая строка'
+    process["description"] = ""
+    process["steps"][0]["description"] = "'буквальный апостроф"
+    upload = client.post("/api/processes", json=process).json()
+    exported = client.get(f"/api/processes/{upload['session_id']}/steps.csv")
+    assert exported.status_code == 200
+    assert "'=SUM" in exported.text
+    imported = client.post("/api/processes/csv", content=exported.content)
+    assert imported.status_code == 201
+    assert imported.json()["as_is"] == process
+    assert imported.json()["as_is_metrics"] == upload["as_is_metrics"]
+
+    updated = exported.content.replace(b",s2\r\n", b",missing\r\n", 1)
+    invalid = client.post("/api/processes/csv", content=updated)
+    assert invalid.status_code == 422
+    assert invalid.json()["issues"][0]["code"] == "unknown_next_step"
+
+
 def test_scenario_api_imports_case_sample_and_rejects_missing_human_control():
     process = load_example_processes()["P001"]
     upload = client.post("/api/processes", json=process).json()

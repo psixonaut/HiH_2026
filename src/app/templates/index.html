@@ -28,7 +28,7 @@
         <h2 id="source-title" data-label="source"></h2>
         <form id="process-form">
           <label for="process-file" data-label="processFile"></label>
-          <input id="process-file" type="file" accept=".json,application/json" aria-describedby="drop-process-hint" required>
+          <input id="process-file" type="file" accept=".json,.csv,application/json,text/csv" aria-describedby="drop-process-hint" required>
           <p id="drop-process-hint" data-label="dropProcess"></p>
           <button type="submit" data-label="upload" data-process-control></button>
         </form>
@@ -47,6 +47,7 @@
         <button type="button" class="secondary-button" id="toggle-examples" data-label="showExamples"
           data-process-control aria-controls="process-examples" aria-expanded="false" hidden></button>
         <button type="button" class="secondary-button" id="start-over" data-label="startOver" data-process-control hidden></button>
+        <button type="button" class="secondary-button" id="export-steps" data-label="exportSteps" data-process-control hidden></button>
       </aside>
       <div class="process-surface">
         <section class="panel example-panel" id="process-examples" aria-labelledby="examples-title">

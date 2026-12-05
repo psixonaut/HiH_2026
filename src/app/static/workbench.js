@@ -344,12 +344,16 @@ function renderMetrics(before, after, delta, context, toBe) {
   byId("kpi-panel").hidden = false;
 }
 
+function openProcessFile(file) {
+  return openProcess(() => file.arrayBuffer(), {csv: file.name.toLowerCase().endsWith(".csv")});
+}
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const file = byId("process-file").files[0];
   if (!file) return;
 
-  await openProcess(() => file.arrayBuffer());
+  await openProcessFile(file);
 });
 
 pasteForm.addEventListener("submit", event => {
@@ -376,13 +380,19 @@ form.addEventListener("drop", event => {
     byId("upload-status").textContent = "";
     return;
   }
-  openProcess(() => file.arrayBuffer());
+  openProcessFile(file);
 });
 
 byId("start-over").addEventListener("click", () => {
   form.reset();
   pasteForm.reset();
   location.reload();
+});
+byId("export-steps").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = `/api/processes/${activeProcess.session_id}/steps.csv`;
+  link.download = "process-steps.csv";
+  link.click();
 });
 
 function showExamples(visible) {
@@ -427,7 +437,7 @@ async function loadExamples() {
   }
 }
 
-async function openProcess(readBody, {fromExample = false, validationDemo = false} = {}) {
+async function openProcess(readBody, {fromExample = false, validationDemo = false, csv = false} = {}) {
   if (openingProcess || scenarioEditor.inert || activeProcess?.savingChoice) return;
   openingProcess = true;
   const status = byId("upload-status");
@@ -435,9 +445,9 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
   setProcessControlsDisabled(true);
   status.textContent = labels.uploading;
   try {
-    const response = await fetch("/api/processes", {
+    const response = await fetch(csv ? "/api/processes/csv" : "/api/processes", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: {"Content-Type": csv ? "text/csv" : "application/json"},
       body: await readBody(),
     });
     const data = await response.json();
@@ -473,6 +483,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
     pasteForm.reset();
     byId("paste-process").open = false;
     byId("start-over").hidden = false;
+    byId("export-steps").hidden = false;
     showExamples(false);
     examplesToggle.hidden = false;
     status.textContent = labels.uploaded;

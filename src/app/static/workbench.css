@@ -152,7 +152,7 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 ::selection { background: var(--sticker-yellow); color: var(--ink); }
 #upload-status:not(:empty) { margin-top: .9rem; }
 #invalid-example, #toggle-examples { margin-top: .75rem; }
-#start-over, #paste-process { margin-top: .75rem; }
+#start-over, #paste-process, #export-steps { margin-top: .75rem; }
 #paste-process summary { cursor: pointer; }
 #paste-form textarea { width: 100%; font: inherit; resize: vertical; }
 #drop-process-hint { margin: 0; font-size: .875rem; }
