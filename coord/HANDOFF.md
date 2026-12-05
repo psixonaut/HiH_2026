@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T104 Q18 manual-bias score source)
+
+- Merged Q18 from the latest attachments. The pilot evaluates its trigger before making an extra arbiter call. Its tentative score comes from an existing arbiter decision, the evidence-weighted consensus, or the unweighted mean when both weights are zero. The last case must be disclosed as unverified. Q15 and its three-round limit remain in force.
+- T100 owns the structured pilot result. T101 displays the supplied outcome, provenance, scores, gap, threshold, reason and evidence status once the shared response is agreed. T102 covers evaluation. All 287 tests passed.
+
 ## 2026-12-05, Agent A (T103 app-level scoring recovery)
 
 - Reviewed Agent B's six-step live P001 results at `98edbbc`. The process-level scorer is still the T37 dependency. For that hookup, pass `fallback_service=RulesBaselineService()` alongside the primary service in `create_app`.

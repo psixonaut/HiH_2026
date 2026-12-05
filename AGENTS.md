@@ -234,13 +234,15 @@ Run one additional arbiter check when the pilot is enabled and all of the follow
 
 1. The input policy is `human_review`.
 2. Both scorers proposed `manual`.
-3. The tentative arbiter score is at least 0.75.
+3. The tentative score is at least 0.75.
 4. An assisted alternative has verified evidence.
-5. The absolute gap between the tentative arbiter score and the rules score is at least 0.40.
+5. The absolute gap between the tentative score and the rules score is at least 0.40.
 
 Ask the arbiter which input fact justifies doing the preparation manually. Require a verified citation. A supported manual decision can stand. An unsupported decision or a proposed change to the work split follows Q15's review path, with Q10 technology choices presented to the user. Log whether the check triggered and its outcome per step. T35 reports frequency and outcomes. Keep the extra check to one call per step. The feature is switchable in `config/scoring.yaml` and failure must allow scoring and the demo to continue.
 
-If the arbiter is unavailable, skip the check. When a supported score gap of at least 0.40 and a reason for selecting manual work are available, disclose that the rules baseline suggests more automation potential and give the reason. Q18 tracks the routing of an ordinary consensus and the score source for this note when the arbiter is unavailable.
+**Tentative score (Q18).** Evaluate the trigger before calling the arbiter for the pilot. Use the arbiter score if it already ran (`arbiter`), otherwise the evidence-weighted consensus (`consensus`). If both scorer weights are zero, use the unweighted mean of the two scores (`unweighted_mean`) and report `evidence_verified: false`. That mean is an input to the pilot and must be visibly labeled as unverified. Any arbiter decision still needs verified citations and remains subject to Q15 and the usual policy.
+
+The scoring service returns a `manual_bias_check` object with `status`, `score_used`, `score_source`, `evidence_verified`, `baseline_score`, `gap`, `threshold` and `reason_ru`. Statuses are `not_applicable`, `not_triggered`, `supported`, `unsupported` and `note_only`. When the check qualifies and the arbiter is unavailable, return `note_only` with the reason for the baseline comparison. The UI displays the supplied values and reason, including the unverified label when applicable. It performs no score or gap calculation.
 
 ### 5.5 Final report per step
 

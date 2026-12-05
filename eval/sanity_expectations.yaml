@@ -69,3 +69,8 @@ manual_bias_check_expectations:   # Q16 pilot
   never_triggers_for: [manual_only]
   public_examples_may_trigger: [P002.s3]            # rules score 0.2, only if both scorers say manual
   at_most_extra_calls_per_step: 1
+manual_bias_score_source_expectations:   # Q18
+  arbiter_called_before_trigger: false
+  score_source_order: [arbiter, consensus, unweighted_mean]
+  both_weights_zero: {score_source: unweighted_mean, evidence_verified: false, ui_notes_unverified: true}
+  result_object_fields: [status, score_used, score_source, evidence_verified, baseline_score, gap, threshold, reason_ru]

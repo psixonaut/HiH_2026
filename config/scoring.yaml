@@ -28,6 +28,12 @@ manual_bias_check:             # Q16: pilot, one additional arbiter check
   require_evidenced_alternative: true
   max_extra_calls_per_step: 1
   on_unsupported: send_through_Q15
+  call_arbiter_only_if_triggered: true
+  tentative_score_source_order:
+    - arbiter_if_it_already_ran
+    - evidence_weighted_consensus
+    - unweighted_mean_if_all_weights_zero
+  result_statuses: [not_applicable, not_triggered, supported, unsupported, note_only]
 
 evidence:
   allowed_fields: [action_type, automation_policy, processing_min, waiting_min, error_rate, role, description]
