@@ -1,0 +1,42 @@
+{
+  "process_id": "physical_inventory",
+  "name": "Проверка складских остатков на месте",
+  "monthly_volume": 24,
+  "hourly_cost_rub": 720,
+  "steps": [
+    {
+      "step_id": "capture",
+      "name": "Пересчитать коробки",
+      "role": "Кладовщик",
+      "action_type": "data_entry",
+      "processing_min": 6,
+      "waiting_min": 4,
+      "automation_policy": "manual_only",
+      "next_steps": [
+        "inspect"
+      ]
+    },
+    {
+      "step_id": "inspect",
+      "name": "Осмотреть повреждённые места",
+      "role": "Инспектор",
+      "action_type": "expert_judgment",
+      "processing_min": 12,
+      "waiting_min": 20,
+      "automation_policy": "manual_only",
+      "next_steps": [
+        "release"
+      ]
+    },
+    {
+      "step_id": "release",
+      "name": "Подписать ведомость",
+      "role": "Заведующий складом",
+      "action_type": "approval",
+      "processing_min": 7,
+      "waiting_min": 6,
+      "automation_policy": "manual_only",
+      "next_steps": []
+    }
+  ]
+}

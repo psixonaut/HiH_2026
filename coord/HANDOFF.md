@@ -2,6 +2,10 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-05, Agent A (T43)
+
+- Added three synthetic JSON fixtures with 1, 3 and 7 steps. The offline API tests cover a quiet optimized workflow, all-manual policy, a service-heavy workflow with human review, exact KPIs and snapshot reset. All 101 tests passed.
+
 ## 2026-12-05, Agent A (T42)
 
 - Added the Russian architecture diagram and module links. The diagram distinguishes the live deterministic path, the development scorer, and the optional model-backed service.
