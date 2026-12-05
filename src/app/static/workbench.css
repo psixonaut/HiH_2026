@@ -20,7 +20,14 @@
 body { margin: 0; }
 .shell { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
 .topbar { background: var(--paper); border-block-end: 2px solid var(--ink); }
-.brand { min-height: 3.25rem; display: flex; align-items: center; font-weight: 700; }
+.brand { min-height: 3.25rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 700; }
+.header-link { color: var(--focus); font-size: .9rem; text-underline-offset: .18em; }
+.methodology { padding-bottom: 2rem; }
+.methodology-sheet { max-width: 53rem; }
+.methodology-sheet section { padding: clamp(1rem, 3vw, 1.75rem); }
+.methodology-sheet section + section { border-top: 1px solid var(--border); }
+.methodology-sheet p { max-width: 68ch; margin-top: .75rem; line-height: 1.5; }
+.methodology-thresholds { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
 h1 { margin: 1.65rem 0 1.2rem; font-size: 2rem; letter-spacing: -.025em; }
 h2 { font-size: 1.15rem; margin: 0; }
 h3, p { margin: 0; }

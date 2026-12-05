@@ -36,7 +36,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T23] [P0] App behavior when models are down: show `rules_fallback` label, never crash (development integration; production rules scorer is T27) | A (Codex) | done
 - [T30] [P0] i18n: `src/app/i18n/ru.json`, core UI strings and validation messages via keys | A | done
 - [T32] [P1] UI: baseline table view with date of last change | A | todo
-- [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A | todo
+- [T25] [P0] "About" page disclosing thresholds and algorithm (reads config). The current diagnostics disclosure is already on main | A (Codex) | review
 - [T24] [P0] Core API tests (TestClient) + browser smoke-test checklist | A | done
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
@@ -59,9 +59,9 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T50] [P1] AI-tool suggestion: `src/analysis/ai_tool.py` reading config/ai_tools.yaml, unit tests (no tool for manual/none/rules; GLM for P001 s2, DeepSeek for P002 s3), UI line with disclaimer | A | todo
 
 ## Deliverables and demo readiness (from the official brief)
-- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A | todo
-- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A | todo
-- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A | todo
+- [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | review
+- [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | review
+- [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | review
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | review
 - [T45] [P0] Demo script rehearsal exactly as the jury runs it (unknown JSON, As-Is, KPIs, problems, To-Be, edit coefficient, recalculation, validation example) | A+B | todo
 - [T46] [P0] Presentation | Human | todo
