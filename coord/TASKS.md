@@ -115,7 +115,7 @@ Rules: each extra is separate from the base To-Be (the base graph stays unchange
 - [T66] [P2] Advanced graph editing mode (add, remove, merge steps, change links) kept strictly separate from the base To-Be, with its own validation | A | todo
 - [T67] [P2] Free-text to process JSON: draft a process from a description, always shown as a draft, validated against the schema, user confirms before use; disabled when no model is available | B | todo
 - [T68] [P2] Dialog with the process: questions answered only from the loaded JSON, with cited fields checked by the evidence verifier; says "not in the data" when it is not | B | todo
-- [T69] [P2] Score disagreement view: a 0 to 1 line per step showing scorer 1, scorer 2, arbiter and rules baseline, with evidence highlights (builds on T28) | A+B | todo
+- [T69] [P2] Score disagreement view: a 0 to 1 line per step showing scorer 1, scorer 2, arbiter and rules baseline, with evidence highlights (builds on T28) | A+B (Codex) | doing
 - [T91] [P2-fast] Model activity panel with a distinct view of each role and its step scores (UI portion of T69) | A (Codex) | done
 - [T92] [P1] Apply the Glyphy design reference to the Russian workbench | A (Codex) | done
 - [T70] [P2] Executive summary: a short grounded narrative of findings and recommendations, with a deterministic template version when no model runs; labeled as a proposal | B | todo
