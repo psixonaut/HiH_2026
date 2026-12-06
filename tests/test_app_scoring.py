@@ -6,9 +6,31 @@ from src.case_data import load_example_processes
 from src.scoring.contract import Evidence
 from src.scoring.mock import MockScoringService
 from src.scoring.rules_baseline import RulesBaselineService
+from tests.test_process_service import Server, repair_process
 
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize("failure", ["invalid_output", "timeout", "unverified_evidence"])
+def test_model_failures_keep_a_verified_report_available_through_the_api(failure):
+    transport = Server()
+    transport.failure = failure
+    process = repair_process()
+    with TestClient(create_app(transport.service(), fallback_service=RulesBaselineService())) as client:
+        imported = client.post("/api/processes", json=process)
+        assert imported.status_code == 201
+        session_id = imported.json()["session_id"]
+        response = client.post("/api/score", json={"session_id": session_id})
+        assert response.status_code == 200
+        steps = response.json()["steps"]
+        assert [step["step_id"] for step in steps] == [step["step_id"] for step in process["steps"]]
+        assert all(step["source"] == "rules_fallback" and step["verified_evidence"] for step in steps)
+        assert steps[0]["model_issues"] == {"scorer_1": failure, "scorer_2": failure}
+        assert steps[0]["fallback_reason"]
+        assert steps[1]["final_score"] == 1 and steps[1]["recommended_technology"] == "manual"
+        assert client.post(f"/api/processes/{session_id}/reset").json()["as_is"] == process
+    assert all(role != "arbiter" for role, _ in transport.requests)
 
 
 @pytest.mark.parametrize(("mode", "invalid_report", "expected_calls"), [

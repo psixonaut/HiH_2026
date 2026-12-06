@@ -42,17 +42,17 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
-- [T105] [P0] Allow one hosted model analysis at a time; immediately disclose rules fallback when the Mac is busy | B (Codex) | review
-- [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | review
-- [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | review
-- [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B (Codex) | review
+- [T105] [P0] Allow one hosted model analysis at a time; immediately disclose rules fallback when the Mac is busy | B (Codex) | done
+- [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | done
+- [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | done
+- [T10] [P0] Small-model runners (scorer_1, scorer_2) via LM Studio, reading config/models.yaml | B (Codex) | done
 - [T34] [P0] Prompts (rationales in Russian, evidence quotes untranslated), JSON output, `<think>` stripping, retries | B (Codex) | doing
-- [T11] [P0] Process-level model scoring, evidence-weighted agreement, bounded arbitration and offline fallback; importable service and live factory available for T37 | B (Codex) | review
-- [T14] [P1] Adversarial tests for scoring: garbage model output, timeouts, zero-evidence scorer | B | todo
+- [T11] [P0] Process-level model scoring, evidence-weighted agreement, bounded arbitration and offline fallback; importable service and live factory available for T37 | B (Codex) | done
+- [T14] [P1] Adversarial tests for scoring: garbage model output, timeouts, zero-evidence scorer | B | done
 - [T29] [P1] Adversarial tests: fabricated quotes, missing fields, quotes in wrong language | B | done
 - [T33] [P0] Verify proposed models (primary models and Q11 arbiter fallback candidates): availability, memory, speed on the M3 Air, Russian rationale quality, valid JSON rate; report in HANDOFF.md, propose changes to models.yaml | B | todo
 - [T35] [P1] `eval/` script: run pipeline on the 15 public steps (P001-P003), report agreement rate, arbiter rate, JSON validity, latency | B | todo
-- [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none`. Recommend `classic_ml` only with evidence of a large, repetitive workload (Q14) | B | todo
+- [T39] [P0] Technology recommendation in scorer output (`recommended_technology`, `limitation`, `effect_hypothesis`, `human_control`), prompts and baseline prior. Already automated service steps with no evidenced opportunity use `none`. Recommend `classic_ml` only with evidence of a large, repetitive workload (Q14) | B | review
 - [T40] [P1] `eval/sanity_expectations.yaml` checks wired into `eval/`, including Q13 no-change and evidence checks (hard expectations must pass, soft ones are reported) | B | todo
 
 ## Integration (both)
@@ -60,7 +60,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T84] [P0] Merge the supplied rules, configurations and task decisions into the repository | A (Codex) | done
 - [T78] [P0] Connect the app to ScoringService and prepare missing-data states, evidence and baseline views | A (Codex) | done
 - [T77] [P0] Audit implemented tasks and publish the Agent A handoff to main | A (Codex) | done
-- [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | todo
+- [T37] [P0] Wire Agent B's service through `create_app(scoring_service=…)` and run P001-P003 and unseen input with the real scoring and fallback paths during T45 | A+B | review
 - [T98] [P0] Merge the approved Q16 and Q17 rules and reconcile their task IDs | A (Codex) | done
 - [T104] [P0] Merge the approved Q18 manual-bias score-source rules | A (Codex) | done
 - [T103] [P0] Prepare app-level offline recovery for a configured scorer failure | A (Codex) | done
@@ -80,13 +80,13 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 
 ## Decisions Q10 and Q14
 
-- [T87] [P0] Technology mismatch handling: aggregation returns `technology_options` (each with scorer, reason, evidence) and `needs_user_decision`; no arbiter call for a technology mismatch alone; provisional default = arbiter if it ran, else rules baseline; control mismatch keeps the control | B | todo
+- [T87] [P0] Technology mismatch handling: aggregation returns `technology_options` (each with scorer, reason, evidence) and `needs_user_decision`; no arbiter call for a technology mismatch alone; provisional default = arbiter if it ran, else rules baseline; control mismatch keeps the control | B | done
 - [T88] [P0] Show verified technology alternatives, disclose the provisional default and record the user's choice in the session report. Live scorer integration remains T87/T37 | A (Codex) | done
-- [T90] [P0] Scorer prompts: return `why_not_simpler` only when proposing `classic_ml`, and explain that it is a last resort | B | todo
+- [T90] [P0] Scorer prompts: return `why_not_simpler` only when proposing `classic_ml`, and explain that it is a last resort | B | done
 
 ## Decisions Q16 and Q17
 
-- [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B (Codex) | review
+- [T99] [P1] Add structured software and human tasks to scorer output and prompts. Check score coherence, retry once, then zero the vote weight and flag persistent conflicts. Test boundaries and contradictions (Q17) | B (Codex) | done
 - [T100] [P1] Implement the optional manual-bias pilot with Q18 score-source ordering and trigger-before-call behavior, one extra arbiter check, verified evidence, a structured result and Q15 handling | B | todo
 - [T101] [P1] Show the coherence flag and Q18 manual-bias result from the scoring service. Display the source, supplied scores, gap, threshold, reason and a visible unverified label when needed. Depends on T99/T100 and the shared contract | A | todo
 - [T102] [P1] Extend T35 to report how often the coherence and manual-bias checks trigger and their outcomes | B | todo
@@ -95,6 +95,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T41] [P0] README: install, run command, how to load JSON, formulas used, assumptions, how fallback works (disclosed) | A (Codex) | done
 - [T107] [P0] Make the README a verified quickstart for local rules and live models | A (Codex) | done
 - [T108] [P0] Preserve the live scorer's verified alternatives, human control and provisional recommendation in the workbench | A (Codex) | done
+- [T109] [P1] Cross-review the shipped scorer tasks and verify adversarial responses through the workbench API | A (Codex) | done
 - [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | done
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done
