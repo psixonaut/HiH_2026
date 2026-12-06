@@ -1,0 +1,21 @@
+{
+  "process_id": "synthetic_repair_returns_stress",
+  "scenario_id": "stress_demo_timing_assumptions",
+  "name": "Пробный сценарий с допущениями о времени",
+  "step_overrides": [
+    {
+      "step_id": "retype",
+      "technology": "rules_api",
+      "rationale": "Прямой обмен структурированными полями между системами.",
+      "processing_factor": 0.5,
+      "processing_assumption": "Гипотеза: автоматическая передача полей сокращает активную обработку с 8 до 4 минут."
+    },
+    {
+      "step_id": "approve_exception",
+      "technology": "manual",
+      "rationale": "Нестандартный ремонт утверждает руководитель.",
+      "waiting_min": 240,
+      "waiting_assumption": "Гипотеза: два окна согласования за смену вместо одного сокращают очередь с 480 до 240 минут."
+    }
+  ]
+}

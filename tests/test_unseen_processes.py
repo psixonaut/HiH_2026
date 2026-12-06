@@ -94,18 +94,13 @@ def test_scoring_stress_fixture_runs_through_workbench_rules_and_comparison():
         assert scores["approve_exception"]["signals"] == ["long_wait"]
         assert scores["approve_exception"]["final_score"] == 1
 
-        scenario = {"process_id": process["process_id"], "scenario_id": "stress-demo", "name": "Пробный сценарий",
-                    "step_overrides": [
-                        {"step_id": "retype", "technology": "rules_api", "rationale": "Прямой обмен полями.",
-                         "processing_factor": 0.5, "processing_assumption": "API убирает повторный ввод."},
-                        {"step_id": "approve_exception", "technology": "manual", "rationale": "Подпись руководителя.",
-                         "waiting_min": 240, "waiting_assumption": "Два окна согласования за смену."},
-                    ]}
+        scenario = json.loads((FIXTURES / "scoring_stress_to_be.json").read_bytes())
         applied = workbench.post(f"/api/processes/{session_id}/scenario", json=scenario)
         assert applied.status_code == 200
         comparison = applied.json()["comparison"]
         assert comparison["as_is"] == process
         assert comparison["to_be_metrics"]["cycle_minutes"] == pytest.approx(1263.86)
+        assert comparison["delta"]["gross_labor_saving_rub_per_month"] == pytest.approx(132550)
         assert [step["next_steps"] for step in comparison["to_be"]["steps"]] == [
             step["next_steps"] for step in process["steps"]
         ]
