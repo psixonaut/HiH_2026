@@ -32,9 +32,13 @@ def main() -> None:
                 page.locator(f'[data-example-id="{process_id}"]').click()
                 expect(page.locator("#process-graph h3").first).to_be_visible()
                 page.locator("#run-scoring").click()
+                model_details = page.locator("#model-panel > summary")
+                model_details.click()
                 expect(page.locator("#model-panel-resolution")).to_contain_text("rules_fallback")
+                model_details.click()
                 expect(page.locator("#step-scores > li")).to_have_count(page.locator("#process-graph h3").count())
                 if process_id == "P001":
+                    page.locator("#scenario-file-tools > summary").click()
                     page.locator("#scenario-file").set_input_files(ROOT / "case_files/scenario_P001_to_be.json")
                     page.locator('#scenario-import button[type="submit"]').click()
                     expect(page.locator("#export-scenario")).to_be_visible()

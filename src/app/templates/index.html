@@ -18,11 +18,13 @@
     <header class="workbench-intro">
       <h1 data-label="workbench"></h1>
       <p data-label="workbenchIntro"></p>
-      <details id="workbench-glossary">
-        <summary data-label="glossaryTitle"></summary>
-        <dl id="glossary-terms"></dl>
-      </details>
-      <button type="button" class="secondary-button" id="open-demo-guide" popovertarget="demo-guide" data-label="demoGuide"></button>
+      <div class="workbench-tools">
+        <details id="workbench-glossary">
+          <summary data-label="glossaryTitle"></summary>
+          <dl id="glossary-terms"></dl>
+        </details>
+        <button type="button" class="secondary-button" id="open-demo-guide" popovertarget="demo-guide" data-label="demoGuide"></button>
+      </div>
     </header>
     <aside id="demo-guide" popover aria-labelledby="demo-guide-title">
       <div class="demo-guide-heading">
@@ -57,12 +59,14 @@
         </details>
         <p id="upload-status" role="status"></p>
         <ul id="issues" role="alert" hidden></ul>
-        <button type="button" class="secondary-button" id="invalid-example" data-label="invalidExample"
-          data-process-control></button>
-        <button type="button" class="secondary-button" id="toggle-examples" data-label="showExamples"
-          data-process-control aria-controls="process-examples" aria-expanded="false" hidden></button>
-        <button type="button" class="secondary-button" id="start-over" data-label="startOver" data-process-control hidden></button>
-        <button type="button" class="secondary-button" id="export-steps" data-label="exportSteps" data-process-control hidden></button>
+        <div class="source-actions">
+          <button type="button" class="secondary-button" id="toggle-examples" data-label="showExamples"
+            data-process-control aria-controls="process-examples" aria-expanded="false" hidden></button>
+          <button type="button" class="secondary-button" id="start-over" data-label="startOver" data-process-control hidden></button>
+          <button type="button" class="secondary-button" id="export-steps" data-label="exportSteps" data-process-control hidden></button>
+          <button type="button" class="secondary-button" id="invalid-example" data-label="invalidExample"
+            data-process-control></button>
+        </div>
       </aside>
       <div class="process-surface">
         <section class="panel example-panel" id="process-examples" aria-labelledby="examples-title">
@@ -84,6 +88,7 @@
             </div>
             <p id="process-name" tabindex="-1"></p>
             <p id="process-description" data-input-field="description" tabindex="-1" hidden></p>
+            <p class="section-context" data-label="graphContext"></p>
           </header>
           <div id="diagnostics" hidden>
             <p id="diagnostics-status" role="status"></p>
@@ -94,25 +99,30 @@
               <ul id="diagnostics-thresholds"></ul>
             </details>
           </div>
-          <div class="graph-controls" id="graph-controls" role="group" aria-labelledby="graph-title" hidden>
-            <button type="button" class="secondary-button" id="previous-step" aria-controls="process-graph"
-              data-label="previousStep"></button>
-            <button type="button" class="secondary-button" id="next-step" aria-controls="process-graph"
-              data-label="nextStep"></button>
+          <div class="graph-toolbar">
+            <label id="comparison-view-control" hidden>
+              <span data-label="comparisonView"></span>
+              <select id="comparison-view">
+                <option value="side-by-side" data-label="comparisonSideBySide"></option>
+                <option value="overlay" data-label="comparisonOverlay"></option>
+              </select>
+            </label>
+            <div class="graph-controls" id="graph-controls" role="group" aria-labelledby="graph-title" hidden>
+              <button type="button" class="secondary-button" id="previous-step" aria-controls="process-graph"
+                data-label="previousStep"></button>
+              <button type="button" class="secondary-button" id="next-step" aria-controls="process-graph"
+                data-label="nextStep"></button>
+            </div>
           </div>
-          <label id="comparison-view-control" hidden>
-            <span data-label="comparisonView"></span>
-            <select id="comparison-view">
-              <option value="side-by-side" data-label="comparisonSideBySide"></option>
-              <option value="overlay" data-label="comparisonOverlay"></option>
-            </select>
-          </label>
           <ol class="process-graph" id="process-graph" role="list" aria-labelledby="graph-title" hidden></ol>
         </section>
       </div>
     </div>
     <section class="panel kpi-panel" id="kpi-panel" aria-labelledby="kpi-title" hidden>
-      <header class="panel-heading"><h2 id="kpi-title" data-label="kpiTitle"></h2></header>
+      <header class="panel-heading">
+        <h2 id="kpi-title" data-label="kpiTitle"></h2>
+        <p class="section-context" data-label="kpiContext"></p>
+      </header>
       <div class="kpi-content">
         <p id="comparison-context" class="context-banner" role="status" hidden></p>
         <div id="kpi-scenario-hint" class="context-banner" hidden>
@@ -132,7 +142,10 @@
     </section>
     <section class="panel score-panel" id="score-panel" aria-labelledby="score-title" hidden>
       <header class="panel-heading score-heading">
-        <h2 id="score-title" data-label="scoringTitle"></h2>
+        <div>
+          <h2 id="score-title" data-label="scoringTitle"></h2>
+          <p class="section-context" data-label="scoreContext"></p>
+        </div>
         <div class="score-actions">
           <button type="button" id="run-scoring" data-label="runScoring"></button>
           <button type="button" id="run-rules" class="secondary-button" data-label="runRules" hidden></button>
@@ -141,42 +154,7 @@
       <div class="score-content">
         <p id="score-source-language" hidden></p>
         <p class="mock-notice" id="mock-notice" data-label="developmentMock" hidden></p>
-        <section class="model-panel" id="model-panel" aria-labelledby="model-panel-title" data-phase="idle">
-          <header class="model-panel-heading">
-            <div>
-              <h3 id="model-panel-title" data-label="modelPanelTitle"></h3>
-              <p id="score-status" role="status"></p>
-            </div>
-            <label for="model-panel-step">
-              <span data-label="modelPanelStep"></span>
-              <select id="model-panel-step"></select>
-            </label>
-          </header>
-          <div class="model-panel-votes" id="model-panel-votes"></div>
-          <details id="score-disagreement" hidden>
-            <summary data-label="disagreementTitle"></summary>
-            <div id="disagreement-plot"></div>
-            <button type="button" class="secondary-button" id="disagreement-evidence" data-label="scoreEvidence"></button>
-          </details>
-          <footer class="model-panel-footer">
-            <p data-label="scoreScale"></p>
-            <p id="model-panel-resolution" hidden></p>
-          </footer>
-        </section>
-        <details id="score-health">
-          <summary data-label="modelHealth"></summary>
-          <p id="score-health-empty" data-label="scoringDataMissing"></p>
-          <ul id="score-health-roles" hidden></ul>
-        </details>
-        <details id="score-baseline">
-          <summary data-label="baselineTitle"></summary>
-          <p id="score-baseline-empty" data-label="scoringDataMissing"></p>
-          <div id="score-baseline-content" hidden>
-            <p id="score-baseline-date"></p>
-            <p id="score-baseline-service"></p>
-            <div class="kpi-scroll"><table id="score-baseline-table"></table></div>
-          </div>
-        </details>
+        <p id="score-status" role="status"></p>
         <div id="score-results" hidden>
           <div class="context-banner" id="score-proposal" hidden>
             <p id="score-proposal-status" role="status"></p>
@@ -189,21 +167,47 @@
           <p id="score-filter-empty" role="status" data-label="scoreFilterEmpty" hidden></p>
           <ol id="step-scores" class="step-scores"></ol>
         </div>
+        <details class="model-panel" id="model-panel" data-phase="idle">
+          <summary id="model-panel-title" data-label="modelPanelTitle"></summary>
+          <div class="model-panel-body">
+            <label class="model-panel-picker" for="model-panel-step">
+              <span data-label="modelPanelStep"></span>
+              <select id="model-panel-step"></select>
+            </label>
+            <div class="model-panel-votes" id="model-panel-votes"></div>
+            <div class="model-panel-footer">
+              <p data-label="scoreScale"></p>
+              <p id="model-panel-resolution" hidden></p>
+            </div>
+            <details id="score-disagreement" hidden>
+              <summary data-label="disagreementTitle"></summary>
+              <div id="disagreement-plot"></div>
+              <button type="button" class="secondary-button" id="disagreement-evidence" data-label="scoreEvidence"></button>
+            </details>
+            <details id="score-health">
+              <summary data-label="modelHealth"></summary>
+              <p id="score-health-empty" data-label="scoringDataMissing"></p>
+              <ul id="score-health-roles" hidden></ul>
+            </details>
+            <details id="score-baseline">
+              <summary data-label="baselineTitle"></summary>
+              <p id="score-baseline-empty" data-label="scoringDataMissing"></p>
+              <div id="score-baseline-content" hidden>
+                <p id="score-baseline-date"></p>
+                <p id="score-baseline-service"></p>
+                <div class="kpi-scroll"><table id="score-baseline-table"></table></div>
+              </div>
+            </details>
+          </div>
+        </details>
       </div>
     </section>
     <section class="panel scenario-panel" id="scenario-panel" aria-labelledby="scenario-title" hidden>
-      <header class="panel-heading graph-heading">
+      <header class="panel-heading">
         <h2 id="scenario-title" data-label="scenarioTitle"></h2>
-        <span class="sticker source-assumption" data-label="assumptionBadge"></span>
+        <p class="section-context" data-label="scenarioContext"></p>
       </header>
       <div class="scenario-content">
-        <form id="scenario-import">
-          <label for="scenario-file" data-label="scenarioFile"></label>
-          <div class="form-actions">
-            <input id="scenario-file" type="file" accept=".json,application/json" required>
-            <button type="submit" data-label="importScenario"></button>
-          </div>
-        </form>
         <form id="scenario-editor">
           <fieldset id="context-editor">
             <legend data-label="contextTitle"></legend>
@@ -221,6 +225,16 @@
         </form>
         <p id="scenario-status" role="status"></p>
         <ul id="scenario-issues" class="issues" role="alert" hidden></ul>
+        <details class="scenario-file-tools" id="scenario-file-tools">
+          <summary data-label="scenarioFileTools"></summary>
+          <form id="scenario-import">
+            <label for="scenario-file" data-label="scenarioFile"></label>
+            <div class="form-actions">
+              <input id="scenario-file" type="file" accept=".json,application/json" required>
+              <button type="submit" class="secondary-button" data-label="importScenario"></button>
+            </div>
+          </form>
+        </details>
       </div>
     </section>
     <details class="panel" id="variant-panel" hidden>

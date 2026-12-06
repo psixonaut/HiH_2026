@@ -1,58 +1,53 @@
 ---
 version: alpha
 name: AI Process Architect
-description: A Russian process-analysis workbench adapted from the public Glyphy color and typography reference.
+description: A Russian process-analysis workbench with warm paper surfaces, restrained burgundy accents and Golos Text.
 colors:
-  canvas: "#fbf6df"
-  paper: "#fffdf2"
-  ink: "#17120f"
-  muted: "#51453c"
-  border: "#c9bca1"
-  focus: "#851139"
-  gold: "#f8b92e"
-  orange: "#fb633c"
-  cherry: "#a51638"
-  plum: "#4c1932"
-  first-model: "#85d9ff"
-  second-model: "#ffce86"
-  arbiter: "#adf8d3"
-  rules: "#d6befc"
+  canvas: "#f5f2eb"
+  paper: "#fffcf6"
+  ink: "#27221e"
+  muted: "#64574b"
+  border: "#d7d0c3"
+  control-border: "#8f8171"
+  focus: "#742d44"
+  waiting: "#9c7328"
+  warning: "#694915"
 typography:
   display:
     fontFamily: "Golos Text, Arial, sans-serif"
-    fontSize: "3.75rem"
-    fontWeight: 900
-    lineHeight: 1.05
+    fontSize: "3rem"
+    fontWeight: 750
+    lineHeight: 1.1
     letterSpacing: "-0.035em"
   body:
     fontFamily: "Golos Text, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
 rounded:
-  panel: "0.875rem"
-  control: "2rem"
+  panel: "0.75rem"
+  control: "0.375rem"
 ---
 
 ## Overview
 
-The [Glyphy reference](https://getdesign.md/design-md/glyphy) informs the warm cream canvas, near-black surfaces, bold display type and saturated navigation bands. The workbench uses its own process content and layout. The [Golos Text font](https://github.com/google/fonts/tree/main/ofl/golostext) is served locally in Cyrillic and Latin for offline use.
+The interface retains the warm palette and Golos Text of the original workbench. It uses flat paper surfaces, fine separators and a single accent for actions. The [Golos Text font](https://github.com/google/fonts/tree/main/ofl/golostext) is served locally in Cyrillic and Latin for offline use.
 
 ## Typography
 
-- Use the heavy display weight for page titles. Use sentence case in localized source text, with uppercase reserved for displayed page titles.
+- Use sentence case for titles and labels. Set numerical comparisons in tabular figures.
 
 ## Layout
 
-- At narrow widths, stack upload and content, show section links in two columns and keep tables scrollable within their panels.
+- At narrow widths, stack upload and content, let section links wrap and keep the graph and tables scrollable within their panels.
 - Keep the process graph left to right at every width. Use an independently scrollable rail with directional links and previous/next controls. Place To-Be timing inside the corresponding As-Is stage.
 
 ## Components
 
-- Keep the upload area near-black and its primary action gold. Use the warm bands for opening sample processes and jumping to sections of the loaded analysis.
-- Use cream panels and fine borders for the As-Is graph, KPI table and scenario editor. Reserve the small stickers for actual information such as step position, policy, diagnostic signals and provenance.
-- Use one amber triangle marker with a text label for triggered diagnostics, reported model failures and required review. Policy labels and descriptions of diagnostic criteria use their own treatments.
-- Preserve clear focus on both light and dark surfaces.
+- Use the solid accent button for the main action in each section and an outline for secondary actions. Buttons, file controls and text inputs use the same corner radius.
+- Use thin separators for example rows, metric values, recommendations and scenario steps. Reserve bordered frames for sections and graph stages.
+- Use compact neutral labels for step position, policy and provenance. Pair warnings with an amber marker and readable text. Facts, proposals and assumptions keep their visible labels.
+- Keep short usage notes next to the graph, KPIs, recommendations and scenario editor. Show a clear keyboard focus ring on every control.
 
 ### Model activity
 
-The dark scoring inset follows the supplied angular reference. It shows two compact model votes, a larger arbiter and a slim rules baseline. Keep the four accents consistent between their headers, values and position markers. Reuse the named role badges in model health, score provenance and technology choices. Describe unavailable results, failures, consensus and the disclosed fallback in text. The pending animation represents the overall request and respects reduced-motion preferences.
+Keep the scoring status and recommendations visible. Group votes, disagreement, health and baseline settings under the model details disclosure. Give all scoring roles the same row treatment. Use role colors only for plot markers, with names and values in the legend. Describe unavailable results, failures and fallback in text.

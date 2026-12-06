@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T116 workbench visual simplification)
+
+- The workbench uses warm paper surfaces, a shared burgundy action color, common field and button geometry, and neutral status labels. Examples, KPIs and editable steps use flat rows. Short notes explain graph navigation, KPI units, recommendation evidence and scenario assumptions. The score summary is visible, and votes, baseline and health are grouped in an expandable section. The per-step scores action opens that section and focuses the step picker. Scenario import sits under its own disclosure.
+- Updated `DESIGN.md` and the screenshot script. Edge checks covered 320, 390 and 1440 px, keyboard access, English, print presentation, model evidence, scenario import and reset. The screenshot script ran for all three public examples, and all 347 tests passed. The hosted app needs the updated checkout for the new layout.
+
 ## 2026-12-06, Agent A (T115 text-categorization recommendation)
 
 - The workbench's rules path now recommends a language assistant for explicit categorization of existing text. It cites the supplied description, suggests checking simple routing rules first for unambiguous cases, and names who confirms the category before routing under `human_review`. The generated To-Be carries that technology and control. For visual or ambiguous input, the workbench keeps the existing document-analysis recommendation. The rules prior, numerical score and model votes stay as returned by the scoring service.

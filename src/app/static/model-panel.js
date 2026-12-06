@@ -97,6 +97,7 @@ export function createModelPanel(labels, locale, showEvidence) {
   }
 
   function selectStep(stepId) {
+    panel.open = true;
     picker.value = stepId;
     render();
     picker.focus();
@@ -109,6 +110,7 @@ export function createModelPanel(labels, locale, showEvidence) {
   }
 
   function setProcess(steps) {
+    panel.open = false;
     picker.replaceChildren(...steps.map((step, index) => new Option(`${index + 1}. ${step.name}`, step.step_id)));
     setReport("idle");
   }
