@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T118 README walkthrough)
+
+- The README now starts with the current workbench and a screenshot of the in-app To-Be. The P001 walkthrough follows analysis, the auto-generated variant, an editable factor, comparison and export. The organizer's control scenario remains a separate calculator check. Startup commands for local rules and LM Studio are documented alongside the current controls.
+- Ran the walkthrough in Edge with the rules factory. The generated P001 cycle was 306.2 minutes. The documented factor edit produced 303.8, reset restored 313, and the control scenario produced 248. All 17 local README links and 347 tests passed. Rechecked both jury inputs locally against the expected metrics, volume scaling, constraints and no-change outcome.
+
 ## 2026-12-06, Agent A (T117 Dell-inspired light theme)
 
 - The simplified workbench uses a Dell-inspired light palette with blue primary actions, neutral outlines, white surfaces and slate separators. Amber identifies warning states. `DESIGN.md` records the theme and the reference. Downloaded reports embed the same color tokens for offline use.
