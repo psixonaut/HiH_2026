@@ -2,6 +2,13 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T113 scoring and zero-delta feedback)
+
+- The public browser had a completed scoring report for the 30-step fixture, with a rules fallback on the inspected supplier-terms step. The To-Be comparison was applied with the original active and waiting times. Zero KPI differences are correct for those timings. The browser's inventory view showed all three model IDs, but it does not explain why this step used rules.
+- The KPI panel now explains baseline-only and applied-but-unchanged timing states and links to the scenario editor. The scoring status reports when all steps used rules or gives the counts scored by models and rules. Existing step cards retain provenance and fallback reasons.
+- Import [`tests/fixtures/scoring_stress_to_be.json`](../tests/fixtures/scoring_stress_to_be.json) from «Сценарий · To-Be» with the stress process open. Its two explicit hypotheses reduce re-entry from 8 to 4 minutes and the manager approval queue from 480 to 240 minutes. The cycle moves from 1,507.86 to 1,263.86 minutes. Gross labor saving is ₽132,550/month under those assumptions. The manager still approves the repair.
+- Verified the flow in Edge at 390 and 1440 px, including a technology-only scenario with zero timing differences, the companion scenario with changed timings, and reset. All 342 tests passed. The public deployment needs the new `main` for the UI changes. The companion JSON uses the existing scenario schema.
+
 ## 2026-12-06, Agent A (T112 scoring stress fixture)
 
 - Upload [`tests/fixtures/scoring_stress.json`](../tests/fixtures/scoring_stress.json) from the workbench to test a deliberately inefficient 30-step warranty repair process. It covers the schema's step limit, all nine action types, all three policies and missing optional fields. As-Is is 323.86 minutes of active work plus 1,184 minutes of waiting, for 1,507.86 minutes per case and ₽10,731,910.75/month in gross labor cost. All data are synthetic.

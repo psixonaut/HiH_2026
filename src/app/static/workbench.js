@@ -334,6 +334,13 @@ function metricExpression(key, metrics, process, context) {
 }
 
 function renderMetrics(before, after, delta, context, toBe) {
+  const sameTimes = toBe?.steps.every((step, index) => {
+    const original = activeProcess.as_is.steps[index];
+    return step.processing_min === original.processing_min && step.waiting_min === original.waiting_min;
+  });
+  const scenarioHint = byId("kpi-scenario-hint");
+  scenarioHint.hidden = Boolean(after && !sameTimes);
+  byId("kpi-scenario-status").textContent = after ? labels.kpiUnchangedTimes : labels.kpiBeforeScenario;
   const banner = byId("comparison-context");
   banner.hidden = !context?.active;
   if (context?.active) {
@@ -589,8 +596,11 @@ async function runScoring(mode) {
     for (const step of data.steps) {
       if (step.needs_user_decision) copySuggestion(step, {provisional: true});
     }
+    const modelSteps = data.steps.filter(step => step.source === "models").length;
     status.textContent = data.backend === "development_mock" ? labels.scoringReady
-      : data.steps.some(step => step.source === "models") ? labels.scoringReadyModels : labels.scoringReadyRules;
+      : modelSteps === 0 ? labels.scoringReadyRules
+      : labels.scoringReadyModels.replace("{models}", formatNumber(modelSteps))
+        .replace("{rules}", formatNumber(data.steps.length - modelSteps));
   } catch {
     if (activeProcess === process) {
       status.textContent = labels.scoringFailed;
