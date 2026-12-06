@@ -293,7 +293,7 @@ function stepTimes(title, step, source, before) {
   const block = document.createElement("div");
   block.className = "time-block";
   const badge = element("span", source ? labels.factBadge : labels.assumptionBadge);
-  badge.className = source ? "sticker source-fact" : "sticker source-assumption";
+  badge.className = "time-source";
   block.append(element("strong", title), badge);
   for (const time of ["processing", "waiting"]) {
     const minutes = `${time}_min`;
@@ -304,7 +304,7 @@ function stepTimes(title, step, source, before) {
     const change = before ? step[minutes] - before[minutes] : 0;
     if (change) {
       const delta = element("span", `${change > 0 ? "+" : ""}${formatNumber(change)} ${labels.minutes}`);
-      delta.className = "sticker stage-delta";
+      delta.className = "stage-delta";
       label.append(" ", delta);
     }
     block.append(label);
@@ -376,8 +376,9 @@ function renderMetrics(before, after, delta, context, toBe) {
     card.append(heading, values);
     if (after) {
       const change = -delta[metricDeltas[key]];
-      const sign = change === 0 ? "" : change < 0 ? "↓ " : "↑ +";
-      card.append(element("p", `${labels.metricChange} · ${sign}${formatNumber(change || 0)} ${unit}`));
+      const difference = element("p", `${labels.metricChange} ${change > 0 ? "+" : ""}${formatNumber(change || 0)} ${unit}`);
+      difference.className = "metric-change";
+      card.append(difference);
     }
     card.append(formula);
     return card;
@@ -469,7 +470,7 @@ async function loadExamples() {
       button.dataset.exampleId = example.process_id;
       button.disabled = openingProcess || scenarioEditor.inert;
       const ticket = element("span", example.process_id);
-      ticket.className = "sticker example-ticket";
+      ticket.className = "sticker";
       const name = element("strong", example.name);
       const count = element("span", stepsCount(example.steps.length));
       count.className = "example-count";
