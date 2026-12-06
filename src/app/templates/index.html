@@ -129,7 +129,10 @@
     <section class="panel score-panel" id="score-panel" aria-labelledby="score-title" hidden>
       <header class="panel-heading score-heading">
         <h2 id="score-title" data-label="scoringTitle"></h2>
-        <button type="button" id="run-scoring" data-label="runScoring"></button>
+        <div class="score-actions">
+          <button type="button" id="run-scoring" data-label="runScoring"></button>
+          <button type="button" id="run-rules" class="secondary-button" data-label="runRules" hidden></button>
+        </div>
       </header>
       <div class="score-content">
         <p id="score-source-language" hidden></p>

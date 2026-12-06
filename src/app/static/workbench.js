@@ -33,6 +33,7 @@ const nextStep = byId("next-step");
 const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
+const rulesButton = byId("run-rules");
 const modelPanel = createModelPanel(labels, locale, showStepEvidence);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
@@ -507,7 +508,7 @@ async function openProcess(readBody, {fromExample = false, validationDemo = fals
     modelPanel.setProcess(data.as_is.steps);
     byId("score-results").hidden = true;
     byId("step-scores").replaceChildren();
-    scoreButton.disabled = false;
+    setScoringDisabled(false);
     byId("score-panel").hidden = false;
     renderScoringMetadata({});
     loadScoringMetadata(activeProcess, true);
@@ -542,21 +543,30 @@ function setProcessControlsDisabled(disabled) {
   }
 }
 
-scoreButton.addEventListener("click", async () => {
+function setScoringDisabled(disabled) {
+  scoreButton.disabled = disabled;
+  rulesButton.disabled = disabled;
+}
+
+scoreButton.addEventListener("click", () => runScoring("auto"));
+rulesButton.addEventListener("click", () => runScoring("rules_only"));
+
+async function runScoring(mode) {
   const process = activeProcess;
   const status = byId("score-status");
-  scoreButton.disabled = true;
+  setScoringDisabled(true);
   byId("score-results").hidden = true;
   process.scoreReport = null;
   modelPanel.setReport("pending");
   process.evidenceFields.clear();
   applyEvidenceHighlights();
-  status.textContent = labels.scoringRunning;
+  status.textContent = mode === "rules_only" ? labels.scoringRunningRules
+    : rulesButton.hidden ? labels.scoringRunning : labels.scoringRunningModels;
   try {
     const response = await localizedFetch("/api/score", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({session_id: process.session_id}),
+      body: JSON.stringify({session_id: process.session_id, mode}),
     });
     const data = await response.json();
     if (activeProcess !== process) return;
@@ -579,7 +589,8 @@ scoreButton.addEventListener("click", async () => {
     for (const step of data.steps) {
       if (step.needs_user_decision) copySuggestion(step, {provisional: true});
     }
-    status.textContent = labels.scoringReady;
+    status.textContent = data.backend === "development_mock" ? labels.scoringReady
+      : data.steps.some(step => step.source === "models") ? labels.scoringReadyModels : labels.scoringReadyRules;
   } catch {
     if (activeProcess === process) {
       status.textContent = labels.scoringFailed;
@@ -587,11 +598,11 @@ scoreButton.addEventListener("click", async () => {
     }
   } finally {
     if (activeProcess === process) {
-      scoreButton.disabled = false;
+      setScoringDisabled(false);
       loadScoringMetadata(process, false);
     }
   }
-});
+}
 
 async function loadScoringMetadata(process, showEmptyStatus) {
   const request = ++metadataRequest;
@@ -612,7 +623,8 @@ async function loadScoringMetadata(process, showEmptyStatus) {
   }
 }
 
-function renderScoringMetadata({backend, model_status, baseline}) {
+function renderScoringMetadata({backend, has_rules_fallback, model_status, baseline}) {
+  rulesButton.hidden = backend !== "configured" || !has_rules_fallback;
   const mock = backend === "development_mock";
   byId("mock-notice").hidden = !mock;
   byId("score-health").querySelector("summary").textContent = mock ? labels.simulatedHealth : labels.modelHealth;
@@ -813,7 +825,7 @@ async function chooseTechnology(score, option, revision) {
   if (process.savingChoice || scenarioEditor.inert || openingProcess) return;
   const status = byId("score-status");
   process.savingChoice = true;
-  scoreButton.disabled = true;
+  setScoringDisabled(true);
   setProcessControlsDisabled(true);
   const buttons = [...document.querySelectorAll("[data-technology-choice]:enabled")];
   for (const button of buttons) button.disabled = true;
@@ -842,7 +854,7 @@ async function chooseTechnology(score, option, revision) {
   } finally {
     process.savingChoice = false;
     if (activeProcess === process) {
-      scoreButton.disabled = false;
+      setScoringDisabled(false);
       setProcessControlsDisabled(false);
       for (const button of buttons) button.disabled = false;
     }

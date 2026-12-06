@@ -29,6 +29,7 @@ Backend = Literal["unconfigured", "development_mock", "configured"]
 
 class ScoringMetadata(BaseModel):
     backend: Backend
+    has_rules_fallback: bool = False
     model_status: ModelStatus | None = None
     baseline: BaselineTable | None = None
 
@@ -66,6 +67,7 @@ def scoring_status(request: Request) -> ScoringMetadata:
     metadata = ScoringMetadata(backend=_backend(service))
     if service is None:
         return metadata
+    metadata.has_rules_fallback = request.app.state.scoring_fallback is not None
     metadata.model_status = _read_model_status(service)
     try:
         metadata.baseline = BaselineTable.model_validate(service.get_baseline_table())

@@ -345,6 +345,7 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 .source-assumption { background: var(--tint); }
 .score-panel { margin-bottom: 1.25rem; }
 .score-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; }
+.score-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .score-content { padding: 1rem 1.5rem; overflow-wrap: anywhere; }
 .model-panel {
   --console-paper: var(--ink);
