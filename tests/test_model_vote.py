@@ -45,6 +45,8 @@ def test_prompt_projects_one_target_with_its_original_index_and_process_context(
     assert [message["role"] for message in messages] == ["system", "user"]
     assert marker not in messages[0]["content"]
     assert "Посторонний шаг" not in messages[1]["content"]
+    assert "Для rule_check используй явные правила" in messages[0]["content"]
+    assert "Приведи две точные цитаты" in messages[0]["content"]
     data = json.loads(messages[1]["content"])
     assert data["step_path"] == "steps[1]"
     assert data["step"] == process["steps"][1]
