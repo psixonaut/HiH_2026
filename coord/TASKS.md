@@ -97,6 +97,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T108] [P0] Preserve the live scorer's verified alternatives, human control and provisional recommendation in the workbench | A (Codex) | done
 - [T109] [P1] Cross-review the shipped scorer tasks and verify adversarial responses through the workbench API | A (Codex) | done
 - [T110] [P0] Require stronger evidence before the workbench recommends classic ML and preserve simple rule checks | A (Codex) | done
+- [T112] [P1] Add a maximum-size synthetic process for full scoring and workbench regression checks | A (Codex) | doing
 - [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | done
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done
