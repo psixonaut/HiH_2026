@@ -52,6 +52,10 @@ def test_choice_keeps_human_control_and_uses_the_provisional_rules_default():
     assert selected["human_control"] == step["human_control"]
     assert selected["human_decision"] == "scorer_1" and not selected["needs_user_decision"]
     assert selected["final_score"] == step["final_score"]
+    proposed = next(item for item in selected["proposed_variant"]["scenario"]["step_overrides"] if item["step_id"] == "s2")
+    assert proposed["technology"] == "llm_assistant"
+    assert proposed["processing_factor"] == 0.9
+    assert proposed["human_control"] == step["human_control"]
 
     repeated = client.post("/api/score", json={"session_id": session}).json()
     assert repeated["steps"][1]["human_decision"] == "scorer_1"

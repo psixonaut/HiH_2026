@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T114 app-generated To-Be)
+
+- Scoring now returns an editable To-Be proposal generated on the server from the immutable As-Is snapshot and the final recommendations. The same scenario validator and KPI calculator create the comparison. The app adds the proposal to session variants and opens it automatically when the scenario editor is empty. If a user already has an edited scenario, scoring keeps it and offers a separate button to open the proposal.
+- Starting active-time assumptions keep 80% for rules/API and templates, 85% for RPA, and 90% for OCR/LLM or classic ML. A step requiring human review keeps at least 90% as a starting assumption and retains its named review. No automatic reduction is proposed for a human-only verdict, a manual or unchanged recommendation, already automated steps, or zero active time. Waiting can be edited with its own separate assumption. The UI labels generated savings as hypothetical.
+- Edge at 390 and 1440 px verified that scoring the stress fixture in rules mode generates a real To-Be without an import, changing the cycle from 1,507.86 to 1,485.86 minutes. Factor edits recalculate, rescoring preserves the edits, and reset restores As-Is. The public deployment requires the updated `main` for the integrated proposal.
+
 ## 2026-12-06, Agent A (T113 scoring and zero-delta feedback)
 
 - The public browser had a completed scoring report for the 30-step fixture, with a rules fallback on the inspected supplier-terms step. The To-Be comparison was applied with the original active and waiting times. Zero KPI differences are correct for those timings. The browser's inventory view showed all three model IDs, but it does not explain why this step used rules.

@@ -76,7 +76,8 @@ def test_scoring_stress_fixture_runs_through_workbench_rules_and_comparison():
 
         response = workbench.post("/api/score", json={"session_id": session_id, "mode": "rules_only"})
         assert response.status_code == 200
-        scores = {score["step_id"]: score for score in response.json()["steps"]}
+        report = response.json()
+        scores = {score["step_id"]: score for score in report["steps"]}
         assert len(scores) == 30
         assert list(scores) == [step["step_id"] for step in process["steps"]]
         for step_id, score in scores.items():
@@ -94,6 +95,21 @@ def test_scoring_stress_fixture_runs_through_workbench_rules_and_comparison():
         assert scores["approve_exception"]["signals"] == ["long_wait"]
         assert scores["approve_exception"]["final_score"] == 1
 
+        proposed = report["proposed_variant"]
+        assert proposed["comparison"]["as_is"] == process
+        assert proposed["comparison"]["to_be_metrics"]["cycle_minutes"] < data["as_is_metrics"]["cycle_minutes"]
+        overrides = {item["step_id"]: item for item in proposed["scenario"]["step_overrides"]}
+        assert overrides["retype"]["processing_factor"] == 0.8
+        assert overrides["scan"]["human_control"] == scores["scan"]["human_control"]
+        assert overrides["scan"]["processing_factor"] == 0.9
+        assert not {"receive", "check_shape", "approve_exception"}.intersection(overrides)
+        for original, changed in zip(process["steps"], proposed["comparison"]["to_be"]["steps"], strict=True):
+            assert original["waiting_min"] == changed["waiting_min"]
+            assert original["next_steps"] == changed["next_steps"]
+        proposal_url = f"/api/processes/{session_id}/scenario"
+        reapplied = workbench.post(proposal_url, json=proposed["scenario"])
+        assert reapplied.status_code == 200 and reapplied.json() == proposed
+
         scenario = json.loads((FIXTURES / "scoring_stress_to_be.json").read_bytes())
         applied = workbench.post(f"/api/processes/{session_id}/scenario", json=scenario)
         assert applied.status_code == 200
@@ -106,3 +122,13 @@ def test_scoring_stress_fixture_runs_through_workbench_rules_and_comparison():
         ]
         reset = workbench.post(f"/api/processes/{session_id}/reset").json()
         assert reset["to_be"] == reset["as_is"] == process
+
+
+def test_optimized_process_has_no_automatic_timing_proposal():
+    with TestClient(create_rules_app()) as workbench:
+        response = workbench.get("/api/processes/examples")
+        process = next(item for item in response.json() if item["process_id"] == "P003")
+        uploaded = workbench.post("/api/processes", json=process)
+        response = workbench.post("/api/score", json={"session_id": uploaded.json()["session_id"]})
+        assert response.status_code == 200
+        assert response.json()["proposed_variant"] is None

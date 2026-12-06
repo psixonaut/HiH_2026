@@ -560,6 +560,7 @@ button:disabled { background: var(--soft); color: var(--muted); border-color: va
 #report-export .form-actions { margin-block-start: .55rem; }
 #report-print-frame { position: fixed; inset-inline-start: -100vw; width: 1px; height: 1px; border: 0; }
 .context-banner { margin-top: .75rem; background: var(--tint); border: 1px solid var(--border); border-radius: .65rem; padding: .65rem .85rem; }
+#open-proposed-scenario { margin-block-start: .45rem; }
 #savings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .65rem; margin: 1rem 0 0; }
 #savings > div { background: var(--soft); border-radius: .65rem; padding: .7rem .8rem; }
 #savings dt { color: var(--muted); }

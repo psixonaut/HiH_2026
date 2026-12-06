@@ -7,12 +7,14 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from src.app.routes.processes import get_snapshot
+from src.app.routes.processes import AppliedScenario, get_snapshot
 from src.constraints.scoring import MissingHumanControl
 from src.i18n import label
 from src.report.scoring import ScoredStep, ScoringReport, score_with_recovery
 from src.scoring.contract import BaselineTable, ModelRole, ModelStatus, ScoringService
 from src.scoring.mock import MockScoringService
+from src.to_be.comparison import ProcessSnapshot
+from src.to_be.proposal import propose_scenario
 
 
 router = APIRouter(prefix="/api")
@@ -38,6 +40,11 @@ class ScoreResponse(ScoringReport):
     backend: Backend
     simulated_model_status: ModelStatus | None = None
     decision_revision: str | None = None
+    proposed_variant: AppliedScenario | None = None
+
+
+class ChosenStep(ScoredStep):
+    proposed_variant: AppliedScenario | None = None
 
 
 class TechnologyChoice(BaseModel):
@@ -59,6 +66,13 @@ def _read_model_status(service: ScoringService) -> ModelStatus | None:
     except Exception:
         logger.exception("Could not read scoring model status")
         return None
+
+
+def _proposed_variant(snapshot: ProcessSnapshot, report: ScoringReport) -> AppliedScenario | None:
+    scenario = propose_scenario(snapshot.read(), report)
+    if scenario is None:
+        return None
+    return AppliedScenario(scenario=scenario, comparison=snapshot.compare(scenario))
 
 
 @router.get("/score/status")
@@ -100,16 +114,17 @@ def score_process(body: ScoreRequest, request: Request) -> ScoreResponse:
     if revision:
         decisions[body.session_id] = (revision, report)
     return ScoreResponse(steps=report.steps, backend=backend, simulated_model_status=simulated_status,
-                         decision_revision=revision)
+                         decision_revision=revision, proposed_variant=_proposed_variant(snapshot, report))
 
 
 @router.post("/score/choice")
-def choose_technology(body: TechnologyChoice, request: Request) -> ScoredStep:
-    get_snapshot(request, body.session_id)
+def choose_technology(body: TechnologyChoice, request: Request) -> ChosenStep:
+    snapshot = get_snapshot(request, body.session_id)
     record = request.app.state.scoring_decisions.get(body.session_id)
     if record is None or record[0] != body.revision:
         raise HTTPException(status_code=409, detail=label("decisionExpired"))
     try:
-        return record[1].select_technology(body.step_id, body.scorer)
+        chosen = record[1].select_technology(body.step_id, body.scorer)
     except KeyError as error:
         raise HTTPException(status_code=422, detail=label("decisionInvalid")) from error
+    return ChosenStep(**chosen.model_dump(), proposed_variant=_proposed_variant(snapshot, record[1]))

@@ -11,6 +11,7 @@ export function createVariantPanel(labels, formatNumber, fetchRequest) {
   const variants = new Map();
   let session;
   let applied;
+  let proposedName;
   let chartRequest = 0;
 
   function node(tag, text) {
@@ -28,6 +29,7 @@ export function createVariantPanel(labels, formatNumber, fetchRequest) {
   function setProcess(sessionId) {
     session = sessionId;
     variants.clear();
+    proposedName = undefined;
     picker.replaceChildren();
     chartRequest += 1;
     chart.replaceChildren();
@@ -104,6 +106,24 @@ export function createVariantPanel(labels, formatNumber, fetchRequest) {
     }
   }
 
+  function showVariant(name, data) {
+    if (!variants.has(name)) picker.add(new Option(name, name));
+    variants.set(name, structuredClone(data));
+    picker.value = name;
+    byId("variant-summary").hidden = false;
+    renderTable();
+    renderChart();
+  }
+
+  function setProposed(data) {
+    if (!proposedName) {
+      const base = data.scenario.name;
+      proposedName = base;
+      for (let suffix = 2; variants.has(proposedName); suffix++) proposedName = `${base} ${suffix}`;
+    }
+    showVariant(proposedName, data);
+  }
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!applied) return;
@@ -113,15 +133,10 @@ export function createVariantPanel(labels, formatNumber, fetchRequest) {
       nameInput.focus();
       return;
     }
-    variants.set(name, structuredClone(applied));
+    showVariant(name, applied);
     nameInput.value = "";
-    picker.add(new Option(name, name));
-    picker.value = name;
     status.textContent = labels.variantSaved;
-    byId("variant-summary").hidden = false;
-    renderTable();
-    renderChart();
   });
   picker.addEventListener("change", renderChart);
-  return {setProcess, setApplied};
+  return {setProcess, setApplied, setProposed};
 }

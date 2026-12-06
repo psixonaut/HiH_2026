@@ -34,6 +34,7 @@ const issues = byId("issues");
 const scenarioEditor = byId("scenario-editor");
 const scoreButton = byId("run-scoring");
 const rulesButton = byId("run-rules");
+const proposedScenarioButton = byId("open-proposed-scenario");
 const modelPanel = createModelPanel(labels, locale, showStepEvidence);
 const examplesPanel = byId("process-examples");
 const examplesToggle = byId("toggle-examples");
@@ -339,8 +340,10 @@ function renderMetrics(before, after, delta, context, toBe) {
     return step.processing_min === original.processing_min && step.waiting_min === original.waiting_min;
   });
   const scenarioHint = byId("kpi-scenario-hint");
-  scenarioHint.hidden = Boolean(after && !sameTimes);
-  byId("kpi-scenario-status").textContent = after ? labels.kpiUnchangedTimes : labels.kpiBeforeScenario;
+  const isProposal = after && currentScenario?.scenario_id === "proposed-timing-variant";
+  scenarioHint.hidden = Boolean(after && !sameTimes && !isProposal);
+  byId("kpi-scenario-status").textContent = !after ? labels.kpiBeforeScenario
+    : sameTimes ? labels.kpiUnchangedTimes : labels.kpiProposedTimes;
   const banner = byId("comparison-context");
   banner.hidden = !context?.active;
   if (context?.active) {
@@ -593,8 +596,16 @@ async function runScoring(mode) {
     process.evidenceFields = new Set(data.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
     applyEvidenceHighlights();
     renderScores(process.as_is.steps, data);
-    for (const step of data.steps) {
-      if (step.needs_user_decision) copySuggestion(step, {provisional: true});
+    updateProposedScenario(data.proposed_variant);
+    if (data.proposed_variant) {
+      const draft = editedScenario();
+      const editorIsEmpty = byId("export-scenario").hidden && !draft.step_overrides.length
+        && !Object.keys(draft.comparison_context).length;
+      if (editorIsEmpty || currentScenario === process.openedProposal) openProposedScenario();
+    } else {
+      for (const step of data.steps) {
+        if (step.needs_user_decision) copySuggestion(step, {provisional: true});
+      }
     }
     const modelSteps = data.steps.filter(step => step.source === "models").length;
     status.textContent = data.backend === "development_mock" ? labels.scoringReady
@@ -846,7 +857,7 @@ async function chooseTechnology(score, option, revision) {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({session_id: process.session_id, revision, step_id: score.step_id, scorer: option.scorer}),
     });
-    const selected = await response.json();
+    const {proposed_variant, ...selected} = await response.json();
     if (activeProcess !== process || process.scoreReport !== report) return;
     if (!response.ok) {
       status.textContent = typeof selected.detail === "string" ? selected.detail : labels.decisionFailed;
@@ -857,8 +868,13 @@ async function chooseTechnology(score, option, revision) {
     process.evidenceFields = new Set(report.steps.flatMap(step => step.verified_evidence.map(citation => citation.field)));
     applyEvidenceHighlights();
     renderScores(process.as_is.steps, report, selected.step_id);
+    updateProposedScenario(proposed_variant);
     status.textContent = labels.decisionAccepted;
-    copySuggestion(selected);
+    if (proposed_variant && currentScenario === process.openedProposal) {
+      showProposedScenario(proposed_variant);
+    } else if (currentScenario?.scenario_id !== "proposed-timing-variant") {
+      copySuggestion(selected);
+    }
   } catch {
     if (activeProcess === process) status.textContent = labels.decisionFailed;
   } finally {
@@ -976,6 +992,35 @@ function emptyScenario() {
     step_overrides: [],
   };
 }
+
+function updateProposedScenario(proposal) {
+  activeProcess.scoreReport.proposed_variant = proposal;
+  byId("score-proposal").hidden = false;
+  byId("score-proposal-status").textContent = proposal ? labels.proposedVariantReady : labels.proposedVariantNone;
+  proposedScenarioButton.hidden = !proposal;
+  if (proposal) variants.setProposed(proposal);
+}
+
+function openProposedScenario() {
+  const proposal = activeProcess?.scoreReport?.proposed_variant;
+  if (!proposal || openingProcess || scenarioEditor.inert || activeProcess.savingChoice) return;
+  showProposedScenario(proposal);
+}
+
+function showProposedScenario(proposal) {
+  clearTimeout(scenarioTimer);
+  scenarioRequest += 1;
+  renderIssues([], byId("scenario-issues"));
+  showScenarioComparison(proposal);
+  activeProcess.openedProposal = proposal.scenario;
+  renderScenarioEditor();
+  byId("scenario-status").textContent = labels.proposedVariantPreview;
+}
+
+proposedScenarioButton.addEventListener("click", () => {
+  openProposedScenario();
+  byId("scenario-panel").scrollIntoView();
+});
 
 function field(name, control) {
   control.name = name;
@@ -1139,6 +1184,7 @@ function queueScenario() {
   clearTimeout(scenarioTimer);
   scenarioRequest += 1;
   if (!activeProcess || scenarioEditor.inert) return;
+  activeProcess.openedProposal = null;
   const live = byId("live-scenario").checked;
   byId("scenario-status").textContent = live ? labels.scenarioDraft : labels.scenarioManualDraft;
   if (!live) return;
@@ -1185,13 +1231,7 @@ async function submitScenario(body, action = "scenario", live = false) {
       renderMetrics(data.as_is_metrics);
       status.textContent = labels.scenarioReset;
     } else {
-      currentScenario = data.scenario;
-      variants.setApplied(data);
-      byId("export-scenario").hidden = false;
-      const result = data.comparison;
-      renderProcess(result.as_is, result.to_be);
-      renderMetrics(result.as_is_metrics, result.to_be_metrics,
-        {...result.delta, waiting_saved_per_case_min: result.waiting_saved_per_case_min}, result.comparison_context, result.to_be);
+      showScenarioComparison(data);
       status.textContent = labels.scenarioApplied;
     }
     if (live) {
@@ -1208,6 +1248,16 @@ async function submitScenario(body, action = "scenario", live = false) {
       setProcessControlsDisabled(false);
     }
   }
+}
+
+function showScenarioComparison(data) {
+  currentScenario = data.scenario;
+  variants.setApplied(data);
+  byId("export-scenario").hidden = false;
+  const result = data.comparison;
+  renderProcess(result.as_is, result.to_be);
+  renderMetrics(result.as_is_metrics, result.to_be_metrics,
+    {...result.delta, waiting_saved_per_case_min: result.waiting_saved_per_case_min}, result.comparison_context, result.to_be);
 }
 
 byId("scenario-import").addEventListener("submit", async event => {
