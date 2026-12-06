@@ -4,12 +4,42 @@ from fastapi.testclient import TestClient
 from src.app.main import app, create_app
 from src.case_data import load_example_processes
 from src.scoring.contract import Evidence
+from src.scoring.entrypoint import create_rules_app
 from src.scoring.mock import MockScoringService
 from src.scoring.rules_baseline import RulesBaselineService
 from tests.test_process_service import Server, repair_process
 
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize(("name", "description", "expected"), [
+    ("Классифицировать комментарии", "Свободный текст от оператора.", "llm_assistant"),
+    ("Classify support notes", "Unstructured text entered in a web form.", "llm_assistant"),
+    ("Распределить документы по категориям", "Классификация текста по сканам форм.", "ocr_llm_human_review"),
+    ("Проверить документ", "Проверить полноту и содержание документа.", "ocr_llm_human_review"),
+])
+def test_rules_recommendation_distinguishes_text_categorization_from_visual_input(name, description, expected):
+    process = load_example_processes()["P001"]
+    process["process_id"] = "service_note_tech_check"
+    process["steps"][1].update(name=name, description=description)
+    with TestClient(create_rules_app()) as workbench:
+        imported = workbench.post("/api/processes", json=process)
+        assert imported.status_code == 201
+        response = workbench.post("/api/score", json={"session_id": imported.json()["session_id"]})
+        assert response.status_code == 200
+        report = response.json()
+        step = report["steps"][1]
+        assert step["recommended_technology"] == expected
+        assert step["source"] == "rules_fallback" and step["human_control_required"]
+        assert step["score"] == step["rules_baseline"]
+        assert any(c["field"] == "steps[1].description" and c["quote"] == description for c in step["verified_evidence"])
+        if expected == "llm_assistant":
+            assert "подтверждает её до маршрутизации" in step["human_control"]
+            variant = report["proposed_variant"]
+            override = next(item for item in variant["scenario"]["step_overrides"] if item["step_id"] == step["step_id"])
+            assert override["technology"] == expected and override["human_control"] == step["human_control"]
+            assert variant["comparison"]["as_is"] == process
 
 
 @pytest.mark.parametrize("failure", ["invalid_output", "timeout", "unverified_evidence"])
