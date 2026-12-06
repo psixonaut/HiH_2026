@@ -470,7 +470,7 @@ async function loadExamples() {
       button.dataset.exampleId = example.process_id;
       button.disabled = openingProcess || scenarioEditor.inert;
       const ticket = element("span", example.process_id);
-      ticket.className = "sticker";
+      ticket.className = "example-ticket";
       const name = element("strong", example.name);
       const count = element("span", stepsCount(example.steps.length));
       count.className = "example-count";

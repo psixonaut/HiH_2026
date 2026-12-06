@@ -155,18 +155,6 @@
         <p id="score-source-language" hidden></p>
         <p class="mock-notice" id="mock-notice" data-label="developmentMock" hidden></p>
         <p id="score-status" role="status"></p>
-        <div id="score-results" hidden>
-          <div class="context-banner" id="score-proposal" hidden>
-            <p id="score-proposal-status" role="status"></p>
-            <button type="button" class="secondary-button" id="open-proposed-scenario" data-label="proposedVariantOpen" data-process-control hidden></button>
-          </div>
-          <div class="score-filters">
-            <label><span data-label="scoreFilterPolicy"></span><select id="score-filter-policy"></select></label>
-            <label><span data-label="scoreFilterProblem"></span><select id="score-filter-problem"></select></label>
-          </div>
-          <p id="score-filter-empty" role="status" data-label="scoreFilterEmpty" hidden></p>
-          <ol id="step-scores" class="step-scores"></ol>
-        </div>
         <details class="model-panel" id="model-panel" data-phase="idle">
           <summary id="model-panel-title" data-label="modelPanelTitle"></summary>
           <div class="model-panel-body">
@@ -174,6 +162,7 @@
               <span data-label="modelPanelStep"></span>
               <select id="model-panel-step"></select>
             </label>
+            <p class="model-panel-pending" id="model-panel-pending" data-label="modelPanelPending" hidden></p>
             <div class="model-panel-votes" id="model-panel-votes"></div>
             <div class="model-panel-footer">
               <p data-label="scoreScale"></p>
@@ -200,6 +189,18 @@
             </details>
           </div>
         </details>
+        <div id="score-results" hidden>
+          <div class="context-banner" id="score-proposal" hidden>
+            <p id="score-proposal-status" role="status"></p>
+            <button type="button" class="secondary-button" id="open-proposed-scenario" data-label="proposedVariantOpen" data-process-control hidden></button>
+          </div>
+          <div class="score-filters">
+            <label><span data-label="scoreFilterPolicy"></span><select id="score-filter-policy"></select></label>
+            <label><span data-label="scoreFilterProblem"></span><select id="score-filter-problem"></select></label>
+          </div>
+          <p id="score-filter-empty" role="status" data-label="scoreFilterEmpty" hidden></p>
+          <ol id="step-scores" class="step-scores"></ol>
+        </div>
       </div>
     </section>
     <section class="panel scenario-panel" id="scenario-panel" aria-labelledby="scenario-title" hidden>

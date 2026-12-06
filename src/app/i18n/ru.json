@@ -148,7 +148,8 @@
   "scoringDataMissing": "Данные пока недоступны.",
   "scoringHealthFailed": "Не удалось получить сведения об оценщике.",
   "modelHealth": "Состояние моделей",
-  "modelPanelTitle": "Как получена оценка",
+  "modelPanelTitle": "Оценки моделей и правил",
+  "modelPanelPending": "Оценки появятся после завершения анализа.",
   "modelPanelStep": "Шаг процесса",
   "modelPanelShowStep": "Показать оценки этого шага",
   "disagreementTitle": "Оценки на общей шкале",
@@ -156,7 +157,6 @@
   "modelPanelVoteDetails": "Уверенность {confidence} · доля проверенных цитат {evidence}",
   "modelPanelStates": {
     "idle": "Ожидает запуска",
-    "pending": "Ожидаем итог запроса",
     "ready": "Оценки нет",
     "failed": "Результат недоступен",
     "unconfigured": "Оценщик не подключён"
