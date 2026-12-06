@@ -1,0 +1,421 @@
+{
+  "process_id": "synthetic_repair_returns_stress",
+  "name": "Гарантийный возврат и ремонт промышленного оборудования",
+  "description": "Синтетический линейный маршрут обработки гарантийного возврата от регистрации до архива. Все переходы относятся к одному экземпляру процесса. Данные не относятся к реальным компаниям, клиентам или изделиям.",
+  "monthly_volume": 1500,
+  "hourly_cost_rub": 1325.5,
+  "steps": [
+    {
+      "step_id": "receive",
+      "name": "Принять заявку из личного кабинета",
+      "role": "Сервис",
+      "action_type": "data_entry",
+      "processing_min": 1,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "description": "Портал уже проверяет обязательные поля и автоматически создаёт запись.",
+      "next_steps": [
+        "retype"
+      ]
+    },
+    {
+      "step_id": "retype",
+      "name": "Перенести поля в локальный реестр",
+      "role": "Оператор",
+      "action_type": "data_entry",
+      "processing_min": 8,
+      "waiting_min": 35,
+      "automation_policy": "allow",
+      "error_rate": 0.0499,
+      "description": "Оператор вручную копирует номер, дату и код изделия из уже структурированной заявки.",
+      "next_steps": [
+        "check_shape"
+      ]
+    },
+    {
+      "step_id": "check_shape",
+      "name": "Проверить формат номера заявки",
+      "role": "Сервис",
+      "action_type": "rule_check",
+      "processing_min": 0,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "description": "Входные данные автоматически проверяются по опубликованной маске номера.",
+      "next_steps": [
+        "lookup"
+      ]
+    },
+    {
+      "step_id": "lookup",
+      "name": "Найти отгрузку в двух системах",
+      "role": "Диспетчер",
+      "action_type": "data_lookup",
+      "processing_min": 9,
+      "waiting_min": 30,
+      "automation_policy": "allow",
+      "error_rate": 0.02,
+      "description": "Поиск выполняют вручную по одному и тому же идентификатору, доступному через API обеих систем.",
+      "next_steps": [
+        "fixed_warranty"
+      ]
+    },
+    {
+      "step_id": "fixed_warranty",
+      "name": "Сверить срок гарантии",
+      "role": "Специалист",
+      "action_type": "rule_check",
+      "processing_min": 10,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0.05,
+      "description": "Условие фиксировано: дата обращения не позже даты окончания гарантии по договору.",
+      "next_steps": [
+        "scan"
+      ]
+    },
+    {
+      "step_id": "scan",
+      "name": "Извлечь поля из сканов актов",
+      "role": "Документовед",
+      "action_type": "document_analysis",
+      "processing_min": 42,
+      "waiting_min": 75,
+      "automation_policy": "human_review",
+      "error_rate": 0.08,
+      "description": "На сканах встречаются рукописные исправления. Документовед сверяет серийный номер и дату с оригиналом и подтверждает значения.",
+      "next_steps": [
+        "reconcile_serial"
+      ]
+    },
+    {
+      "step_id": "reconcile_serial",
+      "name": "Разобрать расхождения серийных номеров",
+      "role": "Документовед",
+      "action_type": "document_analysis",
+      "processing_min": 15,
+      "waiting_min": 0,
+      "automation_policy": "human_review",
+      "error_rate": 0.1,
+      "description": "Запись «S/N: 0O-17» может содержать букву O вместо цифры 0. Документовед подтверждает совпадение по акту и фото шильдика.",
+      "next_steps": [
+        "sort_photos"
+      ]
+    },
+    {
+      "step_id": "sort_photos",
+      "name": "Разнести примечания к фотографиям по папкам",
+      "role": "Оператор",
+      "action_type": "document_analysis",
+      "processing_min": 14,
+      "waiting_min": 30,
+      "automation_policy": "allow",
+      "description": "По короткому свободному тексту примечания нужно определить папку: «шильдик», «упаковка» или «повреждение». Ошибочную раскладку можно исправить, результат не влияет на решение о ремонте.",
+      "next_steps": [
+        "safety_hold"
+      ]
+    },
+    {
+      "step_id": "safety_hold",
+      "name": "Разрешить перемещение повреждённого изделия",
+      "role": "Инженер по безопасности",
+      "action_type": "approval",
+      "processing_min": 10,
+      "waiting_min": 120,
+      "automation_policy": "manual_only",
+      "error_rate": 0.01,
+      "description": "Инженер осматривает изделие на месте и лично разрешает его перемещение.",
+      "next_steps": [
+        "physical_inspection"
+      ]
+    },
+    {
+      "step_id": "physical_inspection",
+      "name": "Осмотреть корпус и пломбы",
+      "role": "Техник",
+      "action_type": "expert_judgment",
+      "processing_min": 9,
+      "waiting_min": 0,
+      "automation_policy": "manual_only",
+      "next_steps": [
+        "merge_sensor"
+      ]
+    },
+    {
+      "step_id": "merge_sensor",
+      "name": "Собрать показания испытательного стенда",
+      "role": "Техник",
+      "action_type": "data_lookup",
+      "processing_min": 6,
+      "waiting_min": 60,
+      "automation_policy": "allow",
+      "error_rate": 0.14,
+      "description": "Техник выгружает ток, вибрацию и температуру из систем с API, затем объединяет файлы по номеру испытания.",
+      "next_steps": [
+        "predict_fault"
+      ]
+    },
+    {
+      "step_id": "predict_fault",
+      "name": "Определить вероятный класс неисправности",
+      "role": "Инженер-диагност",
+      "action_type": "expert_judgment",
+      "processing_min": 95,
+      "waiting_min": 10,
+      "automation_policy": "human_review",
+      "error_rate": 0.12,
+      "description": "Класс повторяющейся неисправности определяют по совместным временным рядам тока, вибрации и температуры. Есть архив размеченных испытаний с подтверждёнными ремонтами. Одиночные пороги и шаблоны смешивают классы с одинаковыми средними значениями. Инженер проверяет прогноз по протоколу стенда и утверждает диагноз.",
+      "next_steps": [
+        "edge_case"
+      ]
+    },
+    {
+      "step_id": "edge_case",
+      "name": "Разобрать случай с несколькими причинами",
+      "role": "Старший инженер",
+      "action_type": "expert_judgment",
+      "processing_min": 18,
+      "waiting_min": 90,
+      "automation_policy": "human_review",
+      "error_rate": 0.03,
+      "description": "Инженер сопоставляет следы удара, журнал эксплуатации и протокол стенда. Он подписывает вывод и несёт ответственность за спорное решение.",
+      "next_steps": [
+        "price_parts"
+      ]
+    },
+    {
+      "step_id": "price_parts",
+      "name": "Подобрать цены расходников",
+      "role": "Сметчик",
+      "action_type": "rule_check",
+      "processing_min": 6,
+      "waiting_min": 15,
+      "automation_policy": "allow",
+      "error_rate": 0.07,
+      "description": "Коды деталей однозначно сопоставляются с утверждённым прайс-листом. Сейчас сметчик ищет строки вручную.",
+      "next_steps": [
+        "approve_exception"
+      ]
+    },
+    {
+      "step_id": "approve_exception",
+      "name": "Утвердить нестандартный ремонт",
+      "role": "Руководитель",
+      "action_type": "approval",
+      "processing_min": 12,
+      "waiting_min": 480,
+      "automation_policy": "manual_only",
+      "error_rate": 0.02,
+      "description": "Одобрение даёт только руководитель. Основная задержка возникает из-за одной очереди согласования в конце смены.",
+      "next_steps": [
+        "dispatch"
+      ]
+    },
+    {
+      "step_id": "dispatch",
+      "name": "Разослать задания ремонтным участкам",
+      "role": "Координатор",
+      "action_type": "notification",
+      "processing_min": 4,
+      "waiting_min": 25,
+      "automation_policy": "allow",
+      "error_rate": 0.02,
+      "description": "Участок выбирается по таблице кодов неисправностей, сообщение заполняется из полей заявки по действующему шаблону.",
+      "next_steps": [
+        "reserve"
+      ]
+    },
+    {
+      "step_id": "reserve",
+      "name": "Зарезервировать комплектующие",
+      "role": "Сервис",
+      "action_type": "data_entry",
+      "processing_min": 1.01,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "description": "Сервис резервирует детали и пишет результат в реестр без участия сотрудника.",
+      "next_steps": [
+        "supplier_terms"
+      ]
+    },
+    {
+      "step_id": "supplier_terms",
+      "name": "Сверить условия возврата у поставщика",
+      "role": "Специалист",
+      "action_type": "document_analysis",
+      "processing_min": 12,
+      "waiting_min": 90,
+      "automation_policy": "human_review",
+      "error_rate": 0.06,
+      "description": "Документы содержат разные формулировки исключений. Специалист сверяет исходные пункты договора и письменно утверждает условия.",
+      "next_steps": [
+        "vendor_code"
+      ]
+    },
+    {
+      "step_id": "vendor_code",
+      "name": "Сопоставить коды поставщика с внутренним каталогом",
+      "role": "Снабженец",
+      "action_type": "data_lookup",
+      "processing_min": 5,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0.03,
+      "description": "Идентификаторы уже хранятся в таблице соответствий. Снабженец повторно ищет и копирует строки.",
+      "next_steps": [
+        "draft_summary"
+      ]
+    },
+    {
+      "step_id": "draft_summary",
+      "name": "Подготовить объяснение клиенту",
+      "role": "Аналитик",
+      "action_type": "reporting",
+      "processing_min": 22,
+      "waiting_min": 14,
+      "automation_policy": "human_review",
+      "error_rate": 0.05,
+      "description": "Пояснение собирают из структурированных причин и короткого комментария инженера. Аналитик сверяет все утверждения с протоколом и утверждает текст.",
+      "next_steps": [
+        "reconcile_total"
+      ]
+    },
+    {
+      "step_id": "reconcile_total",
+      "name": "Сверить суммы акта и сметы",
+      "role": "Бухгалтер",
+      "action_type": "rule_check",
+      "processing_min": 7,
+      "waiting_min": 5,
+      "automation_policy": "allow",
+      "error_rate": 0.0499,
+      "description": "Действует фиксированное правило сверки: сумма строк с учётом скидки должна совпасть с итогом сметы.",
+      "next_steps": [
+        "duplicate_entry"
+      ]
+    },
+    {
+      "step_id": "duplicate_entry",
+      "name": "Повторно внести итог в складскую систему",
+      "role": "Оператор",
+      "action_type": "data_entry",
+      "processing_min": 6,
+      "waiting_min": 50,
+      "automation_policy": "allow",
+      "error_rate": 0.03,
+      "description": "Итог из реестра вручную переносят в старую складскую систему. У неё нет API и пакетного импорта, но форма стабильна, поля фиксированы, а ввод можно повторить.",
+      "next_steps": [
+        "send_customer"
+      ]
+    },
+    {
+      "step_id": "send_customer",
+      "name": "Отправить уведомление о готовности",
+      "role": "Оператор",
+      "action_type": "notification",
+      "processing_min": 8,
+      "waiting_min": 25,
+      "automation_policy": "allow",
+      "error_rate": 0.06,
+      "description": "Текст почти всегда одинаков и содержит только номер заявки, статус и стандартное окно выдачи.",
+      "next_steps": [
+        "service_with_errors"
+      ]
+    },
+    {
+      "step_id": "service_with_errors",
+      "name": "Загрузить квитанцию на портал",
+      "role": "Сервис",
+      "action_type": "data_entry",
+      "processing_min": 1,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0.05,
+      "description": "Сервис уже загружает файлы. При заполненной квоте не повторяет попытку после освобождения места.",
+      "next_steps": [
+        "publish_status"
+      ]
+    },
+    {
+      "step_id": "publish_status",
+      "name": "Опубликовать итоговый статус",
+      "role": "Сервис",
+      "action_type": "notification",
+      "processing_min": 0.4,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "description": "Портал уже автоматически публикует код статуса и стандартное сообщение.",
+      "next_steps": [
+        "review_release"
+      ]
+    },
+    {
+      "step_id": "review_release",
+      "name": "Лично проверить готовность к выдаче",
+      "role": "Мастер",
+      "action_type": "expert_judgment",
+      "processing_min": 0.25,
+      "waiting_min": 0,
+      "automation_policy": "manual_only",
+      "description": "Мастер сверяет пломбу и фиксирует своё подтверждение в журнале.",
+      "next_steps": [
+        "normalize_archive"
+      ]
+    },
+    {
+      "step_id": "normalize_archive",
+      "name": "Преобразовать отметку в архивный формат",
+      "role": "Техник",
+      "action_type": "data_entry",
+      "processing_min": 2,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 1,
+      "description": "Текущий ручной ввод использует код старого формата. Архив отклоняет каждую запись; таблица преобразования форматов известна.",
+      "next_steps": [
+        "archive_queue"
+      ]
+    },
+    {
+      "step_id": "archive_queue",
+      "name": "Дождаться запуска архивного пакета",
+      "role": "Сервис",
+      "action_type": "other",
+      "processing_min": 0,
+      "waiting_min": 30,
+      "automation_policy": "allow",
+      "description": "Пакет запускается по расписанию. Шаг содержит только ожидание.",
+      "next_steps": [
+        "log"
+      ]
+    },
+    {
+      "step_id": "log",
+      "name": "Записать историю изменений",
+      "role": "Сервис",
+      "action_type": "reporting",
+      "processing_min": 0.2,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "description": "История автоматически дополняется записью из журнала событий.",
+      "next_steps": [
+        "close"
+      ]
+    },
+    {
+      "step_id": "close",
+      "name": "Закрыть обработанную заявку",
+      "role": "Сервис",
+      "action_type": "other",
+      "processing_min": 0,
+      "waiting_min": 0,
+      "automation_policy": "allow",
+      "error_rate": 0,
+      "next_steps": []
+    }
+  ]
+}
