@@ -44,7 +44,8 @@ def chat_response(content):
 class Server:
     """Return controlled independent votes over LMStudioClient's real HTTP protocol."""
 
-    def __init__(self):
+    def __init__(self, *, open_control_scorer=None):
+        self.open_control_scorer = open_control_scorer
         self.ids = {r: m.api_id for r, m in load_small_models().items()}
         self.ids["arbiter"] = "test-arbiter"
         self.requests = []
@@ -65,7 +66,7 @@ class Server:
             return httpx.Response(503)
         if self.failure == "timeout":
             raise httpx.ReadTimeout("test timeout", request=request)
-        if self.failure == "invalid_output":
+        if self.failure == "invalid_output" or (self.failure == "invalid_arbiter" and role == "arbiter"):
             return chat_response("truncated")
 
         if role == "arbiter" and "response_format" not in body:
@@ -73,9 +74,7 @@ class Server:
         second = role == "scorer_2"
         manual = step["step_id"] == "release" and second
         score = 0.30 if second else 0.20
-        if manual:
-            score = 0.95
-        elif role == "arbiter":
+        if role == "arbiter":
             score = 0.35
         vote = {
             "step_id": step["step_id"], "score": score, "confidence": 0.5 if second else 0.9,
@@ -91,6 +90,9 @@ class Server:
                           "quote": "absent" if self.failure == "unverified_evidence" else step["action_type"],
                           "supports": "human-needed" if manual else "AI-suitable"}],
         }
+        if step["step_id"] == "open" and role == self.open_control_scorer:
+            vote["human_control"] = "Диспетчер сверяет код заказа."
+            vote["human_task"] = vote["human_control"]
         if self.failure == "coherence_conflict" and role == "scorer_2" and step["step_id"] == "open":
             vote.update(score=0.2, software_task=None, human_task="Диспетчер вручную вводит код.",
                         recommended_technology="manual")
@@ -103,7 +105,7 @@ class Server:
         return ProcessScoringService(client=client, arbiter_id=self.ids["arbiter"])
 
 
-def test_process_api_returns_ordered_live_results_and_accepts_a_verified_choice():
+def test_process_api_returns_one_verified_plan_and_preserves_independent_votes():
     process = repair_process()
     server = Server()
     app = create_app(scoring_service=server.service(), fallback_service=RulesBaselineService())
@@ -127,17 +129,66 @@ def test_process_api_returns_ordered_live_results_and_accepts_a_verified_choice(
         assert not inspected["raw_scores"] and not notified["raw_scores"]
         assert all(step_id not in {"inspect", "notify"} for _, step_id in server.requests)
         assert released["resolved_by"] == "arbiter" and released["final_score"] == 0.35
-        assert released["needs_user_decision"] and released["human_control"]
-        assert set(released["raw_scores"]) == {"scorer_1", "scorer_2", "arbiter"}
-        decision = client.post("/api/score/choice", json={
-            "session_id": session_id, "revision": report["decision_revision"],
-            "step_id": "release", "scorer": "scorer_2",
-        })
-        assert decision.status_code == 200
-        assert decision.json()["recommended_technology"] == "manual"
+        assert not released["needs_user_decision"] and released["technology_options"] == []
+        assert released["human_control_required"] and released["human_control"] == "Приёмщик сверяет поля акта."
+        assert released["recommended_technology"] == "rules_api"
+        assert released["raw_scores"]["scorer_1"]["score"] == opened["raw_scores"]["scorer_1"]["score"]
+        assert released["raw_scores"]["scorer_2"]["score"] == opened["raw_scores"]["scorer_2"]["score"]
+        assert released["raw_scores"]["scorer_1"]["recommended_technology"] == "rules_api"
+        assert released["raw_scores"]["scorer_2"]["recommended_technology"] == "manual"
+        assert released["raw_scores"]["arbiter"]["recommended_technology"] == "rules_api"
+        assert report["decision_revision"] is None
+        variants = report["proposed_variant"]["scenario"]["step_overrides"]
+        release_variant, = [item for item in variants if item["step_id"] == "release"]
+        assert release_variant["technology"] == released["recommended_technology"]
+        assert release_variant["human_control"] == released["human_control"]
+        assert release_variant["rationale"] == released["rationale"]
         assert client.post(f"/api/processes/{session_id}/reset").json()["as_is"] == process
     for row in report["steps"]:
         assert verify_evidence(process, row["step_id"], row["verified_evidence"]).evidence_quality == 1
+
+
+@pytest.mark.parametrize("open_control_scorer,expected_control", [
+    ("scorer_1", "Диспетчер сверяет код заказа."),
+    ("scorer_2", None),
+])
+def test_allow_report_and_to_be_keep_only_the_selected_plans_control(open_control_scorer, expected_control):
+    server = Server(open_control_scorer=open_control_scorer)
+    process = repair_process()
+    process["steps"] = [dict(process["steps"][0], next_steps=[])]
+    with TestClient(create_app(scoring_service=server.service())) as client:
+        session_id = client.post("/api/processes", json=process).json()["session_id"]
+        response = client.post("/api/score", json={"session_id": session_id})
+    assert response.status_code == 200
+    report = response.json()
+    step, = report["steps"]
+    assert step["resolved_by"] == "arbiter" and step["recommended_technology"] == "rules_api"
+    assert step["human_control"] == expected_control
+    assert step["human_control_required"] is bool(expected_control)
+    assert not step["needs_user_decision"] and step["technology_options"] == []
+    change, = report["proposed_variant"]["scenario"]["step_overrides"]
+    assert change.get("human_control") == expected_control
+    assert change["technology"] == step["recommended_technology"]
+
+
+def test_failed_arbiter_publishes_one_identified_rules_proposal_with_review():
+    process = repair_process()
+    server = Server()
+    server.failure = "invalid_arbiter"
+    service = server.service()
+    with TestClient(create_app(scoring_service=service, fallback_service=service.baseline)) as client:
+        session_id = client.post("/api/processes", json=process).json()["session_id"]
+        response = client.post("/api/score", json={"session_id": session_id})
+    assert response.status_code == 200
+    report = response.json()
+    released = next(step for step in report["steps"] if step["step_id"] == "release")
+    assert released["source"] == released["resolved_by"] == "rules_fallback"
+    assert released["model_issues"]["arbiter"] == "invalid_output"
+    assert released["needs_human_review"] and released["review_reason"] and released["fallback_reason"]
+    assert released["human_control_required"] and released["human_control"]
+    assert set(released["raw_scores"]) == {"scorer_1", "scorer_2"}
+    assert not released["needs_user_decision"] and released["technology_options"] == []
+    assert report["decision_revision"] is None
 
 
 @pytest.mark.parametrize("failure", ["unavailable", "timeout", "invalid_output", "unverified_evidence"])

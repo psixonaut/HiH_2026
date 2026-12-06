@@ -58,12 +58,23 @@ def test_weighted_consensus_uses_inclusive_minimum_and_preserves_input(baseline)
     assert result.rationale == right.rationale and baseline.resolved_by == "rules_fallback"
 
 
-def test_same_numeric_vote_offers_both_technologies_and_named_control_in_report(baseline):
+@pytest.mark.parametrize("second_technology, second_control", [
+    ("manual", "Специалист сверяет документы."),
+    ("llm_assistant", None),
+])
+def test_equal_scores_route_plan_mismatch_to_one_binding_decision(baseline, second_technology, second_control):
     left = vote(0.2, technology="llm_assistant")
-    right = vote(0.2, technology="manual", control=None)
-    result = resolve(baseline, left, right)
-    assert result.needs_user_decision and result.recommended_technology == baseline.recommended_technology
-    assert result.human_control and result.resolved_by == "consensus"
+    right = vote(0.2, technology=second_technology, control=second_control)
+
+    def decide(options, rounds, can_revise):
+        assert options == {"scorer_1": left, "scorer_2": right}
+        assert not rounds and can_revise
+        return Decision("scorer_1", left)
+
+    result = resolve(baseline, left, right, decide)
+    assert result.resolved_by == "arbiter" and result.selected_id == "scorer_1"
+    assert not result.needs_user_decision and not result.technology_options
+    assert result.raw_scores == {"scorer_1": left.raw_score, "scorer_2": right.raw_score, "arbiter": left.raw_score}
 
     class WithResolution(RulesBaselineService):
         def score_process(self, process, cfg):
@@ -73,12 +84,26 @@ def test_same_numeric_vote_offers_both_technologies_and_named_control_in_report(
 
     report = build_scoring_report(ProcessSnapshot.capture(load_example_processes()["P001"]), WithResolution())
     step = report.steps[1]
-    assert step.needs_user_decision and step.human_control_required
-    assert [(option.scorer, option.reason, option.verified_evidence) for option in step.technology_options] == [
-        ("scorer_1", left.rationale, left.verified_evidence), ("scorer_2", right.rationale, right.verified_evidence)
-    ]
-    chosen = report.select_technology("s2", "scorer_1")
-    assert chosen.recommended_technology == "llm_assistant" and chosen.human_control == left.human_control
+    assert not step.needs_user_decision and not step.technology_options
+    assert step.recommended_technology == "llm_assistant" and step.human_control == left.human_control
+    assert step.human_control_required
+
+
+def test_arbiter_can_select_the_plan_without_an_optional_control(baseline):
+    left = vote(0.2)
+    right = vote(0.2, control=None)
+    allowed = baseline.model_copy(update={"automation_policy": "allow", "human_control": None})
+    result = resolve(allowed, left, right, lambda *_: Decision("scorer_2", right))
+    assert result.resolved_by == "arbiter" and result.selected_id == "scorer_2"
+    assert result.human_control is None and not result.needs_user_decision
+
+
+def test_control_wording_does_not_trigger_arbitration(baseline):
+    left = vote(0.2, confidence=0.8, control="Специалист проверяет значения.")
+    right = vote(0.2, control="Исполнитель подтверждает поля.")
+    agreed = resolve(baseline, left, right)
+    assert agreed.resolved_by == "consensus" and agreed.human_control == right.human_control
+    assert not agreed.technology_options and not agreed.needs_user_decision
 
 
 def test_disagreement_boundary_and_distant_arbiter_keep_separate_evidence(baseline):
@@ -141,22 +166,29 @@ def test_conflict_zeroes_only_effective_weight_and_independent_arbiter_can_adopt
     assert result.coherence_conflict and result.coherence_conflict_roles == ["scorer_1"]
     assert result.model_issues == {"scorer_1": "timeout"}
     assert result.human_task == left.human_task and result.software_task is None
-    assert result.technology_options[0].coherence_conflict
-    assert result.technology_options[0].human_task == left.human_task
+    assert not result.technology_options and not result.needs_user_decision
+    assert result.initial_attempts["scorer_1"].vote == left
     assert not result.arbitration.vote.coherence_conflict
     assert result.arbitration.arbiter_assessment.human_task == assessment.human_task
 
 
-def test_work_split_follows_selected_plan_and_stays_empty_for_provisional_baseline(baseline):
+def test_failed_plan_mismatch_uses_one_baseline_and_retains_initial_evidence(baseline):
     left = vote(0.2, confidence=0.8).model_copy(update={"software_task": "Сопоставить значения."})
     right = vote(0.3).model_copy(update={"software_task": "Проверить поля.", "human_task": "Разобрать исключения."})
     agreed = resolve(baseline, left, right)
     assert (agreed.software_task, agreed.human_task) == (right.software_task, right.human_task)
     right.raw_score = right.raw_score.model_copy(update={"recommended_technology": "llm_assistant"})
-    provisional = resolve(baseline, left, right)
-    assert provisional.needs_user_decision and not provisional.coherence_conflict
-    assert provisional.software_task is None and provisional.human_task is None
-    assert [option.software_task for option in provisional.technology_options] == [left.software_task, right.software_task]
+
+    def failed(*args):
+        raise ModelCallError("timeout", "Ответ арбитра не получен.")
+
+    fallback = resolve(baseline, left, right, failed)
+    assert fallback.resolved_by == "rules_fallback" and fallback.needs_human_review
+    assert fallback.recommended_technology == baseline.recommended_technology
+    assert fallback.score == baseline.score and fallback.verified_evidence == baseline.verified_evidence
+    assert fallback.initial_attempts["scorer_1"].vote == left
+    assert fallback.initial_attempts["scorer_2"].vote == right
+    assert not fallback.needs_user_decision and not fallback.technology_options
 
 
 def test_conflicted_review_is_traceable_and_does_not_authorize_new_work_split(baseline):

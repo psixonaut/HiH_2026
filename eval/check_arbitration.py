@@ -7,6 +7,7 @@ import sys
 
 from src.analysis.classic_ml import assess_classic_ml
 from src.analysis.diagnostics import diagnose_process
+from src.analysis.text_categorization import refine_text_categorization
 from src.analysis.verdicts import assess_verdict
 from src.constraints.scoring import apply_scoring_policy
 from src.scoring.arbiter_lm import DisputeCallbacks
@@ -156,9 +157,10 @@ def evaluate(args):
         initial_source = "recorded" if args.initial_votes else "live"
     arbitration = result.arbitration
     arbiter_assessment = arbitration.arbiter_assessment if arbitration else None
-    selected_proposal = arbitration.selected_proposal if arbitration else None
-    adjusted, _ = assess_classic_ml(process, step, result, baseline.signals, result.why_not_simpler)
-    keep_control = result.needs_user_decision or step["automation_policy"] == "human_review"
+    selected_proposal = arbitration.selected_proposal if arbitration else initial.get(result.selected_id)
+    recommendation = refine_text_categorization(step, result)
+    adjusted, _ = assess_classic_ml(process, step, recommendation, baseline.signals, result.why_not_simpler)
+    keep_control = result.source == "models" and bool(result.human_control)
     checked = apply_scoring_policy(step, adjusted, keep_control=keep_control)
     return {
         "step_id": args.step, "initial_source": initial_source,
@@ -184,6 +186,7 @@ def evaluate(args):
                           "verified_evidence": [e.model_dump() for e in arbiter_assessment.verified_evidence]}
                          if arbiter_assessment else None),
         "score_after_policy": checked.final_score, "technology": checked.recommended_technology,
+        "rationale": checked.rationale,
         "verdict": assess_verdict(step, checked).verdict, "human_control": checked.human_control,
         "technology_user_choice": result.technology_user_choice, "control_user_choice": result.control_user_choice,
         "needs_user_decision": result.needs_user_decision, "needs_human_review": checked.needs_human_review,

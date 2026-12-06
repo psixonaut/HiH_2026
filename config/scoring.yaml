@@ -1,7 +1,7 @@
 # Thresholds are hypotheses. Document and disclose them.
 score_range: [0.0, 1.0]        # 0 = can be automated, 1 = human only
 
-disagreement_threshold: 0.25   # |score_1 - score_2| >= this -> arbiter (agree if below)
+disagreement_threshold: 0.25   # a gap at or above this value requires arbitration (see section 5.4)
 
 arbitration:
   max_revision_rounds: 3       # one round = both scorers review one new work proposal
@@ -105,9 +105,8 @@ classic_ml:                    # DECIDED (Q14): valid but a last resort; code ga
   cost_note_ru: "Требуются исторические данные, обучение и сопровождение модели; стоимость внедрения не учтена."
   label_ru: "крайняя мера, самый сложный вариант"
 
-technology_mismatch:           # DECIDED (Q10): the app user decides
-  mode: user_decides
-  provisional_default: arbiter_else_rules_baseline
+technology_mismatch:           # Compatibility for older reports with a user-selectable plan.
+  # The current live scorer resolves mismatches through arbitration before reporting.
   keep_human_control_if_either_requires: true
 
 policy_rules:

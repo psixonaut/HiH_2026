@@ -55,10 +55,12 @@ classic_ml_expectations:    # Q14: a last resort
   rules_baseline_never_proposes_classic_ml: true
   public_examples_recommend_classic_ml: false   # P001-P003 have simpler fits for every step
   requires: [policy_not_manual_only, heavy_active_or_high_error_rate_signal, volume_at_least_min, why_not_simpler_present]
-technology_mismatch_expectations:   # Q10: two scorers with different technologies
-  needs_user_decision: true
-  options_shown: all_proposed
-  human_control_kept_if_either_requires: true
+technology_mismatch_expectations:   # Q10: different technologies or disagreement on requiring a check
+  resolution_on_mismatch: arbiter
+  on_arbiter_failure: {resolved_by: rules_fallback, needs_human_review: true}
+  needs_user_decision: false
+  technology_options: []
+  human_review_policy_preserves_control: true
 
 coherence_expectations:     # Q17
   low_score_without_software_task: conflict

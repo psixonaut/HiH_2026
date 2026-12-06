@@ -53,20 +53,15 @@ def _consensus(votes: dict[SmallRole, ParsedVote], settings: dict) -> float | No
     if len(votes) != 2:
         return None
     first, second = votes.values()
+    if (first.raw_score.recommended_technology != second.raw_score.recommended_technology
+            or bool(first.human_control) != bool(second.human_control)):
+        return None
     scores = [Decimal(str(v.raw_score.score)) for v in (first, second)]
     weights = [_weight(v) for v in (first, second)]
     if (min(weights) <= 0 or min(weights) < Decimal(str(settings["consensus"]["min_weight"]))
             or abs(scores[0] - scores[1]) >= Decimal(str(settings["disagreement_threshold"]))):
         return None
     return float(sum(s * w for s, w in zip(scores, weights)) / sum(weights))
-
-
-def _option(role: ModelRole, vote: ParsedVote) -> ScorerOption:
-    return ScorerOption(scorer=role, technology=vote.raw_score.recommended_technology,
-                        reason=vote.rationale, verified_evidence=vote.verified_evidence,
-                        human_control=vote.human_control, why_not_simpler=vote.why_not_simpler,
-                        software_task=vote.software_task, human_task=vote.human_task,
-                        coherence_conflict=vote.coherence_conflict)
 
 
 def _proposal(vote: ParsedVote) -> dict:
@@ -98,7 +93,7 @@ def _review_reason(result: ArbitrationResult, votes: dict[SmallRole, ParsedVote]
 def resolve_step(
     baseline: StepScore, attempts: dict[SmallRole, Attempt], *, callbacks: DisputeCallbacks, settings: dict,
 ) -> ResolvedStep:
-    """Resolve the numerical score, preserving independent technology choices and failure provenance."""
+    """Return one evidenced plan while keeping the independent votes and any arbitration trace."""
     values = baseline.model_dump()
     issues = {role: row.issue for role, row in attempts.items() if row.issue}
     votes = {}
@@ -122,19 +117,14 @@ def resolve_step(
         if vote.coherence_correction_issue and role not in issues:
             issues[role] = vote.coherence_correction_issue
 
-    technology_mismatch = len({v.raw_score.recommended_technology for v in votes.values()}) > 1
-    control_mismatch = len({bool(v.human_control) for v in votes.values()}) > 1
-    needs_choice = baseline.automation_policy != "manual_only" and (technology_mismatch or control_mismatch)
-    options = [_option(role, v) for role, v in votes.items()] if needs_choice else []
     score = _consensus(votes, settings)
     arbitration = None
     selected_id = None
     review_reason = None
     if score is not None:
         selected_id = max(votes, key=lambda role: _weight(votes[role]))
-        values.update(source="models", resolved_by="consensus", score=score, fallback_reason=None)
-        if not technology_mismatch:
-            values.update(_proposal(votes[selected_id]))
+        values.update(source="models", resolved_by="consensus", score=score, fallback_reason=None,
+                      **_proposal(votes[selected_id]))
     elif votes:
         arbitration = run_arbitration(votes, decide=callbacks.decide, reassess=callbacks.reassess,
                                       max_rounds=settings["arbitration"]["max_revision_rounds"])
@@ -155,22 +145,16 @@ def resolve_step(
             evidence = list(arbitration.selected_proposal.verified_evidence)
             evidence.extend(item for item in chosen.verified_evidence if item not in evidence)
             values["verified_evidence"] = evidence
-            if needs_choice:
-                options.append(_option("arbiter", chosen).model_copy(update={"verified_evidence": evidence}))
     else:
         review_reason = "У оценщиков нет подтверждённых голосов. Для шага применены локальные правила."
         values["fallback_reason"] = review_reason
 
-    if ((needs_choice or baseline.automation_policy == "human_review") and not values["human_control"]):
-        values["human_control"] = next((v.human_control for v in votes.values() if v.human_control),
-                                       baseline.human_control)
+    if baseline.automation_policy == "human_review" and not values["human_control"]:
+        values["human_control"] = baseline.human_control
     return ResolvedStep.model_validate({
         **values, "raw_scores": raw_scores, "model_issues": issues, "initial_attempts": attempts,
         "arbitration": arbitration, "selected_id": selected_id,
         "coherence_conflict": bool(conflicts), "coherence_conflict_roles": sorted(conflicts),
         "effective_weights": {role: float(_weight(votes[role])) if role in votes else 0.0 for role in attempts},
-        "technology_user_choice": needs_choice and technology_mismatch,
-        "control_user_choice": needs_choice and control_mismatch,
-        "needs_user_decision": needs_choice, "technology_options": options,
         "needs_human_review": review_reason is not None, "review_reason": review_reason,
     })

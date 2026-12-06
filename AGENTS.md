@@ -211,22 +211,19 @@ On a conflict, the same scorer gets one independent correction call. Ask it to r
 ### 5.4 Combining
 
 - `weight_i = confidence_i × evidence_quality_i`.
-- Models agree (`|score_1 − score_2| < DISAGREEMENT_THRESHOLD`, both weights ≥ `MIN_WEIGHT`): final = weighted mean of the two; `resolved_by: "consensus"`.
+- Models agree (same technology and presence of human control, `|score_1 − score_2| < DISAGREEMENT_THRESHOLD`, both weights ≥ `MIN_WEIGHT`): final = weighted mean of the two; `resolved_by: "consensus"`.
 - Otherwise send the disputed step, available votes, verified evidence and rules baseline to the arbiter. The arbiter may adopt an existing proposal immediately or make a concrete change to the work assigned to the software or the human, the technology, or the control.
 - For each new proposal, give both scorers the same original step and proposed work. Each returns a fresh independent assessment with citations. The arbiter reads both assessments and either selects a proposal or issues a further revision. A different score or editorial clarification alone needs no new review.
 - At most `arbitration.max_revision_rounds` rounds (three) per step. One round covers both scorers evaluating one new proposal. After the third round the arbiter selects a reviewed proposal or an original proposal. The final score and verified justification come from the arbiter; preserve the selected work and human control. JSON repair attempts are a separate limit. Record incomplete reviews and surface them to the human. If no valid evidenced arbiter decision is available, use the disclosed rules fallback.
 - If the arbiter has no verified evidence, or the arbiter disagrees with the rule baseline by ≥ `ESCALATE_THRESHOLD` **and** both small models, flag the step `needs_human_review: true`. Never hide this.
 - Then apply section 4 constraints and record `constraint_applied: true/false`.
 
-### 5.4a Technology and control mismatches: the user decides (decided, Q10)
+### 5.4a One recommendation per step (Q10, revised 2026-12-06)
 
-Two scorers can give close scores but different technologies, or disagree on whether a human control is needed. A number cannot be averaged into a technology, so **the app's user decides**. This matches the brief's scenario where the AI specialist accepts or corrects the recommendations.
-
-- If the scorers' technologies differ, the step carries `technology_options`: every proposed technology with its scorer, reason, and verified evidence (and the arbiter's choice if the arbiter ran for another reason). The flag `needs_user_decision: true` is set. The arbiter is **not** called for a technology mismatch alone (it stays for score disagreements, section 5.4).
-- The UI shows the alternatives side by side. The user picks one, and the pick is stored in the session only. Until the user picks, a **provisional default** is used for the To-Be and KPIs and is shown as "not confirmed": the arbiter's technology if the arbiter ran, otherwise the rules-baseline technology. The effect numbers stay hypotheses either way.
-- Human control: if either scorer or the policy requires a control, the provisional default **keeps the control** (the safer option) and shows both wordings. Differences in wording alone ("Специалист" versus "Руководитель") are not a conflict; the user can choose the wording.
-- Policy still wins over every choice: `manual_only` stays `manual`, and `human_review` always keeps a named `human_control`.
-- The user's choice is logged in the report as a human decision, separate from model output (no hidden substitution of results).
+- Each scorer independently submits one evidenced plan with a technology and the specific work assigned to the software and the human. When both agree under section 5.4, publish the evidence-weighted score and the plan from the scorer with the stronger weight.
+- Different technologies or a disagreement on whether human control is needed trigger arbitration even when the scores coincide. Wording differences alone do not trigger it. Apply the same review loop and three-round limit as other disputes.
+- The report and proposed To-Be use the single resolved recommendation, subject to the existing policy and technology eligibility checks. The analyst can edit the scenario. Keep initial votes, the arbiter score and their sources available for inspection.
+- Keep the chosen plan's human control and apply the source policy. If no evidenced arbiter result is available, publish one rules recommendation with its review reason. Legacy choice fields and the choice endpoint remain available for reports from older integrations.
 
 ### 5.4b Manual-bias check on `human_review` steps (decided, Q16 pilot)
 
@@ -238,7 +235,7 @@ Run one additional arbiter check when the pilot is enabled and all of the follow
 4. An assisted alternative has verified evidence.
 5. The absolute gap between the tentative score and the rules score is at least 0.40.
 
-Ask the arbiter which input fact justifies doing the preparation manually. Require a verified citation. A supported manual decision can stand. An unsupported decision or a proposed change to the work split follows Q15's review path, with Q10 technology choices presented to the user. Log whether the check triggered and its outcome per step. T35 reports frequency and outcomes. Keep the extra check to one call per step. The feature is switchable in `config/scoring.yaml` and failure must allow scoring and the demo to continue.
+Ask the arbiter which input fact justifies doing the preparation manually. Require a verified citation. A supported manual decision can stand. An unsupported decision or a proposed change to the work split follows Q15's review path, with a single final recommendation under Q10. Log whether the check triggered and its outcome per step. T35 reports frequency and outcomes. Keep the extra check to one call per step. The feature is switchable in `config/scoring.yaml` and failure must allow scoring and the demo to continue.
 
 **Tentative score (Q18).** Evaluate the trigger before calling the arbiter for the pilot. Use the arbiter score if it already ran (`arbiter`), otherwise the evidence-weighted consensus (`consensus`). If both scorer weights are zero, use the unweighted mean of the two scores (`unweighted_mean`) and report `evidence_verified: false`. That mean is an input to the pilot and must be visibly labeled as unverified. Any arbiter decision still needs verified citations and remains subject to Q15 and the usual policy.
 

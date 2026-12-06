@@ -42,7 +42,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T51] [P0] Workbench opening state, sample import, and process stickers | A (Codex) | done
 
 ## B: AI pipeline
-- [T119] [P0] Resolve each live step to one evidenced plan, including technology and human control; align scorer prompts and downstream report with the revised Q10 decision | B (Codex) | doing
+- [T119] [P0] Resolve each live step to one evidenced plan, including technology and human control; align scorer prompts and downstream report with the revised Q10 decision | B (Codex) | done
 - [T105] [P0] Allow one hosted model analysis at a time; immediately disclose rules fallback when the Mac is busy | B (Codex) | done
 - [T26] [P0] Evidence verifier: field exists, exact-substring check, evidence_quality | B (Codex) | done
 - [T27] [P0] Rules baseline scorer from config table (also the fallback scorer) | B (Codex) | done

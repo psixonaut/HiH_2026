@@ -107,7 +107,10 @@ def build_scoring_report(
         technology_mismatch = len({option.technology for option in options}) > 1
         control_mismatch = len({bool(option.human_control) for option in options}) > 1
         if not (technology_mismatch or control_mismatch):
-            result_report.steps.append(_assess_step(process, step, raw, signals, explanation=explanation, suggestion=suggestion))
+            result_report.steps.append(_assess_step(
+                process, step, raw, signals, explanation=explanation, suggestion=suggestion,
+                keep_control=raw.source == "models" and bool(raw.human_control),
+            ))
             continue
 
         control = raw.human_control

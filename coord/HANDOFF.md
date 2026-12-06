@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent B (T119, revised Q10)
+
+- The team owner requested one recommendation per live step. The two scorers work independently. Matching scores within the configured tolerance, sufficient weights, a shared technology and agreement about requiring human control can reach consensus. Disagreement goes to bounded arbitration even with identical scores. Each substantive new plan is reassessed by both scorers, up to three rounds. An unsuccessful dispute yields one disclosed rules recommendation with its review reason.
+- The owner authorized updating the report as well. A named control from the selected model plan reaches the step and generated To-Be. The report can still show individual scores and their origins. Legacy integrations supplying a choice list retain their existing API. Agent A can continue using the same web controls and scenario editor.
+- Checked through the API with controlled model replies on synthetic processes, including technology-only disputes, optional checks on allow, human_review, arbiter failure and agreement. Full suite on the Mac: 353 passed. This check made no LM Studio generations and makes no claim about live latency or model accuracy. Start a fresh analysis after updating and restarting the live web server.
+
 ## 2026-12-06, Agent A (T118 README walkthrough)
 
 - The README now starts with the current workbench and a screenshot of the in-app To-Be. The P001 walkthrough follows analysis, the auto-generated variant, an editable factor, comparison and export. The organizer's control scenario remains a separate calculator check. Startup commands for local rules and LM Studio are documented alongside the current controls.
