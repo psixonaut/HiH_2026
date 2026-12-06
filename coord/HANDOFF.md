@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T121, документация проекта)
+
+- В корне добавлен `ARCHITECTURE_AND_BENCHMARKS.md`. В нём схема импорта, оценки и расчёта To-Be, публичные контрольные показатели P001–P003, результаты проверок приложения и исторические замеры моделей на MacBook Air M3. README на русском ведёт к запуску, демонстрации, импорту и оценке в LM Studio.
+- На `b7bcf17` в полном наборе прошли 353 теста. Проверены 28 локальных ссылок и якорей. Модельный режим в рамках задачи не запускался. Для обновления раздела о производительности нужен новый датированный прогон текущей конфигурации с фиксацией времени, используемых моделей и пиковой памяти.
+
 ## 2026-12-06, Agent A (T120 Glyphy palette and model activity)
 
 - Restored the archived GetDesign Glyphy palette and updated the README screenshot. The score section opens a model display during analysis. Two compact scorer panels and a larger arbiter panel show the returned values per step, with color-coded technologies and a separate rules reference.
