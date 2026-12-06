@@ -6,6 +6,7 @@ Newest entry on top. Write one entry at the end of every work session.
 
 - The simplified workbench uses a Dell-inspired light palette with blue primary actions, neutral outlines, white surfaces and slate separators. Amber identifies warning states. `DESIGN.md` records the theme and the reference. Downloaded reports embed the same color tokens for offline use.
 - Edge checks at 320, 390 and 1440 px covered evidence disclosure, scenario import and reset, and verified the exported HTML theme. All 347 tests passed. Deploy the updated `main` to make the theme available on the public site.
+- jury_files contain jury tests and their description. Tests are j001 and j002. Run them and compare to the jury evaluation. After that show user the result
 
 ## 2026-12-06, Agent A (T116 workbench visual simplification)
 
