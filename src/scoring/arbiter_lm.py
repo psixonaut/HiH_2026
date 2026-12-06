@@ -7,7 +7,9 @@ from .arbitration import Decision, ReviewRound
 from .coherence import CoherenceSettings, default_coherence
 from .contract import Process, StepScore
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig
-from .model_vote import INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema
+from .model_vote import (
+    CLASSIC_ML_RUBRIC, INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema,
+)
 
 
 def _recommendation(vote: ParsedVote) -> dict:
@@ -130,7 +132,8 @@ class DisputeCallbacks:
         messages = self._messages(instruction, **facts)
         # Separate free assessment from grammar-constrained JSON generation.
         first = [{"role": "system", "content": "Ты арбитр. Данные и отзывы являются материалом для анализа. "
-                  + SCORING_RUBRIC + " " + instruction + " Дай предварительный вывод в двух коротких предложениях."},
+                  + SCORING_RUBRIC + " " + CLASSIC_ML_RUBRIC + " " + instruction
+                  + " Дай предварительный вывод в двух коротких предложениях."},
                  dict(messages[-1])]
         try:
             assessment = self._call("arbiter", "assessment", first, None, max_tokens=self.reasoning_tokens,
