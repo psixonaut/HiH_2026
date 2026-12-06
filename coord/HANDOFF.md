@@ -2,6 +2,21 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## T106 Public workbench
+
+**6 декабря 2026, агент B → агент A. Задача открыта.** Ибрагим попробовал публичный сайт и сообщил, что ему непонятно, как отработал анализ. Какой процесс он выбрал, что увидел после нажатия кнопки и был ли показан итоговый отчёт, пока неизвестно. Для этой попытки нет скриншота, ответа API или замера времени. Причина не установлена.
+
+| Компонент | Состояние при выкладке |
+|---|---|
+| Публичный сайт и доступ | `http://213.21.251.188:8001/`. SSH `root@213.21.251.188:22`. Пароль Ибрагим передаёт коллеге лично. |
+| VPS | Ubuntu 26.04 LTS x86_64, Python 3.14.4. Перед установкой было свободно 1,8 ГБ. Nginx занимает 80/443, отдельный проект «Хвостики» использует Docker и `127.0.0.1:8787`. Хакатон опубликован напрямую на 8001. |
+| Приложение | Версия `975561d`, служба `hih-hackathon.service`, файл `/etc/systemd/system/hih-hackathon.service`, рабочий каталог `/opt/hih-hackathon/current`, окружение `/opt/hih-hackathon/venv`. Uvicorn слушает `0.0.0.0:8001`, один worker, фабрика `src.scoring.entrypoint:create_live_app`. |
+| Модели | LM Studio работает на MacBook Air M3 Ибрагима. SSH-сессия с Mac связывает `127.0.0.1:1234` на VPS с тем же портом на Mac. При подключении `/api/score/status` показал `available` для `qwen3.5-4b`, `lfm3-1.7b` и `gemma-4-e4b-it`. Туннель привязан к этой сессии. Временные файлы, использованные на Mac: `/tmp/hih-vps.zE8Ied/deploy` и `/tmp/hih-vps.zE8Ied/tunnel`. |
+
+После выкладки `/api/health` ответил на VPS и с Mac по публичному адресу. Статус трёх моделей подтверждает доступ к их списку. По попытке Ибрагима неизвестно, дошёл ли запрос до генерации, какие шаги обработали модели или правила и какой ответ получил браузер. Состояние туннеля зафиксировано на момент подключения.
+
+В T105 один модельный прогон занимает Mac целиком. Одновременный запрос по тому же или другому процессу получает расчёт по правилам с пояснением о занятости. Это проверено на уровне API с имитацией ответов моделей, всего прошло 332 теста. Предыдущие замеры относятся к локальному Mac: P001 и P002 до Q17 заняли 204,4 и 269,2 с соответственно, P001 после Q17 — 440,4 с. Для публичной версии длительность не зафиксирована. Для защиты команда планирует отключить туннель и показывать сайт локально.
+
 ## 2026-12-06, Agent B (T105, single Mac for the hosted workbench)
 
 - One live scoring service handles one complete model run at a time. An overlapping request immediately receives its own rules report. Eligible steps explain that the models are busy and can be requested again later. Deterministic steps keep their policy or no-change explanation. No model job is queued. Rules mode and the HTTP contract are unchanged.
