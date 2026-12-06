@@ -24,7 +24,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T38] [P0] Apply the Q7-approved `config/scoring.yaml` diagnostic criteria in `src/analysis/`. Disclose absolute and share criteria in the workbench and About page, and test P001-P003 including no signals for P003 | A (Codex) | done
 
 ## A: web app (backend + frontend)
-- [T106] [P1] Публичный сайт для экспертов: результат анализа оказался непонятен при первой попытке. [Сведения о выкладке и проверках](HANDOFF.md#t106-public-workbench) | A | todo
+- [T106] [P1] Публичный сайт для экспертов: результат анализа оказался непонятен при первой попытке. [Сведения о выкладке и проверках](HANDOFF.md#t106-public-workbench) | A (Codex) | doing
 - [T16] [P0] FastAPI skeleton, `uvicorn` run command, README run instructions | A | done
 - [T17] [P0] API: upload + validate process (errors in plain language) | A | done
 - [T18] [P0] UI: As-Is linear graph visualization from input data | A | done
