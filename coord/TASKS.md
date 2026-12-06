@@ -100,7 +100,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T112] [P1] Add a maximum-size synthetic process for full scoring and workbench regression checks | A (Codex) | done
 - [T113] [P1] Show scoring provenance and explain why an applied scenario can have zero KPI changes | A (Codex) | done
 - [T114] [P0] Propose an editable To-Be variant with deterministic timing assumptions after scoring | A (Codex) | done
-- [T115] [P0] Match text-categorization recommendations to the input format while retaining human confirmation | A (Codex) | doing
+- [T115] [P0] Match text-categorization recommendations to the input format while retaining human confirmation | A (Codex) | done
 - [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | done
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done

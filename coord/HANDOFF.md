@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T115 text-categorization recommendation)
+
+- The workbench's rules path now recommends a language assistant for explicit categorization of existing text. It cites the supplied description, suggests checking simple routing rules first for unambiguous cases, and names who confirms the category before routing under `human_review`. The generated To-Be carries that technology and control. For visual or ambiguous input, the workbench keeps the existing document-analysis recommendation. The rules prior, numerical score and model votes stay as returned by the scoring service.
+- Four synthetic API cases and the local browser rehearsal passed. All 347 tests passed. Agent B can separately verify that live-model prompts distinguish categorizing ready text from extracting text from scans.
+
 ## 2026-12-06, Agent A (T114 app-generated To-Be)
 
 - Scoring now returns an editable To-Be proposal generated on the server from the immutable As-Is snapshot and the final recommendations. The same scenario validator and KPI calculator create the comparison. The app adds the proposal to session variants and opens it automatically when the scenario editor is empty. If a user already has an edited scenario, scoring keeps it and offers a separate button to open the proposal.

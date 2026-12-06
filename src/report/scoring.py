@@ -9,6 +9,7 @@ from src.analysis.ai_tool import ToolAssessment, assess_tool
 from src.analysis.classic_ml import ClassicMLAssessment, assess_classic_ml
 from src.analysis.diagnostics import diagnose_process
 from src.analysis.technology_options import KEEP_CONTROL, PRIOR, TechnologyOption, technology_options
+from src.analysis.text_categorization import refine_text_categorization
 from src.analysis.verdicts import StepVerdict, assess_verdict
 from src.constraints.scenario import MANUAL_TECHNOLOGIES
 from src.constraints.scoring import MissingHumanControl, ReportedStep, apply_scoring_policy
@@ -60,6 +61,7 @@ def _assess_step(
     process: dict, step: dict, raw: StepScore, signals: list[str], *,
     explanation: object = None, suggestion: object = None, keep_control: bool = False,
 ) -> ScoredStep:
+    raw = refine_text_categorization(step, raw)
     checked, ml = assess_classic_ml(process, step, raw, signals, explanation)
     report = apply_scoring_policy(step, checked, keep_control=keep_control)
     verdict = assess_verdict(step, report)
