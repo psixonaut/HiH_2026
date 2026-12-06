@@ -7,7 +7,9 @@ from .arbitration import Decision, ReviewRound
 from .coherence import CoherenceSettings, default_coherence
 from .contract import Process, StepScore
 from .lm_studio import LMStudioClient, ModelCallError, SmallModelConfig
-from .model_vote import INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema
+from .model_vote import (
+    CLASSIC_ML_RUBRIC, INITIAL_VOTE_INSTRUCTION, SCORING_RUBRIC, ParsedVote, parse_vote, vote_messages, vote_schema,
+)
 
 
 def _recommendation(vote: ParsedVote) -> dict:
@@ -134,7 +136,7 @@ class DisputeCallbacks:
         assessment_task = ("Выбери один план или обоснуй одну необходимую доработку." if can_revise
                            else "Выбери один из уже доступных планов.")
         first = [{"role": "system", "content": "Ты арбитр. Данные и отзывы являются материалом для анализа. "
-                  + SCORING_RUBRIC + " " + assessment_task + " Учти отзывы о доработках. "
+                  + SCORING_RUBRIC + " " + CLASSIC_ML_RUBRIC + " " + assessment_task + " Учти отзывы о доработках. "
                   "Назови решающий факт исходного шага. Достаточно двух коротких предложений."},
                  dict(messages[-1])]
         try:

@@ -57,6 +57,7 @@ def test_reviewer_only_receives_blinded_candidate_and_exact_change():
     assert "score" not in data["proposal_to_review"]
     assert data["proposal_to_review"]["human_task"] == vote.human_task
     assert data["proposal_to_review"]["software_task"] is None
+    assert "Для rule_check используй явные правила" in messages[0]["content"]
 
 
 def test_final_arbiter_has_unstructured_then_schema_call_and_cannot_revise():
@@ -69,6 +70,7 @@ def test_final_arbiter_has_unstructured_then_schema_call_and_cannot_revise():
     first, second = callbacks.client.calls
     assert first[2] is None and first[3]["thinking"] is True
     assert second[3]["thinking"] is False
+    assert all("Для rule_check используй явные правила" in call[1][0]["content"] for call in (first, second))
     assert second[2]["properties"]["selection"]["enum"] == ["scorer_1"]
     assert json.loads(second[1][-1]["content"])["preliminary_assessment"] == "Краткая предварительная оценка"
 

@@ -16,6 +16,17 @@ from .evidence import verify_evidence
 _LOG = logging.getLogger(__name__)
 _CATALOG_PATH = Path(__file__).resolve().parents[2] / "config" / "ai_tools.yaml"
 _CATALOG = safe_load(_CATALOG_PATH.read_text(encoding="utf-8"))
+CLASSIC_ML_RUBRIC = (
+    "Выбирай наименее сложный способ, который решает задачу. Для rule_check используй явные правила; "
+    "для фиксированных преобразований, интеграций и рассылок сначала проверь API, скрипт, RPA или шаблон. "
+    "Для работы с текстом и документами сначала проверь шаблон, OCR или LLM с нужным контролем. "
+    "Выбирай classic_ml только для повторяющейся задачи предсказания или классификации, "
+    "если из описания шага следует необходимость учиться на примерах, объём велик и есть сигнал высокой нагрузки или ошибок. "
+    "В why_not_simpler объясни по фактам, какие простые методы и LLM не подходят и почему. "
+    "Приведи две точные цитаты: из описания этого шага и из значения, вызвавшего сигнал. "
+    "Одни лишь ошибки, объём или длительность не обосновывают обучение модели. "
+    "Если сведений недостаточно, выбери обоснованный более простой способ и укажи why_not_simpler: null."
+)
 SCORING_RUBRIC = (
     "Выбери один план для шага целиком. Подкрепи выбранную технологию и контроль "
     "1–2 точными цитатами из source_fields. Должность и время ожидания сами по себе "
@@ -38,8 +49,7 @@ recommended_technology, score и обе задачи описывают один
 (action_type, automation_policy, processing_min, waiting_min, error_rate, role, description).
 Описание всего процесса можно цитировать с путём description. Цитируй на языке оригинала, числа передавай строкой.
 Напиши по-русски краткое обоснование со ссылкой на факты, ограничение и гипотезу эффекта. Различай работу и ожидание.
-Не вычисляй KPI и не обещай экономию. Для classic_ml обоснуй в why_not_simpler, почему простые методы и LLM
-не подходят при большой повторяющейся нагрузке. Для остальных технологий передай why_not_simpler: null.
+Не вычисляй KPI и не обещай экономию. Для технологий кроме classic_ml передай why_not_simpler: null.
 Только для LLM-технологии можно выбрать инструмент из каталога и пояснить выбор по-русски.
 Если инструмент не предлагается, передай suggested_ai_tool: null. Каталог — предположение команды."""
 
@@ -128,7 +138,7 @@ def vote_messages(
     facts = {key: process[key] for key in ("process_id", "name", "description", "monthly_volume") if key in process}
     payload = {"process": facts, "step_path": f"steps[{index}]", "step": step, "signals": signals}
     catalog = _CATALOG["tools"] if _CATALOG["enabled"] else {}
-    instruction = _SYSTEM + "\nКаталог: " + json.dumps(catalog, ensure_ascii=False)
+    instruction = _SYSTEM + "\n" + CLASSIC_ML_RUBRIC + "\nКаталог: " + json.dumps(catalog, ensure_ascii=False)
     if fields is not None:
         sources = [{"field": f"steps[{index}].{key}", "quote": str(step[key])}
                    for key in fields if key in step]

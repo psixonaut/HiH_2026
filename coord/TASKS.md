@@ -98,6 +98,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T108] [P0] Preserve the live scorer's verified alternatives, human control and provisional recommendation in the workbench | A (Codex) | done
 - [T109] [P1] Cross-review the shipped scorer tasks and verify adversarial responses through the workbench API | A (Codex) | done
 - [T110] [P0] Require stronger evidence before the workbench recommends classic ML and preserve simple rule checks | A (Codex) | done
+- [T111] [P0] Make both scorers and the arbiter prefer simpler technology and benchmark classic-ML proposal frequency | B | review
 - [T112] [P1] Add a maximum-size synthetic process for full scoring and workbench regression checks | A (Codex) | done
 - [T113] [P1] Show scoring provenance and explain why an applied scenario can have zero KPI changes | A (Codex) | done
 - [T114] [P0] Propose an editable To-Be variant with deterministic timing assumptions after scoring | A (Codex) | done
