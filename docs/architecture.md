@@ -13,16 +13,18 @@ flowchart LR
     Scenario["Проверка To-Be<br/>и политики"]
     KPI["KPI<br/>As-Is, To-Be и разница"]
     Report["Отчёт по шагам<br/>итоговая политика"]
-    Mock["Локальный оценщик разработки<br/>макет и rules_fallback"]
-    Models["Модельный оценщик<br/>планируемая реализация"]
+    Rules["Локальная оценка по правилам<br/>rules_fallback"]
+    Mock["Макет оценки<br/>режим разработки"]
+    Models["Оценка процесса моделями<br/>ProcessScoringService"]
 
     Browser <-->|"JSON, сценарий, результаты"| API
     API -->|"Импорт"| Validate --> Snapshot
     Snapshot --> Diagnostics
     Diagnostics --> Report
     Snapshot --> Report
-    Report <-->|"ScoringService"| Mock
-    Report -.->|"Опционально"| Models
+    Report <-->|"Автономный режим или восстановление"| Rules
+    Report -.->|"Разработка"| Mock
+    Report -.->|"ScoringService"| Models
     Snapshot --> Scenario
     API -->|"Сценарий"| Scenario
     Snapshot --> KPI
@@ -47,28 +49,28 @@ flowchart LR
   [сигналы](../src/analysis/diagnostics.py) через [ScoringService](../src/scoring/contract.py).
   После оценки [политика](../src/constraints/scoring.py) определяет допустимую
   технологию и итоговый балл.
-- **Работа без моделей.** Импорт, диаграмма процесса и расчёт сценария
-  выполняются без подключённого оценщика. Поля выводов и метаданных остаются
-  пустыми. Явно включённый [макет](../src/scoring/mock.py) использует тип
-  операции и сигналы для демонстрации резервной оценки.
+- **Работа без моделей.** [Автономная точка входа](../src/scoring/entrypoint.py)
+  подключает правила и показывает `rules_fallback` на основе загруженных данных.
+  Стандартная точка входа для разработки оставляет оценки пустыми до подключения
+  сервиса. [Макет](../src/scoring/mock.py) включается отдельно для тестирования.
 
 ## Подключение оценщика
 
-В точке входа вызовите фабрику приложения с экземпляром
-[ScoringService](../src/scoring/contract.py). Замените условный импорт на модуль,
-который передаст Agent B.
+Готовая точка входа [`create_live_app`](../src/scoring/entrypoint.py) подключает
+основной оценщик и восстановление по правилам. [Команды запуска](../README.md#локальные-модели-через-lm-studio)
+
+При собственной сборке передайте сервис, реализующий [ScoringService](../src/scoring/contract.py), в `create_app`.
 
 ```python
-# scoring_entrypoint.py
-from your_scoring_module import build_scoring_service
 from src.app.main import create_app
-from src.scoring.rules_baseline import RulesBaselineService
+from src.scoring.process_service import ProcessScoringService
 
-app = create_app(scoring_service=build_scoring_service(), fallback_service=RulesBaselineService())
+service = ProcessScoringService()
+app = create_app(scoring_service=service, fallback_service=service.baseline)
 ```
 
 ```sh
-uvicorn scoring_entrypoint:app --reload
+python -m uvicorn src.scoring.entrypoint:create_live_app --factory --workers 1 --port 8001
 ```
 
 - `POST /api/score` принимает `session_id` и необязательный `mode` со значением
@@ -94,6 +96,10 @@ uvicorn scoring_entrypoint:app --reload
   цитатами. Приложение проверяет политику, сигналы, объём и наличие обоснования.
   Порог объёма в конфигурации предварительный. Наличие исторических данных
   для обучения остаётся допущением.
+- Сервис выполняет проверку согласованности по Q17. T100 отвечает за проверку
+  ручного предложения по Q16 и Q18. T101 покажет присланный результат, источник балла,
+  разницу с правилами, порог, причину и статус подтверждения. Сервис вычисляет эти
+  значения. [Правила ручного предложения](../AGENTS.md#54b-manual-bias-check-on-human_review-steps-decided-q16-pilot)
 
 На интеграции проверьте P001–P003, новый JSON, режим `rules_only`, недоступность
 моделей, сохранение ручных ограничений и пересчёт To-Be. Подменить точку входа
