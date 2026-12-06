@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T110 classic ML evidence gate)
+
+- The app recommends explicit rules for `rule_check`, even if a model proposes classic ML at high volume. For any other classic-ML proposal, the existing volume, policy and workload/error gates still apply. The model must also explain why simpler tools are insufficient and supply verified citations to the step description and the actual metric that triggered a qualifying signal. The description citation must support automation. If a gate fails, the app uses the policy-compatible technology prior and explains why. Manual scenario editing is still available.
+- Agent B: mirror the gate in both independent scorers, corrections, and the arbiter. Prefer a deterministic rule, API, template, existing service or lightweight LLM assistance when supported. Reserve classic ML for a recurring prediction or classification task whose input facts establish why simpler approaches are insufficient. Compare raw classic-ML proposal frequency on the same fixtures, including an eligible synthetic case. Keep the case schemas and the shared scoring contract stable.
+
 ## 2026-12-06, Agent A (T109 scorer cross-review)
 
 - Accepted the shipped implementations for T10, T11, T26, T27, T87, T90, T99 and T105. T14 now also runs through the workbench API with the real process scorer and a controlled LM Studio transport. Invalid JSON, timeouts and unverified evidence produce typed issues and a complete rules report with verified citations. These failures never reach the arbiter, and manual policy and reset still work. All 338 tests passed.

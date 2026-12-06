@@ -15,6 +15,7 @@ _PATH = Path(__file__).resolve().parents[2] / "config" / "scoring.yaml"
 _CONFIG = safe_load(_PATH.read_text(encoding="utf-8"))
 _RULES = _CONFIG["classic_ml"]
 _PRIORS = _CONFIG["rules_baseline"]["technology_prior"]
+_SIGNAL_FIELDS = {"heavy_active": "processing_min", "high_error_rate": "error_rate"}
 
 
 class ClassicMLAssessment(BaseModel):
@@ -33,9 +34,12 @@ def assess_classic_ml(
     policy = step["automation_policy"]
     if policy in _RULES["forbidden_for_policies"]:
         reasons.append(label("classicMLPolicy"))
+    if step["action_type"] == "rule_check":
+        reasons.append(label("classicMLRuleCheck"))
     if result.source == "rules_fallback":
         reasons.append(label("classicMLBaseline"))
-    if not set(signals).intersection(_RULES["require_signal_any_of"]):
+    qualifying_signals = set(signals).intersection(_RULES["require_signal_any_of"])
+    if not qualifying_signals:
         reasons.append(label("classicMLMissingSignal"))
     if process["monthly_volume"] < _RULES["min_monthly_volume"]:
         reasons.append(label("classicMLVolume").format(minimum=_RULES["min_monthly_volume"]))
@@ -43,8 +47,16 @@ def assess_classic_ml(
     why = explanation.strip() if isinstance(explanation, str) else ""
     if _RULES["require_why_not_simpler"]:
         checked = verify_evidence(process, step["step_id"], result.verified_evidence)
-        relevant = {"description", "processing_min", "error_rate"}
-        if not why or not any(citation.field.rsplit(".", 1)[-1] in relevant for citation in checked.verified_evidence):
+        step_fields = {
+            citation.field.rsplit(".", 1)[-1]
+            for citation in checked.verified_evidence if citation.field.startswith("steps[")
+        }
+        description_supports_ml = any(
+            citation.field.startswith("steps[") and citation.field.endswith(".description")
+            and citation.supports == "AI-suitable" for citation in checked.verified_evidence
+        )
+        metric_fields = {_SIGNAL_FIELDS[signal] for signal in qualifying_signals}
+        if not why or not description_supports_ml or not step_fields.intersection(metric_fields):
             reasons.append(label("classicMLMissingReason"))
     if not reasons:
         return result, ClassicMLAssessment(why_not_simpler=why or None, classic_ml_cost_note=_RULES["cost_note_ru"])
