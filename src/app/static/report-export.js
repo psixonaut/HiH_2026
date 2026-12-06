@@ -1,20 +1,20 @@
 const reportStyle = `
-  :root { font: 15px/1.45 system-ui, sans-serif; color: #17120f; background: white; }
+  :root { font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
   body { max-width: 64rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
   h1, h2, h3 { line-height: 1.2; }
   section { margin-block: 1.35rem; }
   .process-graph, .step-scores { padding-inline-start: 1.35rem; }
-  .process-step, .step-scores > li, #kpi-cards article, .report-assumption { padding: .65rem 0; border-top: 1px solid #c9bca1; }
+  .process-step, .step-scores > li, #kpi-cards article, .report-assumption { padding: .65rem 0; border-top: 1px solid var(--border); }
   .process-step, #kpi-cards article, .report-assumption { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   .step-facts > *, .time-block > * { margin-inline-end: .5rem; }
-  .sticker { padding: .08rem .25rem; border: 1px solid #c9bca1; border-radius: .2rem; }
-  .source-fact { background: #e2e5fc; } .source-proposal { background: #ffe193; }
-  .source-assumption { background: #f4e3ec; }
+  .sticker { padding: .08rem .25rem; border: 1px solid var(--border); border-radius: var(--control-radius); }
+  .source-fact { background: var(--soft); }
+  .source-proposal, .source-assumption { background: var(--tint); }
   dt, summary { font-weight: 650; } dd { margin: 0 0 .45rem; }
   #kpi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .75rem; }
   .time-bar, .timing-overlay { display: none; }
-  a { color: #851139; }
+  a { color: var(--focus); }
   @page { margin: 15mm; }
   @media print { body { max-width: none; margin: 0; padding: 0; } }
 `;
@@ -31,7 +31,10 @@ export function createProcessReport(labels, scenario, formatNumber) {
   const charset = report.createElement("meta");
   charset.setAttribute("charset", "utf-8");
   report.head.prepend(charset);
-  add(report.head, "style", reportStyle);
+  const theme = getComputedStyle(document.documentElement);
+  const colors = ["--ink", "--paper", "--border", "--soft", "--tint", "--focus", "--control-radius"];
+  const tokens = colors.map(key => `${key}: ${theme.getPropertyValue(key).trim()};`).join(" ");
+  add(report.head, "style", `:root { ${tokens} }\n${reportStyle}`);
   const main = add(report.body, "main", "");
   add(main, "h1", labels.reportTitle);
   add(main, "p", labels.reportNote);
