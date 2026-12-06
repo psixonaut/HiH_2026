@@ -106,6 +106,7 @@ Claim a task by setting `doing` and pushing BEFORE starting work. Only claim tas
 - [T117] [P1] Apply the Dell-inspired light theme consistently across the workbench and report | A (Codex) | done
 - [T118] [P1] Lead the README with the current workbench and app-generated To-Be walkthrough | A (Codex) | done
 - [T120] [P1] Restore the Glyphy palette and show individual model votes in a model activity panel | A (Codex) | done
+- [T121] [P1] Rewrite the Russian README and publish the architecture and benchmark results alongside it | A (Codex) | doing
 - [T42] [P0] Architecture diagram (modules, data flow, where LLM is optional) | A (Codex) | done
 - [T43] [P0] Extra unseen test processes in `tests/fixtures/` (different step counts, Сервис-heavy, all-manual, one optimized) to prove no hardcoding (control T09/T10) | A (Codex) | done
 - [T44] [P0] Metrics and test-results report (public tests P01-P16, brief T01-T10, formula checks) | A (Codex) | done
