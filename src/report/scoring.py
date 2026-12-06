@@ -102,7 +102,9 @@ def build_scoring_report(
         options = technology_options(process, step, raw)
         explanation = getattr(raw, "why_not_simpler", None)
         suggestion = getattr(raw, "suggested_ai_tool", None)
-        if len({option.technology for option in options}) < 2:
+        technology_mismatch = len({option.technology for option in options}) > 1
+        control_mismatch = len({bool(option.human_control) for option in options}) > 1
+        if not (technology_mismatch or control_mismatch):
             result_report.steps.append(_assess_step(process, step, raw, signals, explanation=explanation, suggestion=suggestion))
             continue
 
@@ -123,16 +125,20 @@ def build_scoring_report(
                 choices[option.scorer] = scored
                 visible.append(option)
 
-        action_evidence = [Evidence(field=f"steps[{index}].action_type", quote=step["action_type"], supports="keep-current")]
-        provisional = raw if raw.resolved_by == "arbiter" else _with_technology(
-            raw, PRIOR[step["action_type"]], label("provisionalRulesReason"), action_evidence, control)
-        provisional = provisional.model_copy(update={"human_control": control})
+        # Live resolution has already selected the arbiter or the step-specific rules proposal.
+        uses_service_proposal = (
+            raw.resolved_by == "arbiter" or getattr(raw, "technology_user_choice", False) or not technology_mismatch
+        )
+        provisional = raw.model_copy(update={"human_control": control})
+        if not uses_service_proposal:
+            action_evidence = [Evidence(field=f"steps[{index}].action_type", quote=step["action_type"], supports="keep-current")]
+            provisional = _with_technology(raw, PRIOR[step["action_type"]], label("provisionalRulesReason"), action_evidence, control)
         if step["automation_policy"] == "human_review" and provisional.recommended_technology not in MANUAL_TECHNOLOGIES and not control:
             provisional = _with_technology(raw, "manual", label("provisionalManualReason"), raw.verified_evidence, None)
         default = _assess_step(
             process, step, provisional, signals, keep_control=KEEP_CONTROL,
-            explanation=explanation if raw.resolved_by == "arbiter" else None,
-            suggestion=suggestion if raw.resolved_by == "arbiter" else None,
+            explanation=explanation if uses_service_proposal else None,
+            suggestion=suggestion if uses_service_proposal else None,
         )
         if choices:
             result_report._choices[step["step_id"]] = choices

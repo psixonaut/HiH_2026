@@ -1,9 +1,11 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from src.app.main import create_app
 from src.case_data import load_example_processes
 from src.scoring.contract import StepScore
 from src.scoring.mock import MockScoringService
+from src.scoring.resolution import ResolvedStep
 
 
 class DisputedStep(StepScore):
@@ -57,3 +59,45 @@ def test_choice_keeps_human_control_and_uses_the_provisional_rules_default():
     assert client.post("/api/score/choice", json=choice).status_code == 409
     other_session = client.post("/api/processes", json=process).json()["session_id"]
     assert client.post("/api/score/choice", json={**choice, "session_id": other_session}).status_code == 409
+
+
+@pytest.mark.parametrize("kind", ["control", "technology", "agreed"])
+def test_workbench_preserves_live_proposals_and_named_review(kind):
+    class LiveChoiceScorer(ChoiceScorer):
+        def score_process(self, process, cfg):
+            steps = super().score_process(process, cfg)
+            result = steps[1].model_dump()
+            options = result["technology_options"][:2]
+            control = options[1]["human_control"]
+            for option in options:
+                option.setdefault("human_control", None)
+                option.update(software_task=None, human_task="Проверить документы.",
+                              why_not_simpler=None, coherence_conflict=False)
+                if kind == "control":
+                    option["technology"] = "manual"
+            steps[1] = ResolvedStep.model_validate({
+                **result, "initial_attempts": {}, "recommended_technology": "manual",
+                "human_control": control, "rationale": "Применимая рекомендация сервиса.",
+                "needs_user_decision": kind != "agreed", "technology_user_choice": kind == "technology",
+                "control_user_choice": kind == "control", "technology_options": options if kind != "agreed" else [],
+            })
+            return steps
+
+    client = TestClient(create_app(LiveChoiceScorer()))
+    session = client.post("/api/processes", json=load_example_processes()["P001"]).json()["session_id"]
+    response = client.post("/api/score", json={"session_id": session})
+    assert response.status_code == 200
+    report = response.json()
+    step = report["steps"][1]
+    assert step["recommended_technology"] == "manual"
+    assert step["rationale"] == "Применимая рекомендация сервиса."
+    assert step["human_control_required"] and step["human_control"] == "Специалист подтверждает результаты."
+    assert step["needs_user_decision"] is (kind != "agreed")
+    if kind == "control":
+        assert [option["human_control"] for option in step["technology_options"]] == [None, step["human_control"]]
+        response = client.post("/api/score/choice", json={
+            "session_id": session, "revision": report["decision_revision"], "step_id": "s2", "scorer": "scorer_1",
+        })
+        assert response.status_code == 200
+        assert response.json()["human_decision"] == "scorer_1"
+        assert response.json()["human_control"] == step["human_control"]
