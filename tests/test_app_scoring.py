@@ -29,6 +29,7 @@ def test_configured_rules_recover_failed_score_or_run_without_models(mode, inval
 
     primary = Primary()
     client = TestClient(create_app(primary, fallback_service=RulesBaselineService()))
+    assert client.get("/api/score/status").json()["has_rules_fallback"] is True
     process = load_example_processes()["P003"]
     process["process_id"] = "unseen-scoring-recovery"
     process["steps"][0]["waiting_min"] = 400
@@ -149,7 +150,7 @@ def test_unconfigured_app_returns_blank_scoring_and_keeps_comparison_available()
     session = upload["session_id"]
 
     assert client.get("/api/score/status").json() == {
-        "backend": "unconfigured", "model_status": None, "baseline": None,
+        "backend": "unconfigured", "has_rules_fallback": False, "model_status": None, "baseline": None,
     }
     response = client.post("/api/score", json={"session_id": session})
     assert response.status_code == 200
