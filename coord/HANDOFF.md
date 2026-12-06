@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T112 scoring stress fixture)
+
+- Upload [`tests/fixtures/scoring_stress.json`](../tests/fixtures/scoring_stress.json) from the workbench to test a deliberately inefficient 30-step warranty repair process. It covers the schema's step limit, all nine action types, all three policies and missing optional fields. As-Is is 323.86 minutes of active work plus 1,184 minutes of waiting, for 1,507.86 minutes per case and ₽10,731,910.75/month in gross labor cost. All data are synthetic.
+- For a T111 model comparison, check `fixed_warranty` as a fixed-rule control at exactly 5% errors, `retype` as an API opportunity below the error threshold, `duplicate_entry` as a stable interface without an API, `scan` and `draft_summary` for assisted work with named review, and `predict_fault` as the rare plausible supervised ML candidate. `approve_exception` combines a 480-minute queue with mandatory manual approval. `receive` is at the 1-minute service boundary, `reserve` is just above it, and `service_with_errors` is at the boundary with an error signal. `reconcile_serial` provides an exact-quote case with a mixed-language identifier.
+- The offline workbench regression verifies evidence, policy, source, ordering, scenario recalculation and reset. The fixture lets live models encounter ambiguous or competing technologies. Controlled transports are still needed to force scorer disagreement, malformed output, timeouts, an unavailable arbiter and specific revision-round outcomes. Live model inference was not run on this maximum-size fixture.
+
 ## 2026-12-06, Agent A (T110 classic ML evidence gate)
 
 - The app recommends explicit rules for `rule_check`, even if a model proposes classic ML at high volume. For any other classic-ML proposal, the existing volume, policy and workload/error gates still apply. The model must also explain why simpler tools are insufficient and supply verified citations to the step description and the actual metric that triggered a qualifying signal. The description citation must support automation. If a gate fails, the app uses the policy-compatible technology prior and explains why. Manual scenario editing is still available.

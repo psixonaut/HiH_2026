@@ -5,6 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.app.main import app
+from src.scoring.contract import Evidence
+from src.scoring.entrypoint import create_rules_app
+from src.scoring.evidence import verify_evidence
 from src.scoring.mock import MockScoringService
 
 
@@ -58,3 +61,53 @@ def test_unseen_process_uses_uploaded_data(monkeypatch, name, count, work, wait,
 
     reset = client.post(f"/api/processes/{session}/reset").json()
     assert reset["as_is"] == reset["to_be"] == process
+
+
+def test_scoring_stress_fixture_runs_through_workbench_rules_and_comparison():
+    process = json.loads((FIXTURES / "scoring_stress.json").read_bytes())
+    with TestClient(create_rules_app()) as workbench:
+        imported = workbench.post("/api/processes", json=process)
+        assert imported.status_code == 201
+        data = imported.json()
+        session_id = data["session_id"]
+        assert data["as_is"] == process
+        assert data["as_is_metrics"]["cycle_minutes"] == pytest.approx(1507.86)
+        assert data["as_is_metrics"]["monthly_labor_cost_rub"] == pytest.approx(10731910.75)
+
+        response = workbench.post("/api/score", json={"session_id": session_id, "mode": "rules_only"})
+        assert response.status_code == 200
+        scores = {score["step_id"]: score for score in response.json()["steps"]}
+        assert len(scores) == 30
+        assert list(scores) == [step["step_id"] for step in process["steps"]]
+        for step_id, score in scores.items():
+            citations = [Evidence.model_validate(item) for item in score["verified_evidence"]]
+            assert citations and verify_evidence(process, step_id, citations).verified_evidence == citations
+            assert score["source"] == "rules_fallback" and score["recommended_technology"] != "classic_ml"
+        assert scores["receive"]["already_automated"] and scores["receive"]["verdict"] == "no_change"
+        assert not scores["reserve"]["already_automated"]
+        assert scores["service_with_errors"]["signals"] == ["high_error_rate"]
+        assert scores["fixed_warranty"]["recommended_technology"] == "rules_api"
+        assert scores["fixed_warranty"]["signals"] == ["high_error_rate"]
+        assert scores["retype"]["signals"] == []
+        assert set(scores["predict_fault"]["signals"]) == {"high_error_rate", "heavy_active"}
+        assert scores["scan"]["human_control_required"] and scores["scan"]["human_control"]
+        assert scores["approve_exception"]["signals"] == ["long_wait"]
+        assert scores["approve_exception"]["final_score"] == 1
+
+        scenario = {"process_id": process["process_id"], "scenario_id": "stress-demo", "name": "Пробный сценарий",
+                    "step_overrides": [
+                        {"step_id": "retype", "technology": "rules_api", "rationale": "Прямой обмен полями.",
+                         "processing_factor": 0.5, "processing_assumption": "API убирает повторный ввод."},
+                        {"step_id": "approve_exception", "technology": "manual", "rationale": "Подпись руководителя.",
+                         "waiting_min": 240, "waiting_assumption": "Два окна согласования за смену."},
+                    ]}
+        applied = workbench.post(f"/api/processes/{session_id}/scenario", json=scenario)
+        assert applied.status_code == 200
+        comparison = applied.json()["comparison"]
+        assert comparison["as_is"] == process
+        assert comparison["to_be_metrics"]["cycle_minutes"] == pytest.approx(1263.86)
+        assert [step["next_steps"] for step in comparison["to_be"]["steps"]] == [
+            step["next_steps"] for step in process["steps"]
+        ]
+        reset = workbench.post(f"/api/processes/{session_id}/reset").json()
+        assert reset["to_be"] == reset["as_is"] == process
