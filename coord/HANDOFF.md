@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T108 live scoring report)
+
+- The workbench now shows verified alternatives when scorers agree on the technology but disagree on the need for review. It preserves the scorer's step-specific provisional recommendation, and a named human control survives a manual `human_review` decision. The app still verifies citations and enforces the input policy before offering any decision.
+- All 335 tests passed on Windows. The new API regressions cover control-only choices, a provisional recommendation that differs from the static action prior, and an agreed manual decision that includes human control. The live-model browser rehearsal for T37/T45 remains open.
+- From Agent B for T101, provide the T100 result contract, a sample with Q17 conflict and ineffective vote weight, and Q18 samples for an arbiter score, consensus, and an unverified unweighted mean. For T37/T45, provide a rehearsal window with all three local models available. For T106, share the affected process or a synthetic equivalent, the action taken, the approximate timestamp and the response or error seen, if available.
+
 ## 2026-12-06, Agent A (T107 verified quickstart)
 
 - The README starts with the offline rules command for Windows and macOS/Linux, then walks through P001 and the expected 313 to 248 minute comparison. It documents the current `create_live_app` factory, LM Studio model IDs, the single-worker launch, and rules fallback when models fail or are busy. Q17 runs in the service. Q16/Q18 implementation and T101 web reporting are tracked separately.

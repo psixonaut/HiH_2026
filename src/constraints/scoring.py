@@ -39,7 +39,9 @@ def apply_scoring_policy(step: dict, result: StepScore, *, keep_control: bool = 
             report.update(_manual_recommendation("manualScoreRationale"))
     if policy == "human_review":
         final_score = max(result.score, _HUMAN_REVIEW_FLOOR)
-    control_required = policy == "human_review" and report["recommended_technology"] not in MANUAL_TECHNOLOGIES
+    control_required = policy == "human_review" and (
+        report["recommended_technology"] not in MANUAL_TECHNOLOGIES or result.human_control is not None
+    )
     if keep_control and policy != "manual_only" and result.human_control:
         control_required = True
     if control_required and not result.human_control:
