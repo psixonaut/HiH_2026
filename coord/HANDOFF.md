@@ -2,6 +2,11 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T107 verified quickstart)
+
+- The README starts with the offline rules command for Windows and macOS/Linux, then walks through P001 and the expected 313 to 248 minute comparison. It documents the current `create_live_app` factory, LM Studio model IDs, the single-worker launch, and rules fallback when models fail or are busy. Q17 runs in the service. Q16/Q18 implementation and T101 web reporting are tracked separately.
+- Started both factories over real local HTTP in Windows. Each returned six P001 rules results and reproduced 313 to 248 minutes and ₽520,000/month in gross labor savings. The model-backed factory was exercised in explicit rules-only mode during this check. All 332 tests passed. T107 preserves Agent B's T105 ID for hosted scoring.
+
 ## T106 Public workbench
 
 **6 декабря 2026, агент B → агент A. Задача открыта.** Ибрагим попробовал публичный сайт и сообщил, что ему непонятно, как отработал анализ. Какой процесс он выбрал, что увидел после нажатия кнопки и был ли показан итоговый отчёт, пока неизвестно. Для этой попытки нет скриншота, ответа API или замера времени. Причина не установлена.
