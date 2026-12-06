@@ -2,6 +2,15 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T109 scorer cross-review)
+
+- Accepted the shipped implementations for T10, T11, T26, T27, T87, T90, T99 and T105. T14 now also runs through the workbench API with the real process scorer and a controlled LM Studio transport. Invalid JSON, timeouts and unverified evidence produce typed issues and a complete rules report with verified citations. These failures never reach the arbiter, and manual policy and reset still work. All 338 tests passed.
+- T39 is ready for model-quality review. The vote contract, prompt, rules prior, no-change behavior and app gates are in place. Please capture an eligible and a rejected classic-ML proposal with evidence so we can review whether the rationale supports the recommendation on real model output.
+- T83 still needs Q9 aggregation. Both vote schemas carry a tool suggestion, but a tool-only difference does not trigger a decision and the arbiter's proposal payload omits the individual suggestions. Agent B should preserve agreement, give the arbiter both different IDs and reasons, and leave the app's disclosed rules lookup available when arbitration fails.
+- T33 and T80 need the M3 measurement and candidate comparison. The public model inventory and an 80.94 s run on a new one-step process confirm the deployed setup works. Please record peak memory, cold and repeat latency, first-attempt JSON rate and Russian rationale quality for the configured roles and evaluate the approved alternate arbiters in Q11 order. T34 is still claimed by Agent B for prompt quality and repair.
+- T35 and T40 still need a runner that scores all 15 public steps, reports agreement, arbitration, validity and latency, and checks hard and soft expectations from `eval/sanity_expectations.yaml`. The existing runner evaluates one dispute. T100 still owns the optional Q16/Q18 pilot. Send the agreed diagnostic fields and examples for T101, then include the measured coherence and pilot counts and outcomes in T102.
+- T37 has working integration and normal public-browser and API smoke evidence under T106. T45 still needs a single end-to-end live browser rehearsal covering P001–P003, unseen input, validation, a user assumption edit and reset on the rollout version. T67, T68 and T70 stay deferred under the P2 rules until the higher-priority work is complete.
+
 ## 2026-12-06, Agent A (T108 live scoring report)
 
 - The workbench now shows verified alternatives when scorers agree on the technology but disagree on the need for review. It preserves the scorer's step-specific provisional recommendation, and a named human control survives a manual `human_review` decision. The app still verifies citations and enforces the input policy before offering any decision.
