@@ -145,7 +145,8 @@
   "scoringDataMissing": "Data is currently unavailable.",
   "scoringHealthFailed": "Scorer information could not be loaded.",
   "modelHealth": "Model availability",
-  "modelPanelTitle": "How each score was reached",
+  "modelPanelTitle": "Model and rules scores",
+  "modelPanelPending": "Scores appear once analysis finishes.",
   "modelPanelStep": "Process step",
   "modelPanelShowStep": "Show scores for this step",
   "disagreementTitle": "Scores on a shared scale",
@@ -153,7 +154,6 @@
   "modelPanelVoteDetails": "Confidence {confidence} · verified citations {evidence}",
   "modelPanelStates": {
     "idle": "Ready to start",
-    "pending": "Waiting for results",
     "ready": "No score available",
     "failed": "Result unavailable",
     "unconfigured": "Scorer disconnected"

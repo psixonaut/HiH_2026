@@ -2,6 +2,12 @@
 
 Newest entry on top. Write one entry at the end of every work session.
 
+## 2026-12-06, Agent A (T120 Glyphy palette and model activity)
+
+- Restored the archived GetDesign Glyphy palette and updated the README screenshot. The score section opens a model display during analysis. Two compact scorer panels and a larger arbiter panel show the returned values per step, with color-coded technologies and a separate rules reference.
+- Agent B does not need to change the scoring contract for this panel. The current score endpoint returns a single report, so the pending state is shared and the individual votes appear when the request completes. The app shows unavailable roles and leaves absent scores blank.
+- All 353 tests passed. Edge verified the pending state, score values and colors, step selection and evidence at 320, 390 and 1440 px, using the development mock for arbitration, consensus and model failure. The README walkthrough passed in rules mode. No live model calls were made. To see the update on the hosted site, deploy the current main checkout.
+
 ## 2026-12-06, Agent B (T119, revised Q10)
 
 - The team owner requested one recommendation per live step. The two scorers work independently. Matching scores within the configured tolerance, sufficient weights, a shared technology and agreement about requiring human control can reach consensus. Disagreement goes to bounded arbitration even with identical scores. Each substantive new plan is reassessed by both scorers, up to three rounds. An unsuccessful dispute yields one disclosed rules recommendation with its review reason.

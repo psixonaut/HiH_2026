@@ -1,16 +1,19 @@
 ---
 version: alpha
 name: AI Process Architect
-description: A Russian process-analysis workbench with a Dell-inspired light theme and Golos Text.
+description: A Russian process-analysis workbench with a Glyphy-inspired palette and Golos Text.
 colors:
-  canvas: "#f4f6f8"
-  paper: "#ffffff"
-  ink: "#182634"
-  muted: "#526373"
-  border: "#d2dbe3"
-  control-border: "#718294"
-  brand: "#0672cb"
-  focus: "#005a9e"
+  canvas: "#fbf6df"
+  paper: "#fffdf2"
+  ink: "#17120f"
+  muted: "#51453c"
+  border: "#c9bca1"
+  control-border: "#8f8171"
+  brand: "#f8b92e"
+  focus: "#851139"
+  orange: "#fb633c"
+  cherry: "#a51638"
+  plum: "#4c1932"
   waiting: "#9c7328"
   warning: "#694915"
 typography:
@@ -31,7 +34,7 @@ rounded:
 
 ## Overview
 
-The workbench uses white surfaces, slate dividers and blue actions inspired by the [Dell Design System light theme](https://www.delldesignsystem.com/foundations/color/). The existing process layout, app identity and [Golos Text font](https://github.com/google/fonts/tree/main/ofl/golostext) are specific to this workbench.
+The workbench restores the [Glyphy palette](https://getdesign.md/design-md/glyphy) recorded in the project design history. Cream and paper surfaces, gold actions and burgundy focus and links support the existing layout. The existing process layout, app identity and [Golos Text font](https://github.com/google/fonts/tree/main/ofl/golostext) are specific to this workbench.
 
 ## Typography
 
@@ -44,7 +47,7 @@ The workbench uses white surfaces, slate dividers and blue actions inspired by t
 
 ## Components
 
-- Use a solid blue button for the main action in each section and a neutral outline for secondary actions. Buttons, file controls and text inputs use the same corner radius.
+- Use a solid gold button with dark text for the main action in each section and a neutral outline for secondary actions. Buttons, file controls and text inputs use the same corner radius.
 - Use thin separators for example rows, metric values, recommendations and scenario steps. Reserve bordered frames for sections and graph stages.
 - Use compact neutral labels for step position, policy and provenance. Pair warnings with an amber marker and readable text. Facts, proposals and assumptions keep their visible labels.
 - Keep short usage notes next to the graph, KPIs, recommendations and scenario editor. Show a clear keyboard focus ring on every control.
@@ -52,4 +55,4 @@ The workbench uses white surfaces, slate dividers and blue actions inspired by t
 
 ### Model activity
 
-Keep the scoring status and recommendations visible. Group votes, disagreement, health and baseline settings under the model details disclosure. Give all scoring roles the same row treatment. Use role colors only for plot markers, with names and values in the legend. Describe unavailable results, failures and fallback in text.
+Place model scores in an expandable panel before recommendations and open it when analysis starts. Use angular dark-plum panels with compact blue and amber scorers, a larger mint arbiter and a lavender rules reference. Color each technology label consistently. Pair every score and color with a role or technology label. Show one pending message until the server responds, then display returned scores, technologies, confidence and verified citation share. Explain missing votes and fallback in text and keep the shared score scale and supporting evidence available.

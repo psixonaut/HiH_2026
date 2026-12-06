@@ -15,6 +15,7 @@ export function createModelPanel(labels, locale, showEvidence) {
   const panel = document.getElementById("model-panel");
   const picker = document.getElementById("model-panel-step");
   const votes = document.getElementById("model-panel-votes");
+  const pending = document.getElementById("model-panel-pending");
   const resolution = document.getElementById("model-panel-resolution");
   const disagreement = document.getElementById("score-disagreement");
   const plot = document.getElementById("disagreement-plot");
@@ -77,11 +78,13 @@ export function createModelPanel(labels, locale, showEvidence) {
 
       if (issue) card.append(issueMarker(labels.modelIssues[issue]));
       if (vote) {
-        card.append(node("p", "model-vote-technology", labels.technologies[vote.recommended_technology]));
+        const technology = node("p", "model-vote-technology", labels.technologies[vote.recommended_technology]);
+        technology.dataset.technology = vote.recommended_technology;
+        card.append(technology);
         card.append(node("p", "model-vote-details", labels.modelPanelVoteDetails
           .replace("{confidence}", percent.format(vote.confidence))
           .replace("{evidence}", percent.format(vote.evidence_quality))));
-      } else if (score === undefined && !issue) {
+      } else if (score === undefined && !issue && panel.dataset.phase !== "pending") {
         const consensus = role === "arbiter" && step?.resolved_by === "consensus";
         const status = consensus ? labels.modelPanelConsensus
           : labels.modelPanelStates[panel.dataset.phase];
@@ -105,6 +108,10 @@ export function createModelPanel(labels, locale, showEvidence) {
 
   function setReport(phase, report) {
     panel.dataset.phase = phase;
+    const isPending = phase === "pending";
+    pending.hidden = !isPending;
+    votes.setAttribute("aria-busy", String(isPending));
+    if (isPending) panel.open = true;
     scores = new Map(report?.steps.map(step => [step.step_id, step]));
     render();
   }
